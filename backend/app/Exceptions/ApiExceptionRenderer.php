@@ -45,6 +45,10 @@ class ApiExceptionRenderer
             return $this->error(...self::HTTP_ERRORS[401], status: 401);
         }
 
+        if ($e instanceof AiQuotaExceededException) {
+            return $this->error('AI_QUOTA_EXCEEDED', 'Kuota AI harian Anda sudah habis. Coba lagi setelah pukul 00:00 WIB.', 429, headers: $e->getHeaders());
+        }
+
         if ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500) {
             $status = $e->getStatusCode();
             [$code, $message] = self::HTTP_ERRORS[$status] ?? self::HTTP_ERRORS[400];
