@@ -192,12 +192,26 @@ return [
     | AI Remediation
     |--------------------------------------------------------------------------
     |
-    | Batas panjang (karakter) tiap bagian data yang dikirim ke LLM; yang lebih
-    | panjang dipotong dan ditandai. Angka awal, belum divalidasi pada data nyata.
+    | `llm`: koneksi ke provider LLM (angka awal, belum divalidasi pada beban nyata).
+    | `prompt`: batas panjang (karakter) tiap bagian data yang dikirim ke LLM; yang
+    | lebih panjang dipotong dan ditandai. Angka awal, belum divalidasi pada data nyata.
     |
     */
 
     'ai' => [
+        // D-05: provider dipilih lewat `.env`; kunci hanya di backend/.env, tidak pernah di source code.
+        'llm' => [
+            'provider' => env('AI_PROVIDER', 'chat_completions'),
+            'api_key' => env('AI_API_KEY'),
+            // Tanpa nilai bawaan: model dan alamat wajib diisi di `.env` (kosong = AI belum dikonfigurasi).
+            'model' => env('AI_MODEL', ''),
+            'base_url' => env('AI_BASE_URL', ''),
+            'timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 60),
+            'connect_timeout_seconds' => (int) env('AI_CONNECT_TIMEOUT_SECONDS', 5),
+            'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 4000),
+            // Minta JSON valid (`response_format`); matikan bila penyedia menolaknya.
+            'json_mode' => (bool) env('AI_JSON_MODE', true),
+        ],
         'prompt' => [
             'max_snippet_chars' => (int) env('AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS', 2000),
             'max_message_chars' => (int) env('AUDIT_AI_PROMPT_MAX_MESSAGE_CHARS', 1000),

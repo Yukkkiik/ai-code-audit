@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Services\Access\AuditSubmissionLimiter;
+use App\Services\Ai\ChatCompletionsLlmClient;
+use App\Services\Ai\LlmClient;
+use App\Services\Ai\UnconfiguredLlmClient;
 use App\Services\Audit\Stages\AuditStageRunners;
 use App\Services\Ingestion\DnsHostResolver;
 use App\Services\Ingestion\GitUrlValidator;
@@ -103,6 +106,18 @@ class AppServiceProvider extends ServiceProvider
 
                 return $config;
             });
+
+        // D-05: driver LLM dipilih lewat AI_PROVIDER; provider tidak dikenal baru gagal saat AI dipakai.
+        $this->app->bind(LlmClient::class, function ($app) {
+            $config = config('audit.ai.llm');
+
+            $config['allow_insecure_url'] = $app->environment('testing');
+
+            return match ($config['provider']) {
+                ChatCompletionsLlmClient::PROVIDER => new ChatCompletionsLlmClient($config),
+                default => new UnconfiguredLlmClient,
+            };
+        });
 
         $this->app->singleton(AuditStageRunners::class, fn ($app) => new AuditStageRunners([
             $app->make(SastStageRunner::class),
