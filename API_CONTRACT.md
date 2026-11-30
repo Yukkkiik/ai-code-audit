@@ -93,14 +93,14 @@ Jika salah satu dependensi gagal → `503` dengan `status: "degraded"` dan check
 |---|---|---|---|
 | GET | `/auth/google/redirect` | – | Redirect 302 ke Google (parameter `state` divalidasi). |
 | GET | `/auth/google/callback` | – | Callback Google → buat/perbarui user (kunci `google_id`) → session (ID diregenerasi) → redirect ke `FRONTEND_URL`. Gagal → redirect `FRONTEND_URL/login?error=oauth_failed` (state tidak cocok, pertukaran kode gagal, email belum terverifikasi, email milik akun lain). Pengguna menolak di Google (`error=access_denied`) → `?error=oauth_cancelled`. Tujuan redirect hanya dari konfigurasi. ✅ |
-| GET | `/auth/me` | User | Profil user (`id`, `name`, `email`, `avatar_url`); `google_id` tidak pernah dikirim. Tanpa `ai_quota` sampai item 8.5. `Cache-Control: private, no-store`. Tanpa session atau session kedaluwarsa → `401 UNAUTHENTICATED`. ✅ |
+| GET | `/auth/me` | User | Profil user (`id`, `name`, `email`, `avatar_url`); `google_id` tidak pernah dikirim. Termasuk `ai_quota` (item 8.5). `Cache-Control: private, no-store`. Tanpa session atau session kedaluwarsa → `401 UNAUTHENTICATED`. ✅ |
 | POST | `/auth/logout` | User | Invalidasi session + regenerasi CSRF token. `204`. Session dihapus dari store sehingga cookie lama ditolak. Dari origin frontend wajib `X-XSRF-TOKEN` (`419` bila tidak ada). Tanpa session → `401`. ✅ |
 
 `GET /auth/me` → `200`:
 ```json
-{ "data": { "id": 1, "name": "…", "email": "…", "avatar_url": "…" } }
+{ "data": { "id": 1, "name": "…", "email": "…", "avatar_url": "…", "ai_quota": { "limit": 10, "used": 3, "remaining": 7, "resets_on": "2026-12-01" } } }
 ```
-Field `ai_quota` (`limit`, `used`, `remaining`, `resets_on`) ditambahkan di item 8.5 setelah kuota (D-03) ditetapkan. Session kedaluwarsa setelah `SESSION_LIFETIME` menit (120) tanpa aktivitas. `/auth/me` dan `/auth/logout` hanya mengenali session untuk request dari origin frontend (`SANCTUM_STATEFUL_DOMAINS`, header `Origin`/`Referer`); membuka URL-nya langsung di address bar browser menghasilkan `401`.
+`ai_quota` (item 8.5): `used` = jatah terpakai hari ini (panggilan gagal/fallback tidak dihitung, D-03), `remaining = max(0, limit − used)`, `resets_on` = tanggal reset berikutnya (00:00 `Asia/Jakarta`). Membaca `/auth/me` tidak memakai jatah. Session kedaluwarsa setelah `SESSION_LIFETIME` menit (120) tanpa aktivitas. `/auth/me` dan `/auth/logout` hanya mengenali session untuk request dari origin frontend (`SANCTUM_STATEFUL_DOMAINS`, header `Origin`/`Referer`); membuka URL-nya langsung di address bar browser menghasilkan `401`.
 
 ### 2.3 Audit (FR-05, FR-09)
 | Method | Path | Auth | Keterangan |
@@ -287,7 +287,7 @@ Response `201` (mode sinkron, usulan D-11):
   }
 }
 ```
-Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"`. Jika LLM gagal dan tidak ada template → `502 UPSTREAM_ERROR` / `504 UPSTREAM_TIMEOUT` (kuota yang sudah terpakai dicatat sebagai `failed_count`; apakah dikembalikan = D-03).
+Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"`. Jika LLM gagal dan tidak ada template → `502 UPSTREAM_ERROR` / `504 UPSTREAM_TIMEOUT` (dicatat sebagai `failed_count`, kuota dikembalikan — D-03). Fallback `static_template` juga mengembalikan kuota (dicatat `fallback_count`); kuota hanya terpakai bila LLM berhasil.
 
 ### 2.5 Reporting (FR-10)
 | Method | Path | Auth | Keterangan |
@@ -303,7 +303,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 |---|---|---|---|
 | Guest (per IP) | `POST /audits` | 2 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
 | User | `POST /audits` | 10 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
-| User | `POST /audits/{id}/remediations` | 10 per hari; panggilan gagal mengembalikan kuota (D-03) | MySQL (`ai_usage_logs`) |
+| User | `POST /audits/{id}/remediations` | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Service `AiQuota` sudah ada (8.5), dipasang di endpoint pada 9.5; habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` | MySQL (`ai_usage_logs`) |
 | Guest (per IP) | Semua endpoint `/api/v1` kecuali `/health` | 120 per menit (D-02, angka awal) ✅ | Redis |
 | User | Semua endpoint `/api/v1` kecuali `/health` | 300 per menit (D-02, angka awal) ✅ | Redis |
 

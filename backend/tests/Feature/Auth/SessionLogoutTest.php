@@ -20,7 +20,7 @@ class SessionLogoutTest extends TestCase
         $response = $this->withSessionCookie($cookie)->getJson('/api/v1/auth/me');
 
         $response->assertOk()
-            ->assertExactJsonStructure(['data' => ['id', 'name', 'email', 'avatar_url']])
+            ->assertExactJsonStructure(['data' => ['id', 'name', 'email', 'avatar_url', 'ai_quota']])
             ->assertJsonPath('data.name', 'Budi')
             ->assertJsonPath('data.email', 'budi@example.com')
             ->assertJsonPath('data.avatar_url', 'https://x.test/a.png');

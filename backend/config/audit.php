@@ -181,6 +181,8 @@ return [
         'timezone' => env('AUDIT_RATE_TIMEZONE', 'Asia/Jakarta'),
         'guest_audits_per_day' => (int) env('AUDIT_RATE_GUEST_PER_DAY', 2),
         'user_audits_per_day' => (int) env('AUDIT_RATE_USER_PER_DAY', 10),
+        // D-03: kuota AI user terdaftar per hari (reset sama dengan batas audit harian, D-12).
+        'user_ai_requests_per_day' => (int) env('AUDIT_AI_QUOTA_PER_DAY', 10),
         'guest_requests_per_minute' => (int) env('AUDIT_RATE_GUEST_PER_MINUTE', 120),
         'user_requests_per_minute' => (int) env('AUDIT_RATE_USER_PER_MINUTE', 300),
     ],
