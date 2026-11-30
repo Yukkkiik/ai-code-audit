@@ -105,7 +105,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 |---|---|---|---|
 | 9.1 | Prompt builder (data vs instruksi terpisah) | – | ✅ |
 | 9.2 | LLM client yang dapat dikonfigurasi | D-05 | ✅ |
-| 9.3 | Structured output + validator | – | ⬜ |
+| 9.3 | Structured output + validator | – | ✅ |
 | 9.4 | Static rule template fallback | – | ⬜ |
 | 9.5 | Endpoint & penyimpanan remediation | D-11 | ⬜ |
 | 9.6 | Perketat skill `ai-remediation-guardrail`: versi perbaikan yang boleh disebut hanya `combined_fix.fixed_version` bila `combined_fix.status` = `fix_available` (bukan `fix_match.fixed_version` per advisori dan bukan semua `fixed_versions`) | A-34, A-37 | ⬜ |
