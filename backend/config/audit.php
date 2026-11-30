@@ -212,6 +212,15 @@ return [
             // Minta JSON valid (`response_format`); matikan bila penyedia menolaknya.
             'json_mode' => (bool) env('AI_JSON_MODE', true),
         ],
+        // Batas jawaban LLM yang diterima validator (9.3); lebih dari ini ditolak. Angka awal, belum divalidasi.
+        'output' => [
+            'max_raw_chars' => 20000,
+            'max_root_cause_chars' => 2000,
+            'max_impact_chars' => 2000,
+            'max_recommendation_chars' => 3000,
+            'max_rationale_chars' => 2000,
+            'max_suggested_code_chars' => 6000,
+        ],
         'prompt' => [
             'max_snippet_chars' => (int) env('AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS', 2000),
             'max_message_chars' => (int) env('AUDIT_AI_PROMPT_MAX_MESSAGE_CHARS', 1000),

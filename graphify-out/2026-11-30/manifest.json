@@ -360,9 +360,9 @@
     "semantic_hash": "03723c5e41e70955449f6d456958a332"
   },
   "backend/app/Providers/AppServiceProvider.php": {
-    "mtime": 1796019662.5222912,
-    "seen": 1796019701.810878,
-    "ast_hash": "c0ce5da7f9813791e7117236d632ecf5",
+    "mtime": 1796019820.2939122,
+    "seen": 1796019872.2937129,
+    "ast_hash": "83d677d016df72451e8e0a8fa0e989db",
     "semantic_hash": ""
   },
   "backend/app/Services/Audit/AuditAccessGuard.php": {
@@ -666,9 +666,9 @@
     "semantic_hash": "16aa3191020b1b82de27217b4845c5aa"
   },
   "backend/config/audit.php": {
-    "mtime": 1796019662.52245,
-    "seen": 1796019701.8109498,
-    "ast_hash": "876395fe588ff758ea362df9f49dda75",
+    "mtime": 1796019820.2942445,
+    "seen": 1796019872.293795,
+    "ast_hash": "58f4c00a2d70e4f59cdda9f3a2f28c95",
     "semantic_hash": ""
   },
   "backend/config/auth.php": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795572050.1962125,
-    "seen": 1795572587.9245088,
-    "ast_hash": "5250041326603782644b299cb13df76c",
+    "mtime": 1796019839.9284353,
+    "seen": 1796019872.293946,
+    "ast_hash": "c1c3043cd0ea97267b0b66c9a1146101",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1374,15 +1374,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796019701.2708218,
-    "seen": 1796019701.811073,
-    "ast_hash": "9586e95155c006c2511fbd8d3bad6a9e",
+    "mtime": 1796019839.928348,
+    "seen": 1796019872.293951,
+    "ast_hash": "7dc1a8ba7a5c768649cbe6b53519fbf9",
     "semantic_hash": ""
   },
   "TESTING.md": {
-    "mtime": 1796019701.2706084,
-    "seen": 1796019701.811073,
-    "ast_hash": "ff7411f843d64da0f23adede12c900a6",
+    "mtime": 1796019839.9285383,
+    "seen": 1796019872.293952,
+    "ast_hash": "0531fa345af9271f3b8872597118be73",
     "semantic_hash": ""
   },
   "backend/README.md": {
@@ -1770,9 +1770,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1796019701.270385,
-    "seen": 1796019701.81107,
-    "ast_hash": "563f6a51fb198d65760400c32c710dff",
+    "mtime": 1796019845.1580245,
+    "seen": 1796019872.293948,
+    "ast_hash": "aaf6fc693c60b9014a0a4489dd8c7a57",
     "semantic_hash": ""
   },
   "backend/app/Services/Sca/CombinedFixResolver.php": {
@@ -1985,12 +1985,6 @@
     "ast_hash": "61f7f0a88ed83735e872f7c616371535",
     "semantic_hash": ""
   },
-  "backend/app/Services/Ai/AnthropicLlmClient.php": {
-    "mtime": 1796019662.5050318,
-    "seen": 1796019701.8108811,
-    "ast_hash": "27569cf581ba607c0b76fc48230a98a2",
-    "semantic_hash": ""
-  },
   "backend/app/Services/Ai/LlmClient.php": {
     "mtime": 1796018449.5567348,
     "seen": 1796018528.721528,
@@ -2009,12 +2003,6 @@
     "ast_hash": "ccaf76ecf1603ef794229dd65f332420",
     "semantic_hash": ""
   },
-  "backend/app/Services/Ai/RemediationOutputSchema.php": {
-    "mtime": 1796018449.5598087,
-    "seen": 1796018528.7215302,
-    "ast_hash": "616e47636949f2b2325d11126baef0fa",
-    "semantic_hash": ""
-  },
   "backend/app/Services/Ai/UnconfiguredLlmClient.php": {
     "mtime": 1796018449.5581753,
     "seen": 1796018528.7215319,
@@ -2027,12 +2015,6 @@
     "ast_hash": "9bf996c28a95e5c73caf6b3636a4eafa",
     "semantic_hash": ""
   },
-  "backend/tests/Unit/Ai/AnthropicLlmClientTest.php": {
-    "mtime": 1796018481.170072,
-    "seen": 1796018528.7216792,
-    "ast_hash": "2e4bb6aea6174649d95284cfaf8ae401",
-    "semantic_hash": ""
-  },
   "backend/app/Services/Ai/ChatCompletionsLlmClient.php": {
     "mtime": 1796019662.5066845,
     "seen": 1796019701.810882,
@@ -2040,15 +2022,15 @@
     "semantic_hash": ""
   },
   "backend/app/Services/Ai/HttpLlmClient.php": {
-    "mtime": 1796019662.5031643,
-    "seen": 1796019701.810884,
-    "ast_hash": "aef2aa713389c2dd51232328d42796a4",
+    "mtime": 1796019820.2948208,
+    "seen": 1796019872.293719,
+    "ast_hash": "96836e7f65b4aaf5328fb0a5fc05933a",
     "semantic_hash": ""
   },
   "backend/tests/Unit/Ai/ChatCompletionsLlmClientTest.php": {
-    "mtime": 1796019662.9043484,
-    "seen": 1796019701.8110359,
-    "ast_hash": "7d731bac8429403a9c7dbb25998bdd1e",
+    "mtime": 1796019820.2948976,
+    "seen": 1796019872.293911,
+    "ast_hash": "c9b28051c9d87906617163c0f49759df",
     "semantic_hash": ""
   },
   "backend/tooling/package-lock.json": {
