@@ -1,6 +1,6 @@
 # TESTING — Strategi Pengujian
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Bagian AI, guest/rate limit, kuota, dan reporting belum diimplementasikan.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Bagian AI remediation dan reporting belum diimplementasikan.
 
 ## 1. Tingkatan Pengujian
 
@@ -100,13 +100,13 @@ Layanan eksternal (OSV.dev, LLM, Google) di-fake pada test otomatis. Pengujian d
 - OAuth (8.1, `GoogleOAuthTest`, `GoogleUserResolverTest`): email belum terverifikasi atau flag hilang ditolak; email milik `google_id` lain ditolak tanpa mengubah akun; `access_denied` → `oauth_cancelled` tanpa memanggil Google; session ID diregenerasi; redirect tidak mengikuti input request; log tanpa code/token; request dari origin frontend tanpa `X-XSRF-TOKEN` → 419 (memakai `EnforcingCsrfToken` karena CSRF dilewati saat unit test).
 - Guest Mode (8.3, `GuestModeTest`): alur guest utuh (buat audit → baca 6 endpoint dengan satu token); token hanya di respons POST dan tersimpan sebagai SHA-256; token audit guest lain, user login tanpa token, token di audit milik user, dan token di query string → 404 di semua endpoint; guest tanpa riwayat/profil (401); header `no-store`. Larangan AI untuk guest (D-04) diuji di 9.5.
 - Rate limit (8.4, `AuditRateLimitTest`, `GeneralRateLimitTest`): guest 2 dan user 10 audit per hari (ke-3/ke-11 → 429 tanpa audit/job baru); `Retry-After` = detik sampai 00:00 WIB; reset setelah 00:00 WIB; IP dan akun dihitung terpisah; validasi gagal tidak memakai jatah; dispatch gagal mengembalikan jatah; kunci cache tanpa IP mentah; `X-Forwarded-For` palsu diabaikan; batas umum per menit (guest per IP, user per akun, `/health` bebas, endpoint hasil ikut terbatas, tidak memakai jatah audit harian). **Test memakai cache `array`**, bukan Redis; perilaku Redis sungguhan diuji manual oleh pengguna (2026-11-25, server dev + Redis): `POST /audits` guest 202, 202, 429; `Retry-After` = sisa detik sampai 00:00 WIB; key `audit-submit:guest:<HMAC>:<tanggal>` ada di Redis DB 1 (cache, bukan DB 0) dengan TTL yang sama dan tanpa IP mentah.
-- Kuota AI: permintaan bersamaan tidak melebihi batas (uji dengan beberapa proses/transaksi paralel).
+- Kuota AI (8.5; `AiQuotaTest`, `AiQuotaConcurrencyTest`, `AuthMeQuotaTest`): batas 10/hari dan ke-11 ditolak tanpa mengubah hitungan; gagal dan fallback mengembalikan jatah (3 terpakai + gagal = 3), berhasil tidak; reservasi hanya dapat diselesaikan sekali dan hitungan tidak turun di bawah 0; reset pada hari WIB berikutnya; pengembalian lintas tengah malam masuk ke hari asal; user terpisah; `status()` tidak membuat baris; `remaining` tidak negatif bila limit diturunkan; `Retry-After` = detik sampai 00:00 WIB; `/auth/me` memuat `ai_quota` dengan login sungguhan dan tidak memakai jatah; `AiQuotaExceededException` dirender `AI_QUOTA_EXCEEDED`. **Paralel:** 15 proses PHP nyata (`tests/Support/reserve-ai-quota.php`, DB `_testing`) berebut: tepat 10 berhasil, 5 ditolak; dibuktikan dengan menghapus syarat `request_count < limit` sementara sehingga test gagal. Test ini memakai `DatabaseTruncation` (data di-commit agar terlihat proses anak) dan menghapus `users` di `tearDown` agar tidak bocor ke test lain.
 - Kuota reset pada `usage_date` berikutnya.
 
 ### AI Remediation
 - Prompt hanya memuat data temuan; kode repo dibungkus delimiter sebagai data.
 - Output tidak sesuai skema → `rejected_validation`.
-- Output yang menyebut versi aman yang tidak ada di `fixed_versions` OSV → ditolak.
+- Output yang menyebut versi perbaikan selain `combined_fix.fixed_version` (bila `combined_fix.status` = `fix_available`) → ditolak; tanpa itu AI wajib menyatakan tidak ada versi yang dapat dipastikan (A-37j, 9.6).
 - LLM timeout → fallback template bila ada.
 - Tidak ada file proyek yang diubah dan tidak ada kode yang dieksekusi.
 

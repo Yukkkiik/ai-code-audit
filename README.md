@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **AI Remediation** dengan Diff Viewer serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, dan login Google + session. **Belum ada:** frontend (Next.js), Guest Mode/rate limit/kuota AI, AI Remediation, dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, dan login Google + session. **Belum ada:** frontend (Next.js), AI Remediation (service kuota AI sudah ada, belum dipakai endpoint), dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -116,6 +116,7 @@ Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di
 | `AUDIT_JOB_TIMEOUT` / `REDIS_QUEUE_RETRY_AFTER` | Timeout job / `retry_after` (harus lebih besar) | `600` / `660` |
 | `AUDIT_RATE_GUEST_PER_DAY` / `AUDIT_RATE_USER_PER_DAY` | Batas pembuatan audit per hari (guest per IP / user per akun) | `2` / `10` |
 | `AUDIT_RATE_GUEST_PER_MINUTE` / `AUDIT_RATE_USER_PER_MINUTE` | Batas umum request API per menit (kecuali `/health`) | `120` / `300` |
+| `AUDIT_AI_QUOTA_PER_DAY` | Kuota AI per user per hari (D-03) | `10` |
 | `AUDIT_RATE_TIMEZONE` | Zona waktu reset batas harian (00:00) | `Asia/Jakarta` |
 
 Variabel audit (ingestion, SAST, SCA/OSV):

@@ -236,7 +236,7 @@ Penghitung harian kuota AI untuk **user terdaftar**. Satu baris per user per tan
 | id | BIGINT UNSIGNED PK AI | – | |
 | user_id | BIGINT UNSIGNED FK → users.id | – | CASCADE |
 | usage_date | DATE | – | Tanggal berdasarkan timezone reset kuota (D-12). |
-| request_count | INT UNSIGNED | – | Default 0. Dinaikkan atomik sebelum memanggil LLM. |
+| request_count | INT UNSIGNED | – | Default 0. **Jatah terpakai hari itu** (berhasil + sedang berjalan): dinaikkan atomik sebelum memanggil LLM dan dikurangi lagi bila panggilan gagal atau memakai fallback (D-03). Total permintaan = `success_count + failed_count + fallback_count`. |
 | success_count | INT UNSIGNED | – | Default 0. |
 | failed_count | INT UNSIGNED | – | Default 0. |
 | fallback_count | INT UNSIGNED | – | Default 0. |
@@ -248,6 +248,7 @@ Index: `UNIQUE(user_id, usage_date)`.
 1. `INSERT ... ON DUPLICATE KEY UPDATE` untuk memastikan baris hari ini ada.
 2. `UPDATE ai_usage_logs SET request_count = request_count + 1 WHERE id = ? AND request_count < :limit`.
 3. Jika `affected rows = 0` → kuota habis (`429 AI_QUOTA_EXCEEDED`). Operasi ini atomik di InnoDB sehingga permintaan bersamaan tidak bisa melewati batas.
+4. Panggilan gagal/fallback: `request_count` dikurangi (tidak di bawah 0) dan `failed_count`/`fallback_count` dinaikkan, pada baris `usage_date` saat jatah diambil (bukan hari saat selesai). Satu reservasi hanya dapat diselesaikan sekali.
 Status per pemanggilan disimpan di `ai_refactorings.status`; reset harian terjadi otomatis karena baris baru per `usage_date`.
 
 ### 3.10 `failed_jobs` (bawaan Laravel)
@@ -316,4 +317,4 @@ erDiagram
 
 ## 6. Retensi Data
 
-Belum ditetapkan (D-13): berapa lama audit guest dan hasil audit disimpan. Direktori kerja sementara **selalu** dihapus setelah job selesai; database hanya menyimpan hasil, bukan seluruh source code (hanya cuplikan pada temuan).
+Disetujui 2026-11-30 (D-13): hasil audit guest dan user disimpan tanpa batas waktu dan tanpa penghapusan otomatis; baris hanya terhapus lewat cascade. Direktori kerja sementara **selalu** dihapus setelah job selesai; database hanya menyimpan hasil, bukan seluruh source code (hanya cuplikan pada temuan).
