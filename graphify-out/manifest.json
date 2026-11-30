@@ -144,8 +144,8 @@
     "semantic_hash": "804310cb39ccb542129f807792a833e4"
   },
   "backend/app/Exceptions/ApiExceptionRenderer.php": {
-    "mtime": 1796001515.844575,
-    "seen": 1796001641.382933,
+    "mtime": 1796003204.2477431,
+    "seen": 1796009987.0930948,
     "ast_hash": "3a95757eb161acea5db02cd4ef6aba98",
     "semantic_hash": ""
   },
@@ -666,9 +666,9 @@
     "semantic_hash": "16aa3191020b1b82de27217b4845c5aa"
   },
   "backend/config/audit.php": {
-    "mtime": 1796001502.7673156,
-    "seen": 1796001641.383038,
-    "ast_hash": "9d921e74146308e67ca0ce8480259a88",
+    "mtime": 1796009948.6500075,
+    "seen": 1796009987.093197,
+    "ast_hash": "363f050e675ad260ec52d07a70c65f27",
     "semantic_hash": ""
   },
   "backend/config/auth.php": {
@@ -1338,8 +1338,8 @@
     "semantic_hash": "08c2f00ae9de03c1f07008dea8f4bf42"
   },
   "API_CONTRACT.md": {
-    "mtime": 1796001639.9119823,
-    "seen": 1796001641.38315,
+    "mtime": 1796003204.2460656,
+    "seen": 1796009987.093311,
     "ast_hash": "70608968e5e3e44fc96247697145ee25",
     "semantic_hash": ""
   },
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "IMPLEMENTATION_ROADMAP.md": {
-    "mtime": 1796001639.913167,
-    "seen": 1796001641.383154,
-    "ast_hash": "6950e15a78cac9a9363ef9ce462c4461",
+    "mtime": 1796009985.6536891,
+    "seen": 1796009987.093316,
+    "ast_hash": "dd1c939ee8110daff04de424f82aaa1e",
     "semantic_hash": ""
   },
   "PRD.md": {
@@ -1374,15 +1374,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796001639.912573,
-    "seen": 1796001641.3831549,
-    "ast_hash": "a88248da14d93954ee6ea67203a5b52d",
+    "mtime": 1796009985.654758,
+    "seen": 1796009987.093317,
+    "ast_hash": "593c6c7173358391df41fcd6366f13d8",
     "semantic_hash": ""
   },
   "TESTING.md": {
-    "mtime": 1796001639.913003,
-    "seen": 1796001641.383156,
-    "ast_hash": "cfa5ca2d98ad88a6fafbee9e74d0c525",
+    "mtime": 1796009985.654513,
+    "seen": 1796009987.093318,
+    "ast_hash": "0cec3afcb948e4df517ed5a5813be3c5",
     "semantic_hash": ""
   },
   "backend/README.md": {
@@ -1764,15 +1764,15 @@
     "semantic_hash": ""
   },
   "DATABASE.md": {
-    "mtime": 1796001639.9122825,
-    "seen": 1796001641.3831522,
+    "mtime": 1796003204.246311,
+    "seen": 1796009987.093314,
     "ast_hash": "db633f0aa66cafe7c5af14ab8b75b962",
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1796001639.9271333,
-    "seen": 1796001641.3831522,
-    "ast_hash": "42587c4df9ad60937d14e0b14208c095",
+    "mtime": 1796009985.654185,
+    "seen": 1796009987.093314,
+    "ast_hash": "abcccb56b90441a16a8754bb7058a2df",
     "semantic_hash": ""
   },
   "backend/app/Services/Sca/CombinedFixResolver.php": {
@@ -1860,8 +1860,8 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Resources/UserResource.php": {
-    "mtime": 1796001515.8444908,
-    "seen": 1796001641.3829608,
+    "mtime": 1796003204.2478962,
+    "seen": 1796009987.09312,
     "ast_hash": "36c80a261793d4050c9c8a6b9cb7f608",
     "semantic_hash": ""
   },
@@ -1872,8 +1872,8 @@
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/SessionLogoutTest.php": {
-    "mtime": 1796001525.653415,
-    "seen": 1796001641.383084,
+    "mtime": 1796003204.2487812,
+    "seen": 1796009987.0932438,
     "ast_hash": "20bf40d8adb4090387df75ccd4192752",
     "semantic_hash": ""
   },
@@ -1908,45 +1908,75 @@
     "semantic_hash": ""
   },
   "backend/app/Exceptions/AiQuotaExceededException.php": {
-    "mtime": 1796001502.751424,
-    "seen": 1796001641.382932,
+    "mtime": 1796003204.2476137,
+    "seen": 1796009987.0930939,
     "ast_hash": "3a56d7d3dd56d6acc8f3bd3147b7d2ad",
     "semantic_hash": ""
   },
   "backend/app/Services/Access/AiQuota.php": {
-    "mtime": 1796001555.8845022,
-    "seen": 1796001641.382973,
+    "mtime": 1796003204.24801,
+    "seen": 1796009987.093131,
     "ast_hash": "5f6f827216fd569d31488c8077827df9",
     "semantic_hash": ""
   },
   "backend/app/Services/Access/AiQuotaReservation.php": {
-    "mtime": 1796001502.7527163,
-    "seen": 1796001641.382974,
+    "mtime": 1796003204.2481112,
+    "seen": 1796009987.093132,
     "ast_hash": "2a1d4564be12fef8a1a3499cdb976a1f",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Access/AiQuotaConcurrencyTest.php": {
-    "mtime": 1796001597.7683558,
-    "seen": 1796001641.3830662,
+    "mtime": 1796003204.2484374,
+    "seen": 1796009987.093225,
     "ast_hash": "a129c65b53eed1e5e9024d76dcc348c1",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Access/AiQuotaTest.php": {
-    "mtime": 1796001484.998511,
-    "seen": 1796001641.383067,
+    "mtime": 1796003204.248575,
+    "seen": 1796009987.093226,
     "ast_hash": "36f9dba42f25e339bd93f9f9d692177f",
     "semantic_hash": ""
   },
   "backend/tests/Feature/Auth/AuthMeQuotaTest.php": {
-    "mtime": 1796001485.000214,
-    "seen": 1796001641.383081,
+    "mtime": 1796003204.2486663,
+    "seen": 1796009987.093241,
     "ast_hash": "ed0bb5b35afcbaa8d20960094070b8bf",
     "semantic_hash": ""
   },
   "backend/tests/Support/reserve-ai-quota.php": {
-    "mtime": 1796001541.7913702,
-    "seen": 1796001641.383121,
+    "mtime": 1796003204.2488742,
+    "seen": 1796009987.093281,
     "ast_hash": "d8b9e8573066d45def6eb3270f15d20a",
+    "semantic_hash": ""
+  },
+  "backend/app/Services/Ai/FindingPromptInput.php": {
+    "mtime": 1796009948.6333268,
+    "seen": 1796009987.093133,
+    "ast_hash": "ed716d34b6b947f5695b200904f87bda",
+    "semantic_hash": ""
+  },
+  "backend/app/Services/Ai/RemediationPrompt.php": {
+    "mtime": 1796009948.631928,
+    "seen": 1796009987.0931342,
+    "ast_hash": "d53194f3460ae0ee85f13cb6c475bcc3",
+    "semantic_hash": ""
+  },
+  "backend/app/Services/Ai/RemediationPromptBuilder.php": {
+    "mtime": 1796009948.6363733,
+    "seen": 1796009987.093135,
+    "ast_hash": "4c73846c9d7f0fac3a7119ba43ebd704",
+    "semantic_hash": ""
+  },
+  "backend/app/Services/Ai/VulnerabilityPromptInput.php": {
+    "mtime": 1796009948.6348393,
+    "seen": 1796009987.0931358,
+    "ast_hash": "af5d8c8a869e8184efe4ceaa93c847ed",
+    "semantic_hash": ""
+  },
+  "backend/tests/Unit/Ai/RemediationPromptBuilderTest.php": {
+    "mtime": 1796009948.6282141,
+    "seen": 1796009987.0932832,
+    "ast_hash": "687490020449cec3ef7b9c5cc25fed70",
     "semantic_hash": ""
   },
   "backend/tooling/package-lock.json": {
