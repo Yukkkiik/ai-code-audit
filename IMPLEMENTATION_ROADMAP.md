@@ -103,7 +103,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 ## TAHAP 9 — AI Remediation (Annisa)
 | ID | Pekerjaan | Keputusan | Status |
 |---|---|---|---|
-| 9.1 | Prompt builder (data vs instruksi terpisah) | – | ⬜ |
+| 9.1 | Prompt builder (data vs instruksi terpisah) | – | ✅ |
 | 9.2 | LLM client yang dapat dikonfigurasi | D-05 | ⬜ |
 | 9.3 | Structured output + validator | – | ⬜ |
 | 9.4 | Static rule template fallback | – | ⬜ |
