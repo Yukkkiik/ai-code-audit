@@ -118,6 +118,10 @@ Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di
 | `AUDIT_RATE_GUEST_PER_MINUTE` / `AUDIT_RATE_USER_PER_MINUTE` | Batas umum request API per menit (kecuali `/health`) | `120` / `300` |
 | `AUDIT_AI_QUOTA_PER_DAY` | Kuota AI per user per hari (D-03) | `10` |
 | `AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS` / `_MESSAGE_CHARS` / `_SUMMARY_CHARS` / `_DETAILS_CHARS` | Batas karakter data yang dikirim ke LLM | `2000` / `1000` / `1000` / `4000` |
+| `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL` | Driver LLM (`chat_completions`), kunci API (**hanya** `backend/.env`), model | `chat_completions` / kosong / kosong |
+| `AI_BASE_URL` | Alamat dasar API (wajib https), mis. `https://api.sandbase.ai/v1` | kosong |
+| `AI_JSON_MODE` | Minta JSON valid (`response_format`); `false` bila penyedia menolak | `true` |
+| `AI_TIMEOUT_SECONDS` / `AI_CONNECT_TIMEOUT_SECONDS` / `AI_MAX_OUTPUT_TOKENS` | Batas waktu dan batas token jawaban | `60` / `5` / `4000` |
 | `AUDIT_RATE_TIMEZONE` | Zona waktu reset batas harian (00:00) | `Asia/Jakarta` |
 
 Variabel audit (ingestion, SAST, SCA/OSV):
@@ -150,7 +154,7 @@ Lihat `TESTING.md`.
 cd backend && php artisan test
 cd backend && ./vendor/bin/pint --test
 ```
-Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_TESTS=1 php artisan test --group=live`.
+Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_TESTS=1 php artisan test --group=live`. Test yang memanggil LLM nyata (berbayar kecil, butuh `AI_API_KEY`): `RUN_LIVE_AI_TESTS=1 php artisan test --group=live --filter=AiLiveTest`.
 
 ## Batasan yang Perlu Diketahui
 - Repositori diproses di direktori sementara per audit lalu dihapus. Ini **bukan** sandbox/isolasi penuh.

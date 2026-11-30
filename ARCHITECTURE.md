@@ -13,7 +13,7 @@
 | Cache & Rate Limit | Redis | Laravel `RateLimiter` dengan store Redis. |
 | SAST | Semgrep, ESLint (JS/TS saja) | Semgrep 1.180 terpasang; ESLint dipasang sebagai tooling backend (bukan dari repo target). |
 | SCA | OSV.dev REST API (npm saja) | `POST /v1/querybatch` + `GET /v1/vulns/{id}`. |
-| AI | LLM API (provider dapat dikonfigurasi) | Provider: DeepSeek (D-05). Model belum ditetapkan. |
+| AI | LLM API (provider dapat dikonfigurasi) | Provider: DeepSeek lewat driver `chat_completions` (D-05, A-45); model dan alamat dari `.env`. |
 
 ## 2. Gambaran Arsitektur
 

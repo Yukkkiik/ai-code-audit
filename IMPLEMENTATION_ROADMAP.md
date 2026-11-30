@@ -104,7 +104,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | ID | Pekerjaan | Keputusan | Status |
 |---|---|---|---|
 | 9.1 | Prompt builder (data vs instruksi terpisah) | – | ✅ |
-| 9.2 | LLM client yang dapat dikonfigurasi | D-05 | ⬜ |
+| 9.2 | LLM client yang dapat dikonfigurasi | D-05 | ✅ |
 | 9.3 | Structured output + validator | – | ⬜ |
 | 9.4 | Static rule template fallback | – | ⬜ |
 | 9.5 | Endpoint & penyimpanan remediation | D-11 | ⬜ |
