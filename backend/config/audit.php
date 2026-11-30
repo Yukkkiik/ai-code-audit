@@ -189,6 +189,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AI Remediation
+    |--------------------------------------------------------------------------
+    |
+    | Batas panjang (karakter) tiap bagian data yang dikirim ke LLM; yang lebih
+    | panjang dipotong dan ditandai. Angka awal, belum divalidasi pada data nyata.
+    |
+    */
+
+    'ai' => [
+        'prompt' => [
+            'max_snippet_chars' => (int) env('AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS', 2000),
+            'max_message_chars' => (int) env('AUDIT_AI_PROMPT_MAX_MESSAGE_CHARS', 1000),
+            'max_summary_chars' => (int) env('AUDIT_AI_PROMPT_MAX_SUMMARY_CHARS', 1000),
+            'max_details_chars' => (int) env('AUDIT_AI_PROMPT_MAX_DETAILS_CHARS', 4000),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Lokasi Penyimpanan Sementara
     |--------------------------------------------------------------------------
     |
