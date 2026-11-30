@@ -117,6 +117,7 @@ Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di
 | `AUDIT_RATE_GUEST_PER_DAY` / `AUDIT_RATE_USER_PER_DAY` | Batas pembuatan audit per hari (guest per IP / user per akun) | `2` / `10` |
 | `AUDIT_RATE_GUEST_PER_MINUTE` / `AUDIT_RATE_USER_PER_MINUTE` | Batas umum request API per menit (kecuali `/health`) | `120` / `300` |
 | `AUDIT_AI_QUOTA_PER_DAY` | Kuota AI per user per hari (D-03) | `10` |
+| `AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS` / `_MESSAGE_CHARS` / `_SUMMARY_CHARS` / `_DETAILS_CHARS` | Batas karakter data yang dikirim ke LLM | `2000` / `1000` / `1000` / `4000` |
 | `AUDIT_RATE_TIMEZONE` | Zona waktu reset batas harian (00:00) | `Asia/Jakarta` |
 
 Variabel audit (ingestion, SAST, SCA/OSV):

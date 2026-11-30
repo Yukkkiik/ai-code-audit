@@ -104,6 +104,7 @@ Layanan eksternal (OSV.dev, LLM, Google) di-fake pada test otomatis. Pengujian d
 - Kuota reset pada `usage_date` berikutnya.
 
 ### AI Remediation
+- Prompt builder (9.1, `RemediationPromptBuilderTest`, tanpa jaringan/DB): field temuan hanya di blok data dan tidak di system prompt; teks injection tetap di dalam blok dan system prompt identik antar panggilan; penanda akhir palsu tidak menutup blok (nonce dibuat ulang); pemotongan + penanda; karakter kontrol/UTF-8 rusak dibersihkan; cuplikan NULL; SCA `fix_available` hanya mengekspos `combined_fix.fixed_version`; `no_fix_recorded`/`undetermined` → versi null + pernyataan; severity NULL → "unknown"; batas alias dan detail; tanpa kata "safe"/"secure"; skema 5 field + bahasa Indonesia di system prompt; input tanpa identitas ditolak. **Belum diuji pada LLM nyata.**
 - Prompt hanya memuat data temuan; kode repo dibungkus delimiter sebagai data.
 - Output tidak sesuai skema → `rejected_validation`.
 - Output yang menyebut versi perbaikan selain `combined_fix.fixed_version` (bila `combined_fix.status` = `fix_available`) → ditolak; tanpa itu AI wajib menyatakan tidak ada versi yang dapat dipastikan (A-37j, 9.6).
