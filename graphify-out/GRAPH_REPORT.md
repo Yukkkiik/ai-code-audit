@@ -1,84 +1,104 @@
 # Graph Report - ai-code-security-audit-platform  (2026-12-01)
 
 ## Corpus Check
-- 344 files · ~123,387 words
+- 352 files · ~126,473 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 7, .xml 1, .ico 1)
 
 ## Summary
-- 447 nodes · 470 edges · 198 communities (7 shown, 191 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.9)
+- 584 nodes · 843 edges · 164 communities (11 shown, 153 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 42 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `17f44405`
+- Built from commit: `8233f4aa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
+- AuditRemediationsTest.php
 - ChatCompletionsLlmClientTest
-- IMPLEMENTATION ROADMAP
+- 1. Konvensi
 - RemediationOutputValidatorTest
 - 2. Skenario Uji per Modul
 - AppServiceProvider.php
-- ChatCompletionsLlmClientTest.php
+- 3. Alternative Flow & Edge Case
+- A. Sudah Disetujui (dari master prompt)
 - StaticRemediationTemplatesTest
+- AuditRemediationsTest
+- RemediationService
 - AI Code Security Audit Platform
 - RemediationOutputValidator
 - HttpLlmClient
 - ARCHITECTURE — AI Code Security Audit Platform
 
 ## God Nodes (most connected - your core abstractions)
-1. `RemediationOutputValidatorTest` - 31 edges
-2. `ChatCompletionsLlmClientTest` - 25 edges
-3. `StaticRemediationTemplatesTest` - 21 edges
-4. `RemediationOutputValidator` - 18 edges
-5. `IMPLEMENTATION ROADMAP` - 13 edges
-6. `HttpLlmClient` - 13 edges
-7. `RemediationValidation` - 12 edges
-8. `2. Skenario Uji per Modul` - 11 edges
-9. `RemediationOutput` - 10 edges
-10. `ChatCompletionsLlmClient` - 10 edges
+1. `AuditRemediationsTest` - 40 edges
+2. `RemediationOutputValidatorTest` - 31 edges
+3. `ChatCompletionsLlmClientTest` - 25 edges
+4. `StaticRemediationTemplatesTest` - 21 edges
+5. `RemediationOutputValidator` - 20 edges
+6. `RemediationService` - 18 edges
+7. `A. Sudah Disetujui (dari master prompt)` - 17 edges
+8. `IMPLEMENTATION ROADMAP` - 13 edges
+9. `HttpLlmClient` - 13 edges
+10. `RemediationValidation` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `A. Sudah Disetujui (dari master prompt)` --references--> `StaticRemediationTemplates`  [INFERRED]
-  DECISIONS.md → backend/app/Services/Ai/StaticRemediationTemplates.php
-- `AI Remediation` --references--> `StaticRemediationTemplatesTest`  [INFERRED]
-  TESTING.md → backend/tests/Unit/Ai/StaticRemediationTemplatesTest.php
+- `4. Pembagian Modul` --references--> `AuditAccessGuard`  [INFERRED]
+  ARCHITECTURE.md → backend/app/Services/Audit/AuditAccessGuard.php
+- `A. Sudah Disetujui (dari master prompt)` --references--> `RemediationService`  [INFERRED]
+  DECISIONS.md → backend/app/Services/Ai/RemediationService.php
+- `A. Sudah Disetujui (dari master prompt)` --references--> `AuditRemediationsTest`  [INFERRED]
+  DECISIONS.md → backend/tests/Feature/Api/V1/AuditRemediationsTest.php
+- `AI Remediation` --references--> `AuditRemediationsTest`  [INFERRED]
+  TESTING.md → backend/tests/Feature/Api/V1/AuditRemediationsTest.php
 - `A. Sudah Disetujui (dari master prompt)` --references--> `ChatCompletionsLlmClient`  [INFERRED]
   DECISIONS.md → backend/app/Services/Ai/ChatCompletionsLlmClient.php
-- `A. Sudah Disetujui (dari master prompt)` --references--> `HttpLlmClient`  [INFERRED]
-  DECISIONS.md → backend/app/Services/Ai/HttpLlmClient.php
-- `TAHAP 6 — SAST Engine JavaScript/TypeScript (Raihan)` --references--> `AppServiceProvider`  [INFERRED]
-  IMPLEMENTATION_ROADMAP.md → backend/app/Providers/AppServiceProvider.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (198 total, 191 thin omitted)
+## Communities (164 total, 153 thin omitted)
 
-### Community 3 - "IMPLEMENTATION ROADMAP"
+### Community 0 - "AuditRemediationsTest.php"
+Cohesion: 0.11
+Nodes (6): {closure#1}(), {closure#2}(), {closure#5}(), {closure#8}(), complete(), __construct()
+
+### Community 2 - "ChatCompletionsLlmClientTest"
+Cohesion: 0.10
+Nodes (5): ChatCompletionsLlmClientTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}()
+
+### Community 3 - "1. Konvensi"
 Cohesion: 0.12
-Nodes (14): AppServiceProvider, IMPLEMENTATION ROADMAP, TAHAP 0 — Project Preparation, TAHAP 10 — Frontend, Dashboard & Reporting, TAHAP 11 — End-to-End Integration, TAHAP 1 — Backend Foundation, TAHAP 2 — Database Foundation, TAHAP 3 — Audit Management (+6 more)
+Nodes (16): 1. Konvensi, 2.1 System, 2.2 Auth (FR-02, FR-03), 2.3.1 Hasil SCA: `dependencies` dan `vulnerabilities` (item 7.7), 2.3.2 Hasil SAST: `findings` dan `metrics` (item 6.7), 2.3 Audit (FR-05, FR-09), 2.4 AI Remediation (FR-08, FR-04), 2.5 Reporting (FR-10) (+8 more)
 
 ### Community 5 - "2. Skenario Uji per Modul"
 Cohesion: 0.12
 Nodes (15): 1. Tingkatan Pengujian, 2. Skenario Uji per Modul, 3. Perintah Pengujian (diisi saat setiap tahap selesai), 4. Definition of Done (per fitur), AI Remediation, Audit Management, Auth & Access Control, Background Processing (+7 more)
 
-### Community 11 - "ChatCompletionsLlmClientTest.php"
-Cohesion: 0.15
-Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}()
+### Community 7 - "AppServiceProvider.php"
+Cohesion: 0.04
+Nodes (14): AppServiceProvider, IMPLEMENTATION ROADMAP, TAHAP 0 — Project Preparation, TAHAP 10 — Frontend, Dashboard & Reporting, TAHAP 11 — End-to-End Integration, TAHAP 1 — Backend Foundation, TAHAP 2 — Database Foundation, TAHAP 3 — Audit Management (+6 more)
+
+### Community 8 - "3. Alternative Flow & Edge Case"
+Cohesion: 0.17
+Nodes (11): 1. State Machine Audit, 2. Alur Utama (Happy Path), 3. Alternative Flow & Edge Case, 4. Retry, Timeout, Failed Jobs, 5. Penanganan Error (prinsip), AI, Auth, FLOWS — Alur End-to-End & Penanganan Error (+3 more)
+
+### Community 13 - "A. Sudah Disetujui (dari master prompt)"
+Cohesion: 0.07
+Nodes (13): AiUpstreamException, ApiExceptionRenderer, AuditRemediationController, ListRemediationsRequest, RemediationCollection, RemediationResource, {closure#7}(), AuditAccessGuard (+5 more)
 
 ### Community 58 - "AI Code Security Audit Platform"
 Cohesion: 0.12
 Nodes (18): AI Code Security Audit Platform, Backend (setelah clone repository), Batasan yang Perlu Diketahui, Database MySQL (sekali per mesin), Project README, Dokumentasi, Environment configuration, Fitur yang Sudah Berjalan (backend) (+10 more)
 
 ### Community 180 - "RemediationOutputValidator"
-Cohesion: 0.12
-Nodes (8): RemediationOutput, RemediationOutputValidator, RemediationValidation, A. Sudah Disetujui (dari master prompt), B. Usulan (menunggu persetujuan), C. Terbuka (perlu keputusan tim — tidak dikarang), D. Catatan, DECISIONS — Keputusan Teknis
+Cohesion: 0.11
+Nodes (3): RemediationOutput, RemediationOutputValidator, RemediationValidation
 
 ### Community 194 - "HttpLlmClient"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): {closure#5}(), ChatCompletionsLlmClient, HttpLlmClient
 
 ### Community 196 - "ARCHITECTURE — AI Code Security Audit Platform"
@@ -87,23 +107,23 @@ Nodes (8): 1. Tech Stack, 2. Gambaran Arsitektur, 3. Struktur Folder, 4. Pembagi
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `Environment configuration`, `Security limitations (not full sandbox)`, `Team responsibilities`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 296 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **191 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 323 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **153 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `A. Sudah Disetujui (dari master prompt)` connect `RemediationOutputValidator` to `HttpLlmClient`, `StaticRemediationTemplatesTest`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `RemediationOutputValidator` (e.g. with `.assertPassesValidator()` and `A. Sudah Disetujui (dari master prompt)`) actually correct?**
-  _`RemediationOutputValidator` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `A. Sudah Disetujui (dari master prompt)` connect `A. Sudah Disetujui (dari master prompt)` to `HttpLlmClient`, `AuditRemediationsTest`, `RemediationOutputValidator`, `StaticRemediationTemplatesTest`, `RemediationService`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `AuditRemediationsTest` (e.g. with `A. Sudah Disetujui (dari master prompt)` and `AI Remediation`) actually correct?**
+  _`AuditRemediationsTest` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Environment configuration`, `Security limitations (not full sandbox)`, `Team responsibilities` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `IMPLEMENTATION ROADMAP` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `ChatCompletionsLlmClientTest` connect `ChatCompletionsLlmClientTest` to `2. Skenario Uji per Modul`, `ChatCompletionsLlmClientTest.php`, `StaticRemediationTemplatesTest`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
-- **Should `2. Skenario Uji per Modul` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Why does `ChatCompletionsLlmClient` connect `HttpLlmClient` to `ChatCompletionsLlmClientTest`, `RemediationOutputValidator`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Should `AuditRemediationsTest.php` be split into smaller, more focused modules?**
+  _Cohesion score 0.11231884057971014 - nodes in this community are weakly interconnected._
+- **Why does `AuditRemediationsTest` connect `AuditRemediationsTest` to `AuditRemediationsTest.php`, `2. Skenario Uji per Modul`, `A. Sudah Disetujui (dari master prompt)`, `RemediationService`, `StaticRemediationTemplatesTest`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `RemediationOutputValidator` (e.g. with `.assertPassesValidator()` and `A. Sudah Disetujui (dari master prompt)`) actually correct?**
+  _`RemediationOutputValidator` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `ChatCompletionsLlmClientTest` be split into smaller, more focused modules?**
+  _Cohesion score 0.09856035437430787 - nodes in this community are weakly interconnected._
