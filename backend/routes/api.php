@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuditDependencyController;
 use App\Http\Controllers\Api\V1\AuditFindingController;
 use App\Http\Controllers\Api\V1\AuditMetricController;
+use App\Http\Controllers\Api\V1\AuditRemediationController;
 use App\Http\Controllers\Api\V1\AuditVulnerabilityController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -38,6 +39,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/audits/{audit:public_id}/dependencies', [AuditDependencyController::class, 'index']);
             Route::get('/audits/{audit:public_id}/vulnerabilities', [AuditVulnerabilityController::class, 'index']);
             Route::get('/audits/{audit:public_id}/vulnerabilities/{vulnerability}', [AuditVulnerabilityController::class, 'show']);
+        });
+
+        // AI remediation hanya untuk user login (D-04); jawaban bersifat privat dan tidak boleh di-cache.
+        Route::middleware(['auth', NoStoreResponse::class])->group(function () {
+            Route::post('/audits/{audit:public_id}/remediations', [AuditRemediationController::class, 'store']);
+            Route::get('/audits/{audit:public_id}/remediations', [AuditRemediationController::class, 'index']);
+            Route::get('/audits/{audit:public_id}/remediations/{remediation}', [AuditRemediationController::class, 'show'])->whereNumber('remediation');
         });
     });
 });

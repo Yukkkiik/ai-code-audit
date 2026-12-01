@@ -6,6 +6,7 @@ use App\Enums\AuditStage;
 use App\Enums\AuditStatus;
 use App\Enums\StageStatus;
 use App\Models\AuditScan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -23,6 +24,19 @@ class AuditAccessGuard
     public function authorize(Request $request, AuditScan $audit): void
     {
         if (Gate::denies('view', [$audit, $request->header('X-Guest-Token')])) {
+            throw new NotFoundHttpException;
+        }
+    }
+
+    /**
+     * Fitur khusus akun (AI remediation, D-04/A-47): audit harus milik user yang login; audit guest selalu ditolak,
+     * walaupun token guest-nya dikirim.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function authorizeOwner(?User $user, AuditScan $audit): void
+    {
+        if ($user === null || $audit->user_id !== $user->id) {
             throw new NotFoundHttpException;
         }
     }
