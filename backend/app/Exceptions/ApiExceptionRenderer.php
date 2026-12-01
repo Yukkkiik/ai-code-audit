@@ -49,6 +49,12 @@ class ApiExceptionRenderer
             return $this->error('AI_QUOTA_EXCEEDED', 'Kuota AI harian Anda sudah habis. Coba lagi setelah pukul 00:00 WIB.', 429, headers: $e->getHeaders());
         }
 
+        if ($e instanceof AiUpstreamException) {
+            return $e->getStatusCode() === 504
+                ? $this->error('UPSTREAM_TIMEOUT', 'Layanan AI tidak merespons dalam batas waktu.', 504)
+                : $this->error('UPSTREAM_ERROR', 'Layanan AI gagal memberikan jawaban.', 502);
+        }
+
         if ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500) {
             $status = $e->getStatusCode();
             [$code, $message] = self::HTTP_ERRORS[$status] ?? self::HTTP_ERRORS[400];
