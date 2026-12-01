@@ -1,6 +1,6 @@
 # FLOWS — Alur End-to-End & Penanganan Error
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI dan laporan belum dibangun.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI backend sudah dibangun (9.5); laporan belum dibangun.
 
 ## 1. State Machine Audit
 
@@ -99,9 +99,11 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 ### AI
 | Kondisi | Penanganan |
 |---|---|
+| Guest / audit bukan milik akun | `401` / `404`, LLM tidak dipanggil. |
 | Kuota habis | 429 `AI_QUOTA_EXCEEDED`, LLM tidak dipanggil. |
-| LLM timeout/error | Fallback template jika ada; jika tidak → 502/504; status `failed` tersimpan. |
-| Output tidak sesuai skema / klaim tidak didukung | `rejected_validation`; fallback template jika ada. |
+| LLM timeout/error/belum dikonfigurasi | Fallback template jika ada (kuota kembali); jika tidak → 504 (timeout) / 502; status `failed` tersimpan. |
+| Output tidak sesuai skema / klaim tidak didukung | Fallback template jika ada (kode penolakan tetap disimpan); jika tidak → 502, status `rejected_validation`. |
+| Exception tak terduga | 500 tanpa detail; kuota dikembalikan di `finally`. |
 | Kode repo berisi teks "ignore previous instructions" | Diperlakukan sebagai data (dibungkus delimiter, tidak pernah menjadi system prompt). |
 
 ### Auth

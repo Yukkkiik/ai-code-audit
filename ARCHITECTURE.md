@@ -1,6 +1,6 @@
 # ARCHITECTURE — AI Code Security Audit Platform
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access, Ai, Reporting, dan frontend belum dibangun.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access dan Ai (backend) sudah dibangun; Reporting dan frontend belum dibangun.
 
 ## 1. Tech Stack
 

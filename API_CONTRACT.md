@@ -252,9 +252,11 @@ Kegagalan saat job (mis. ZIP Slip terdeteksi, repo tidak ditemukan, melebihi 50 
 ### 2.4 AI Remediation (FR-08, FR-04)
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| POST | `/audits/{id}/remediations` | User (pemilik) | Minta penjelasan & saran. Mengurangi kuota. Guest tidak boleh memakai AI (D-04) → `401 UNAUTHENTICATED`. |
-| GET | `/audits/{id}/remediations` | User (pemilik) | Daftar remediation pada audit. |
-| GET | `/audits/{id}/remediations/{remediationId}` | User (pemilik) | Detail (untuk Diff Viewer). |
+| POST | `/audits/{id}/remediations` | User (pemilik) | Minta penjelasan & saran. Mengurangi kuota. Guest tidak boleh memakai AI (D-04) → `401 UNAUTHENTICATED`. ✅ |
+| GET | `/audits/{id}/remediations` | User (pemilik) | Daftar remediation pada audit, terbaru dulu, paginated (`page` ≥1, `per_page` 1–100, default 15; `meta` tanpa `links`). Item sama dengan respons `POST`. ✅ |
+| GET | `/audits/{id}/remediations/{remediationId}` | User (pemilik) | Detail (untuk Diff Viewer). `{remediationId}` = integer; milik audit lain / tidak ada → `404`. ✅ |
+
+Akses (A-49): ketiga endpoint di balik login dan hanya untuk audit **milik akun** user. Audit user lain atau audit guest (walaupun `X-Guest-Token` dikirim) → `404 NOT_FOUND`, diperiksa sebelum validasi body. Semua respons `Cache-Control: no-store, private`.
 
 Request:
 ```json
@@ -264,9 +266,9 @@ atau
 ```json
 { "vulnerability_id": 45 }
 ```
-(tepat salah satu; target harus milik audit yang sama).
+(tepat salah satu; target harus milik audit yang sama). Body kosong, dua target sekaligus, ID bukan integer, atau target milik audit lain → `422 VALIDATION_FAILED` (+ `details`).
 
-Response `201` (mode sinkron, usulan D-11):
+Response `201` (mode sinkron, D-11 disetujui):
 ```json
 {
   "data": {
@@ -288,6 +290,17 @@ Response `201` (mode sinkron, usulan D-11):
 }
 ```
 Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"`. Jika LLM gagal dan tidak ada template → `502 UPSTREAM_ERROR` / `504 UPSTREAM_TIMEOUT` (dicatat sebagai `failed_count`, kuota dikembalikan — D-03). Fallback `static_template` juga mengembalikan kuota (dicatat `fallback_count`); kuota hanya terpakai bila LLM berhasil.
+
+| Keadaan | `source` / `status` tersimpan | HTTP |
+|---|---|---|
+| Jawaban LLM lolos validasi | `llm` / `completed` | `201` |
+| LLM gagal (termasuk belum dikonfigurasi) atau jawaban ditolak validator, template ada | `static_template` / `completed` (`provider`, `model` = `null`; `suggested_code` = `null`) | `201` |
+| LLM timeout, tanpa template | `llm` / `failed` | `504 UPSTREAM_TIMEOUT` |
+| LLM gagal selain timeout, tanpa template | `llm` / `failed` | `502 UPSTREAM_ERROR` |
+| Jawaban ditolak validator, tanpa template | `llm` / `rejected_validation` | `502 UPSTREAM_ERROR` |
+| Kuota habis | – (tidak ada baris, LLM tidak dipanggil) | `429 AI_QUOTA_EXCEEDED` + `Retry-After` |
+
+Template hanya tidak ada untuk temuan SAST dengan rule di luar konfigurasi platform; kerentanan SCA selalu punya template (A-48). Pesan error tidak memuat teks dari penyedia. Setiap `POST` membuat baris baru dan memakai kuota, termasuk untuk target yang sama. Untuk kerentanan, versi perbaikan yang dikirim ke AI sebagai acuan adalah `combined_fix` yang dihitung dari database (A-47c).
 
 ### 2.5 Reporting (FR-10)
 | Method | Path | Auth | Keterangan |
