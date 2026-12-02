@@ -112,7 +112,7 @@ Jika salah satu dependensi gagal → `503` dengan `status: "degraded"` dan check
 | GET | `/audits/{id}/metrics` | Pemilik / Guest | Metrik kode (paginated). Query: `scope=file\|function` (default `file`), `page`, `per_page` (1–100, default 15). Lihat §2.3.2. ✅ |
 | GET | `/audits/{id}/dependencies` | Pemilik / Guest | Daftar dependency (paginated). Query: `scope`, `relation`, `version_status`, `page`, `per_page` (1–100, default 15). Lihat §2.3.1. ✅ |
 | GET | `/audits/{id}/vulnerabilities` | Pemilik / Guest | Daftar kerentanan (paginated), **tanpa** `details`. Query: `severity`, `page`, `per_page`. Lihat §2.3.1. ✅ |
-| GET | `/audits/{id}/vulnerabilities/{vulnerabilityId}` | Pemilik / Guest | Detail satu baris kerentanan (teks lengkap, vektor CVSS, range, versi perbaikan OSV, referensi). `{vulnerabilityId}` = integer. Lihat §2.3.1. ✅ |
+| GET | `/audits/{id}/vulnerabilities/{vulnerabilityId}` | Pemilik / Guest | Detail satu baris kerentanan (teks lengkap, vektor CVSS, referensi; tanpa versi perbaikan, A-47). `{vulnerabilityId}` = integer. Lihat §2.3.1. ✅ |
 
 **POST `/audits` — ZIP** (`multipart/form-data`)
 | Field | Aturan |
@@ -162,48 +162,10 @@ Status implementasi: endpoint aktif. Audit dibuat berstatus `queued`, lalu `Proc
 - `severity`: `critical|high|medium|low|unknown`. `unknown` berarti severity tidak dapat diturunkan **atau** detail advisori tidak berhasil diambil (`detail_available: false`); tidak pernah ditampilkan sebagai `low`, dan diurutkan sebelum `medium`. Filter `severity=unknown` mencakup keduanya. Skor CVSS tidak dihitung (hanya vektor mentah di detail).
 - Daftar **tidak** memuat `details`, `severity_vectors`, `affected_ranges`, versi perbaikan, maupun `reference_urls`. Untuk baris dengan `detail_available: false`, `summary` dan `aliases` bernilai `null`.
 
-**`GET /audits/{id}/vulnerabilities/{vulnerabilityId}`** — semua field item daftar ditambah `details`, `severity_vectors`, `affected_ranges`, `affected_versions`, `osv_fixed_versions`, `osv_fixed_versions_note`, `reference_urls` (hanya `http(s)`), dan `dependency` lengkap (`declared_spec`, `manifest_path`, `source_file_type`, `lock_path`, `version_status`, `unresolved_reason`, `osv_status`). Baris dicari dengan `audit_scan_id` audit pada URL; id milik audit lain, tidak ada, atau bukan angka → `404`. Selain field di atas, detail memuat `fix_match` dan `combined_fix`.
-- `affected_versions` (item 7.10; hanya di detail) = daftar `versions` eksplisit OSV untuk paket itu, apa adanya. **Tiga keadaan:** list string = OSV mencantumkan `versions`; `[]` = OSV tidak mencantumkan; `null` = **tidak diketahui** (detail tidak berhasil diambil, daftar tidak lengkap atau melebihi 1000 versi distinct, `versions` bukan list, atau audit lama sebelum 7.10). `null` bukan "kosong": hasil `fix_match`/`combined_fix` menjadi `undetermined`/`unevaluable_range`. Audit lama tetap demikian sampai dijalankan ulang. Nilai adalah data tidak tepercaya (wajib di-escape klien). Bentuk `versions` untuk paket npm belum terbukti pada respons OSV nyata (fixture tulisan tangan).
-- `osv_fixed_versions` = **semua** nilai `fixed` pada **seluruh** range advisori untuk paket itu, apa adanya dari OSV, **bukan rekomendasi versi**. `[]` = OSV tidak mencantumkan versi perbaikan; `null` = detail tidak berhasil diambil. Untuk versi yang berlaku bagi dependency ini, gunakan `fix_match`. Klien tidak boleh menampilkan `osv_fixed_versions` sebagai "versi yang disarankan".
+**`GET /audits/{id}/vulnerabilities/{vulnerabilityId}`** — semua field item daftar ditambah `details`, `severity_vectors`, `reference_urls` (hanya `http(s)`), dan `dependency` lengkap (`declared_spec`, `manifest_path`, `source_file_type`, `lock_path`, `version_status`, `unresolved_reason`, `osv_status`). Baris dicari dengan `audit_scan_id` audit pada URL; id milik audit lain, tidak ada, atau bukan angka → `404`.
+- **Tanpa versi perbaikan (A-47, item 9.7):** `affected_ranges`, `affected_versions`, `osv_fixed_versions`, `fix_match`, dan `combined_fix` tidak dikirim kepada siapa pun (guest maupun pemilik). Kolomnya tetap tersimpan dan dipakai sebagai data acuan AI remediation (§2.4.1). Versi perbaikan hanya muncul lewat `POST /audits/{id}/remediations` (khusus user login).
+- `details` dikirim apa adanya dari OSV dan kadang masih menyebut versi perbaikan (data publik, tidak disensor).
 
-**`fix_match`** (item 7.8; hanya di detail) — pencocokan **versi terpasang** dengan range afektasi advisori ini:
-```json
-"fix_match": { "status": "fix_available", "installed_version": "2.2.2", "fixed_version": "2.4.0",
-               "version_change": "minor", "reason": null,
-               "note": "Versi perbaikan terkecil menurut data OSV untuk advisori ini, pada range yang memuat versi terpasang. Hanya berlaku untuk advisori ini. Versi itu dapat terkena advisori lain. Keberadaannya di registry npm tidak diperiksa." }
-```
-| `status` | Arti |
-|---|---|
-| `fix_available` | Versi terpasang berada di range yang terdampak dan ada nilai `fixed` yang valid. `fixed_version` terisi. |
-| `no_fix_recorded` | Versi terpasang terdampak, tetapi OSV tidak mencatat nilai `fixed` yang dapat dipakai (mis. range hanya memakai `last_affected`). |
-| `undetermined` | Tidak dapat dipastikan; lihat `reason`. |
-
-| `reason` (hanya untuk `undetermined`) | Arti |
-|---|---|
-| `detail_unavailable` | Detail advisori tidak berhasil diambil (baris minimal). |
-| `no_range_data` | Tidak ada range SEMVER/ECOSYSTEM **dan** tidak ada daftar `versions` eksplisit untuk paket ini (mis. hanya range GIT). Advisori yang hanya memakai `versions` tidak lagi masuk sini: versi terpasang yang tertulis di daftar → `no_fix_recorded`, yang tidak tertulis → `not_in_listed_ranges`. |
-| `not_in_listed_ranges` | OSV mengembalikan advisori ini, tetapi range dan daftar `versions` yang tersimpan tidak memuat versi terpasang (di bawah `introduced`, pada atau di atas `fixed`, di celah antar range, atau tidak tertulis di `versions`). **Bukan berarti tidak terdampak.** |
-| `unevaluable_range` | Ada range yang tidak dapat dievaluasi (event `limit`, versi bukan semver ketat, event tidak wajar, atau data melebihi batas), **atau daftar `versions` tidak diketahui (`affected_versions: null`)**. Range yang tidak dapat dievaluasi tetap memblokir walau versi terpasang tertulis di `versions`. |
-| `invalid_version` | Versi terpasang bukan semver ketat. |
-
-- Tidak ada status "tidak terdampak": advisori yang dikembalikan OSV tidak boleh dinyatakan tidak berlaku oleh klien berdasarkan `fix_match`.
-- `fixed_version` hanya terisi untuk `fix_available`, dan selalu nilai `fixed` yang **tertulis di OSV** (persis seperti ditulis), tidak pernah hasil perhitungan. Nilainya adalah `fixed` terkecil yang lebih besar dari versi terpasang dan sendiri tidak terdampak oleh range advisori ini; itu dapat berasal dari cabang lain, ditandai oleh `version_change`.
-- `version_change` (`patch|minor|major|prerelease`, `null` bila bukan `fix_available`) hanya **petunjuk** besarnya lompatan dari versi terpasang ke `fixed_version`; `prerelease` berarti salah satu versinya prerelease. Ini bukan rekomendasi dan **tidak boleh dipakai UI untuk label seperti "aman diupgrade"**.
-- `note` memuat tiga hal: hanya untuk advisori ini; versi itu dapat terkena advisori lain; keberadaannya di registry npm tidak diperiksa.
-- Dihitung saat dibaca dari `affected_ranges`, `affected_versions`, dan versi dependency yang tersimpan. Daftar kerentanan tidak memuat `fix_match`.
-- **Daftar `versions` eksplisit (A-38):** versi terpasang **terdampak** bila ada di range **atau** kuncinya ada di `affected_versions`; kunci = string versi dipotong di `+` pertama (metadata build diabaikan di kedua sisi), dan entri yang bukan semver ketat tidak pernah cocok. Nilai `fixed` kandidat dilewati bila jatuh di range **atau** tertulis di `versions`. Advisori tanpa range dengan versi terpasang di `versions` → `no_fix_recorded` (tidak ada nilai `fixed` untuk dipilih). Ketiadaan di `versions` tidak pernah membuktikan "tidak terdampak".
-
-**`combined_fix`** (item 7.9; hanya di detail) — satu hasil untuk **seluruh advisori dependency yang sama** pada audit ini; nilainya identik di detail setiap advisori dependency itu:
-```json
-"combined_fix": { "status": "fix_available", "installed_version": "2.2.2", "fixed_version": "2.5.0",
-                  "version_change": "minor", "reason": null,
-                  "note": "Versi perbaikan terkecil menurut data OSV yang tidak terdampak oleh advisori mana pun yang OSV kembalikan untuk versi terpasang dependensi ini. Versi itu tidak diperiksa ke OSV dan dapat terkena advisori lain yang tidak tercatat di sini. Keberadaannya di registry npm tidak diperiksa. Ini bukan jaminan." }
-```
-- **Makna:** `fixed_version` = nilai `fixed` terkecil di atas versi terpasang yang tidak terdampak oleh advisori yang OSV kembalikan **untuk versi terpasang**. Versi kandidat **tidak ditanyakan ke OSV**: advisori yang hanya berlaku pada versi itu tidak ada di data ini. Bukan jaminan bebas kerentanan dan tidak boleh ditampilkan sebagai "aman".
-- Status dan `reason` memakai nilai yang sama dengan `fix_match`. `fix_available`: ada nilai `fixed` yang lolos semua advisori. `no_fix_recorded`: semua advisori terevaluasi dan terdampak, tetapi tidak ada nilai `fixed` di luar gabungan range terdampak. `undetermined`: **satu advisori saja** yang tidak dapat dipastikan membuat seluruh hasil `undetermined`; advisori itu tidak diabaikan. Bila beberapa alasan berlaku, yang dipilih menurut prioritas: `detail_unavailable` > `invalid_version` > `unevaluable_range` > `no_range_data` > `not_in_listed_ranges`. Dependency tanpa advisori tidak punya detail, sehingga tidak ada `combined_fix`.
-- `fixed_version` selalu nilai `fixed` yang tertulis di OSV, tidak pernah hasil perhitungan; `version_change` hanya petunjuk (lihat `fix_match`).
-- **Batas (usulan, belum divalidasi pada data nyata):** maks 1000 versi distinct per paket per advisori (parser; melebihi → `affected_versions` `null`, bukan dipotong), 20.000 kunci `versions` distinct gabungan (melebihi → `unevaluable_range`), maks 200 advisori per dependency (lebih → `undetermined`/`unevaluable_range`) dan anggaran total 20.000 interval setelah digabung per advisori (lebih → `unevaluable_range`). `affected_ranges` tersimpan yang tidak dapat dibaca → `unevaluable_range`.
-- Dihitung saat dibaca (tanpa kolom baru), dikomputasi ulang per request. `combined_fix` memakai gabungan interval **dan** gabungan `versions` semua advisori; satu advisori dengan `affected_versions: null` membuat seluruh hasil `undetermined`/`unevaluable_range`. Daftar kerentanan dan `/dependencies` tidak memuat `combined_fix`. `fix_match` per advisori tidak berubah.
 
 **`meta.scan`** (pada kedua daftar):
 ```json
@@ -301,6 +263,39 @@ Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"
 | Kuota habis | – (tidak ada baris, LLM tidak dipanggil) | `429 AI_QUOTA_EXCEEDED` + `Retry-After` |
 
 Template hanya tidak ada untuk temuan SAST dengan rule di luar konfigurasi platform; kerentanan SCA selalu punya template (A-48). Pesan error tidak memuat teks dari penyedia. Setiap `POST` membuat baris baru dan memakai kuota, termasuk untuk target yang sama. Untuk kerentanan, versi perbaikan yang dikirim ke AI sebagai acuan adalah `combined_fix` yang dihitung dari database (A-47c).
+
+#### 2.4.1 Data acuan versi perbaikan (internal, tidak dikirim di API)
+
+Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, lihat `DATABASE.md` §3.7), dan versi dependency yang tersimpan. Satu-satunya pemakai: `RemediationService` (prompt AI, A-43d), `RemediationOutputValidator` (A-46d), dan `StaticRemediationTemplates` (A-48d). Versi yang boleh disebut AI/template hanya `combined_fix.fixed_version` bila `status = fix_available`.
+
+**`fix_match`** (item 7.8; `FixedVersionMatcher::match()`) — pencocokan **versi terpasang** dengan range afektasi satu advisori. Sejak 9.7 tidak dipanggil kode aplikasi; dipertahankan dan diuji unit (`FixedVersionMatcherTest`). Status dan `reason`-nya juga dipakai `combined_fix`:
+
+| `status` | Arti |
+|---|---|
+| `fix_available` | Versi terpasang berada di range yang terdampak dan ada nilai `fixed` yang valid. `fixed_version` terisi. |
+| `no_fix_recorded` | Versi terpasang terdampak, tetapi OSV tidak mencatat nilai `fixed` yang dapat dipakai (mis. range hanya memakai `last_affected`). |
+| `undetermined` | Tidak dapat dipastikan; lihat `reason`. |
+
+| `reason` (hanya untuk `undetermined`) | Arti |
+|---|---|
+| `detail_unavailable` | Detail advisori tidak berhasil diambil (baris minimal). |
+| `no_range_data` | Tidak ada range SEMVER/ECOSYSTEM **dan** tidak ada daftar `versions` eksplisit untuk paket ini (mis. hanya range GIT). Advisori yang hanya memakai `versions` tidak lagi masuk sini: versi terpasang yang tertulis di daftar → `no_fix_recorded`, yang tidak tertulis → `not_in_listed_ranges`. |
+| `not_in_listed_ranges` | OSV mengembalikan advisori ini, tetapi range dan daftar `versions` yang tersimpan tidak memuat versi terpasang (di bawah `introduced`, pada atau di atas `fixed`, di celah antar range, atau tidak tertulis di `versions`). **Bukan berarti tidak terdampak.** |
+| `unevaluable_range` | Ada range yang tidak dapat dievaluasi (event `limit`, versi bukan semver ketat, event tidak wajar, atau data melebihi batas), **atau daftar `versions` tidak diketahui (`affected_versions` NULL)**. Range yang tidak dapat dievaluasi tetap memblokir walau versi terpasang tertulis di `versions`. |
+| `invalid_version` | Versi terpasang bukan semver ketat. |
+
+- Tidak ada status "tidak terdampak": advisori yang dikembalikan OSV tidak boleh dinyatakan tidak berlaku berdasarkan hasil ini.
+- `fixed_version` hanya terisi untuk `fix_available`, dan selalu nilai `fixed` yang **tertulis di OSV** (persis seperti ditulis), tidak pernah hasil perhitungan. Nilainya adalah `fixed` terkecil yang lebih besar dari versi terpasang dan sendiri tidak terdampak oleh range advisori ini; itu dapat berasal dari cabang lain, ditandai oleh `version_change`.
+- `version_change` (`patch|minor|major|prerelease`, `null` bila bukan `fix_available`) hanya **petunjuk** besarnya lompatan dari versi terpasang ke `fixed_version`; `prerelease` berarti salah satu versinya prerelease. Ini bukan rekomendasi dan tidak boleh dipakai sebagai label seperti "aman diupgrade".
+- Dihitung saat dibaca dari `affected_ranges`, `affected_versions`, dan versi dependency yang tersimpan.
+- **Daftar `versions` eksplisit (A-38):** versi terpasang **terdampak** bila ada di range **atau** kuncinya ada di `affected_versions`; kunci = string versi dipotong di `+` pertama (metadata build diabaikan di kedua sisi), dan entri yang bukan semver ketat tidak pernah cocok. Nilai `fixed` kandidat dilewati bila jatuh di range **atau** tertulis di `versions`. Advisori tanpa range dengan versi terpasang di `versions` → `no_fix_recorded` (tidak ada nilai `fixed` untuk dipilih). Ketiadaan di `versions` tidak pernah membuktikan "tidak terdampak".
+
+**`combined_fix`** (item 7.9; `CombinedFixResolver`) — satu hasil untuk **seluruh advisori dependency yang sama** pada audit ini:
+- **Makna:** `fixed_version` = nilai `fixed` terkecil di atas versi terpasang yang tidak terdampak oleh advisori yang OSV kembalikan **untuk versi terpasang**. Versi kandidat **tidak ditanyakan ke OSV**: advisori yang hanya berlaku pada versi itu tidak ada di data ini. Bukan jaminan bebas kerentanan dan tidak boleh ditampilkan sebagai "aman".
+- Status dan `reason` memakai nilai yang sama dengan `fix_match`. `fix_available`: ada nilai `fixed` yang lolos semua advisori. `no_fix_recorded`: semua advisori terevaluasi dan terdampak, tetapi tidak ada nilai `fixed` di luar gabungan range terdampak. `undetermined`: **satu advisori saja** yang tidak dapat dipastikan membuat seluruh hasil `undetermined`; advisori itu tidak diabaikan. Bila beberapa alasan berlaku, yang dipilih menurut prioritas: `detail_unavailable` > `invalid_version` > `unevaluable_range` > `no_range_data` > `not_in_listed_ranges`.
+- `fixed_version` selalu nilai `fixed` yang tertulis di OSV, tidak pernah hasil perhitungan; `version_change` hanya petunjuk (lihat `fix_match`).
+- **Batas (usulan, belum divalidasi pada data nyata):** maks 1000 versi distinct per paket per advisori (parser; melebihi → `affected_versions` `null`, bukan dipotong), 20.000 kunci `versions` distinct gabungan (melebihi → `unevaluable_range`), maks 200 advisori per dependency (lebih → `undetermined`/`unevaluable_range`) dan anggaran total 20.000 interval setelah digabung per advisori (lebih → `unevaluable_range`). `affected_ranges` tersimpan yang tidak dapat dibaca → `unevaluable_range`.
+- Dihitung saat dibutuhkan (tanpa kolom baru) dalam satu query. `combined_fix` memakai gabungan interval **dan** gabungan `versions` semua advisori; satu advisori dengan `affected_versions: null` membuat seluruh hasil `undetermined`/`unevaluable_range`.
 
 ### 2.5 Reporting (FR-10)
 | Method | Path | Auth | Keterangan |

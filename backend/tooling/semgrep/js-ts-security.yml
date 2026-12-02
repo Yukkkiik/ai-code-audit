@@ -14,7 +14,7 @@ rules:
   - id: js-new-function
     languages: [javascript, typescript]
     severity: ERROR
-    message: new Function() membuat fungsi dari string sehingga setara dengan eval(). Hindari membangun kode dari data dinamis.
+    message: new Function() membuat fungsi dari string sehingga setara dengan eval().
     patterns:
       - pattern: new Function(...)
       - pattern-not: new Function("...")
@@ -26,7 +26,7 @@ rules:
   - id: js-child-process-dynamic-command
     languages: [javascript, typescript]
     severity: ERROR
-    message: child_process.exec/execSync dengan perintah dinamis rentan terhadap command injection. Gunakan execFile/spawn dengan array argumen.
+    message: child_process.exec/execSync dengan perintah dinamis rentan terhadap command injection.
     patterns:
       - pattern-either:
           - pattern: child_process.exec($CMD, ...)
@@ -43,7 +43,7 @@ rules:
   - id: js-innerhtml-assignment
     languages: [javascript, typescript]
     severity: WARNING
-    message: Menetapkan innerHTML/outerHTML dari nilai dinamis dapat menyebabkan XSS. Gunakan textContent atau sanitasi.
+    message: Menetapkan innerHTML/outerHTML dari nilai dinamis dapat menyebabkan XSS.
     patterns:
       - pattern-either:
           - pattern: $EL.innerHTML = $X
@@ -70,7 +70,7 @@ rules:
   - id: js-weak-hash-algorithm
     languages: [javascript, typescript]
     severity: WARNING
-    message: MD5 dan SHA-1 tidak aman untuk keperluan keamanan. Gunakan SHA-256 atau lebih kuat.
+    message: MD5 dan SHA-1 adalah algoritma hash yang lemah untuk keperluan keamanan.
     pattern-either:
       - pattern: crypto.createHash("md5")
       - pattern: crypto.createHash("sha1")
