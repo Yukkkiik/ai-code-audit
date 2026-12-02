@@ -108,7 +108,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 9.3 | Structured output + validator | – | ✅ |
 | 9.4 | Static rule template fallback | A-48 | ✅ |
 | 9.5 | Endpoint & penyimpanan remediation (guest → `401`; `combined_fix` dihitung dari database sebagai data acuan prompt) | D-04, D-11, A-47, A-49 | ✅ |
-| 9.6 | Perketat skill `ai-remediation-guardrail`: versi perbaikan yang boleh disebut hanya `combined_fix.fixed_version` bila `combined_fix.status` = `fix_available` (bukan `fix_match.fixed_version` per advisori dan bukan semua `fixed_versions`) | A-34, A-37 | ⬜ |
+| 9.6 | Perketat skill `ai-remediation-guardrail`: versi perbaikan yang boleh disebut hanya `combined_fix.fixed_version` bila `combined_fix.status` = `fix_available` (bukan `fix_match.fixed_version` per advisori dan bukan semua `fixed_versions`) | A-34, A-37 | ✅ |
 | 9.7 | Pisahkan deteksi dari rekomendasi: hapus `fix_match`, `combined_fix`, `osv_fixed_versions`, `affected_ranges`, `affected_versions` dari respons `GET /audits/{id}/vulnerabilities/{vid}` (data di database dan perhitungan tetap); ubah pesan rule Semgrep lokal menjadi deskriptif; periksa pesan rule ESLint | A-47 | ⬜ |
 
 ## TAHAP 10 — Frontend, Dashboard & Reporting
