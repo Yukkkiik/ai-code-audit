@@ -53,7 +53,7 @@ class AuditVulnerabilitiesTest extends TestCase
             ->assertJsonPath('data.0.dependency.name', 'lodash')
             ->assertJsonPath('data.0.published_at', '2021-02-15T12:00:00Z');
 
-        foreach (['details', 'severity_vectors', 'affected_ranges', 'fixed_versions', 'osv_fixed_versions', 'reference_urls', 'audit_scan_id'] as $key) {
+        foreach (['details', 'severity_vectors', 'affected_ranges', 'affected_versions', 'fixed_versions', 'osv_fixed_versions', 'fix_match', 'combined_fix', 'reference_urls', 'audit_scan_id'] as $key) {
             $response->assertJsonMissingPath("data.0.$key");
         }
 
@@ -203,51 +203,71 @@ class AuditVulnerabilitiesTest extends TestCase
         }
     }
 
-    public function test_detail_returns_the_full_advisory_with_a_labelled_fixed_versions_list(): void
+    public function test_detail_returns_the_full_advisory_without_any_fix_information(): void
     {
+        $owner = User::factory()->create();
+        $owned = AuditScan::factory()->ownedBy($owner)->create($this->finished());
         [$audit, $token] = $this->guestAudit();
-        $dependency = $this->dependency($audit, ['name' => 'lodash', 'version' => '4.17.15']);
-        $vulnerability = $this->vulnerability($dependency, $this->full(['details' => "Detail lengkap.\n\nDengan **markdown**."]));
+        $override = ['details' => "Detail lengkap.\n\nDengan **markdown**.", 'affected_versions' => ['1.0.0', '1.2.2']];
+        $guestRow = $this->vulnerability($this->dependency($audit, ['name' => 'lodash', 'version' => '1.0.0']), $this->full($override));
+        $ownedRow = $this->vulnerability($this->dependency($owned, ['name' => 'lodash', 'version' => '1.0.0']), $this->full($override));
 
-        $response = $this->getJson($this->url($audit, "/{$vulnerability->id}"), $this->token($token))
-            ->assertOk()
-            ->assertJsonPath('data.id', $vulnerability->id)
-            ->assertJsonPath('data.osv_id', 'GHSA-aaaa-0000-0001')
-            ->assertJsonPath('data.details', "Detail lengkap.\n\nDengan **markdown**.")
-            ->assertJsonPath('data.severity', 'high')
-            ->assertJsonPath('data.severity_vectors.0.type', 'CVSS_V3')
-            ->assertJsonPath('data.affected_ranges.0.type', 'SEMVER')
-            ->assertJsonPath('data.osv_fixed_versions', ['1.2.3'])
-            ->assertJsonPath('data.reference_urls', ['https://example.test/advisory'])
-            ->assertJsonPath('data.dependency.name', 'lodash')
-            ->assertJsonPath('data.dependency.manifest_path', 'package-lock.json')
-            ->assertJsonPath('data.detail_available', true);
+        // Deteksi terpisah dari rekomendasi (A-47): guest maupun pemilik tidak menerima versi perbaikan dari endpoint ini.
+        $responses = [
+            $this->getJson($this->url($audit, "/{$guestRow->id}"), $this->token($token)),
+            $this->actingAs($owner)->getJson($this->url($owned, "/{$ownedRow->id}")),
+        ];
 
-        $this->assertSame(
-            'Semua versi perbaikan yang tercantum pada seluruh range advisori ini, bukan rekomendasi versi untuk dependensi Anda.',
-            $response->json('data.osv_fixed_versions_note'),
-        );
+        foreach ($responses as $response) {
+            $response->assertOk()
+                ->assertJsonPath('data.osv_id', 'GHSA-aaaa-0000-0001')
+                ->assertJsonPath('data.details', "Detail lengkap.\n\nDengan **markdown**.")
+                ->assertJsonPath('data.severity', 'high')
+                ->assertJsonPath('data.severity_vectors.0.type', 'CVSS_V3')
+                ->assertJsonPath('data.reference_urls', ['https://example.test/advisory'])
+                ->assertJsonPath('data.dependency.name', 'lodash')
+                ->assertJsonPath('data.dependency.manifest_path', 'package-lock.json')
+                ->assertJsonPath('data.detail_available', true);
 
-        foreach (['fixed_versions', 'recommended_version', 'upgrade_to', 'fix_version', 'audit_scan_id'] as $key) {
-            $response->assertJsonMissingPath("data.$key");
+            foreach (['affected_ranges', 'affected_versions', 'osv_fixed_versions', 'osv_fixed_versions_note', 'fix_match', 'combined_fix',
+                'fixed_versions', 'fixed_version', 'recommended_version', 'upgrade_to', 'fix_version', 'audit_scan_id'] as $key) {
+                $response->assertJsonMissingPath("data.$key");
+            }
+
+            $this->assertDoesNotMatchRegularExpression('/fix|affected|recommend|upgrade|saran/i', implode(' ', array_keys($response->json('data'))));
+            $this->assertStringNotContainsString('1.2.3', $response->getContent());
+            $this->assertStringNotContainsString('1.2.2', $response->getContent());
         }
-
-        $this->assertDoesNotMatchRegularExpression('/recommend|upgrade|saran/i', implode(' ', array_keys($response->json('data'))));
     }
 
-    public function test_detail_distinguishes_no_fixed_versions_from_unavailable_detail(): void
+    public function test_detail_marks_an_advisory_without_detail_as_unavailable(): void
     {
         [$audit, $token] = $this->guestAudit();
         $dependency = $this->dependency($audit);
         $none = $this->vulnerability($dependency, $this->full(['osv_id' => 'GHSA-none-0000-0001', 'fixed_versions' => [], 'affected_ranges' => []]));
         $minimal = $this->minimalVulnerability($dependency);
 
-        $this->getJson($this->url($audit, "/{$none->id}"), $this->token($token))->assertOk()->assertJsonPath('data.osv_fixed_versions', [])->assertJsonPath('data.detail_available', true);
+        $this->getJson($this->url($audit, "/{$none->id}"), $this->token($token))->assertOk()->assertJsonPath('data.detail_available', true);
 
         $this->getJson($this->url($audit, "/{$minimal->id}"), $this->token($token))->assertOk()
             ->assertJsonPath('data.detail_available', false)->assertJsonPath('data.severity', 'unknown')
-            ->assertJsonPath('data.osv_fixed_versions', null)->assertJsonPath('data.details', null)
-            ->assertJsonPath('data.affected_ranges', null)->assertJsonPath('data.reference_urls', null)->assertJsonPath('data.summary', null);
+            ->assertJsonPath('data.details', null)->assertJsonPath('data.reference_urls', null)->assertJsonPath('data.summary', null);
+    }
+
+    public function test_the_detail_reads_the_vulnerabilities_table_once(): void
+    {
+        [$audit, $token] = $this->guestAudit();
+        $dependency = $this->dependency($audit);
+        $row = $this->vulnerability($dependency, $this->full());
+        $this->vulnerability($dependency, $this->full(['osv_id' => 'GHSA-aaaa-0000-0002']));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson($this->url($audit, "/{$row->id}"), $this->token($token))->assertOk();
+
+        // Versi perbaikan gabungan tidak lagi dihitung untuk respons ini; hanya pencarian baris itu sendiri.
+        $queries = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql) => str_contains($sql, 'from `vulnerabilities`'));
+        $this->assertCount(1, $queries);
     }
 
     public function test_detail_is_looked_up_inside_the_audit_only(): void
