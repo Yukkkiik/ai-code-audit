@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **AI Remediation** dengan Diff Viewer serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, dan login Google + session. **Belum ada:** frontend (Next.js), AI Remediation (service kuota AI sudah ada, belum dipakai endpoint), dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). **Belum ada:** frontend (Next.js) dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -30,6 +30,7 @@ ai-code-security-audit-platform/
 | Hasil SAST | `GET /api/v1/audits/{id}/findings`, `/metrics` |
 | Hasil SCA | `GET /api/v1/audits/{id}/dependencies`, `/vulnerabilities`, `/vulnerabilities/{vulnerabilityId}` |
 | Login Google, profil, logout | `GET /api/v1/auth/google/redirect`, `/callback`, `GET /auth/me`, `POST /auth/logout` |
+| AI Remediation (khusus user login, pemilik audit) | `POST /api/v1/audits/{id}/remediations`, `GET /audits/{id}/remediations`, `/remediations/{remediationId}` |
 
 Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 
@@ -162,7 +163,7 @@ Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_T
 - Hanya JavaScript/TypeScript (SAST) dan npm dengan `package.json` / `package-lock.json` v2–v3 (SCA).
 - Hasil kosong (SAST maupun SCA) **tidak** berarti bebas kerentanan.
 - Di belakang reverse proxy/load balancer, konfigurasikan trusted proxies; tanpa itu semua guest terlihat berasal dari IP proxy dan berbagi satu jatah.
-- Rekomendasi AI (setelah dibangun) bersifat advisory dan wajib ditinjau developer.
+- Rekomendasi AI bersifat advisory dan wajib ditinjau developer; tidak pernah diterapkan atau dijalankan otomatis.
 
 ## Dokumentasi
 `PRD.md` · `ARCHITECTURE.md` · `DATABASE.md` · `API_CONTRACT.md` · `FLOWS.md` · `TESTING.md` · `DECISIONS.md` · `IMPLEMENTATION_ROADMAP.md` · `CLAUDE.md`

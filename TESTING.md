@@ -1,6 +1,6 @@
 # TESTING — Strategi Pengujian
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Bagian AI remediation dan reporting belum diimplementasikan.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Bagian reporting belum diimplementasikan.
 
 ## 1. Tingkatan Pengujian
 

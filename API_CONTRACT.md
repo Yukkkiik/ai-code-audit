@@ -1,6 +1,6 @@
 # API CONTRACT — Versi Awal
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; sisanya (§2.4, §2.5, rate limit) belum dibangun.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; sisanya (§2.5 Reporting) belum dibangun.
 > Base URL: `{BACKEND_URL}/api/v1` · Format: JSON (`Content-Type: application/json`) kecuali upload (`multipart/form-data`) dan PDF.
 
 ## 1. Konvensi
@@ -316,7 +316,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 |---|---|---|---|
 | Guest (per IP) | `POST /audits` | 2 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
 | User | `POST /audits` | 10 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
-| User | `POST /audits/{id}/remediations` | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Service `AiQuota` sudah ada (8.5), dipasang di endpoint pada 9.5; habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` | MySQL (`ai_usage_logs`) |
+| User | `POST /audits/{id}/remediations` | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5) di endpoint (9.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
 | Guest (per IP) | Semua endpoint `/api/v1` kecuali `/health` | 120 per menit (D-02, angka awal) ✅ | Redis |
 | User | Semua endpoint `/api/v1` kecuali `/health` | 300 per menit (D-02, angka awal) ✅ | Redis |
 

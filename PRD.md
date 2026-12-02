@@ -83,7 +83,7 @@ Fitur di luar daftar ini **tidak** dibangun tanpa persetujuan.
 - Ukuran repositori maksimal 50 MB.
 - Lockfile npm yang didukung hanya versi 2 dan 3 (`lockfileVersion` 1 ditandai tidak didukung).
 - Versi dari rentang (`^1.2.3`, `~1.2.3`) tidak ditebak.
-- Provider LLM: DeepSeek; model belum ditetapkan (D-05).
+- Provider LLM: DeepSeek lewat driver `chat_completions`; model uji `deepseek/deepseek-v4.1-flash:free` via SandBase. Model final setelah masa uji belum ditetapkan (D-05).
 - Batas audit: guest 2, user terdaftar 10; kuota AI user 10 per hari. Batas audit berlaku per hari (D-02); panggilan AI yang gagal mengembalikan kuota (D-03). Guest tidak boleh memakai AI (D-04).
 
 ## 7. Prioritas Implementasi

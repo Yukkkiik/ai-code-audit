@@ -269,8 +269,6 @@ Index: `UNIQUE(uuid)`, `INDEX(connection, queue, failed_at)`.
 
 ## 4. Enum
 
-| Enum | Nilai |
-|---|---|
 Setiap enum diimplementasikan sebagai PHP string-backed enum di `backend/app/Enums/` dan di-cast pada model.
 
 | Enum | Kolom | Nilai |
