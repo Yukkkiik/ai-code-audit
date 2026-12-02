@@ -199,4 +199,20 @@ class SemgrepRunnerTest extends TestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
     }
+
+    /**
+     * Deteksi terpisah dari rekomendasi (A-47b): pesan rule hanya menjelaskan masalah; cara memperbaiki hanya lewat
+     * AI remediation atau template fallback.
+     */
+    public function test_platform_rule_messages_describe_the_problem_without_advice(): void
+    {
+        $rules = implode("\n", array_map(file_get_contents(...), glob(config('audit.sast.semgrep.rules_path').'/*.yml')));
+        preg_match_all('/^\s*message:\s*(.+)$/m', $rules, $m);
+
+        $this->assertNotEmpty($m[1]);
+
+        foreach ($m[1] as $message) {
+            $this->assertDoesNotMatchRegularExpression('/\b(gunakan|hindari|ganti|sebaiknya|disarankan)\b/i', $message);
+        }
+    }
 }
