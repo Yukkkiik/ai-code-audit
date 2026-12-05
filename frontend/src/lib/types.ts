@@ -1,0 +1,95 @@
+// Bentuk data mengikuti API_CONTRACT.md backend.
+export type Severity = "critical" | "high" | "medium" | "low" | "info" | "unknown";
+export type FindingSeverity = Exclude<Severity, "unknown">;
+export type VulnSeverity = Exclude<Severity, "info">;
+export type AuditStatus = "queued" | "ingesting" | "scanning" | "completed" | "partial" | "failed";
+export type StageStatus = "pending" | "running" | "completed" | "partial" | "failed" | "skipped";
+
+export type Audit = {
+  id: string;
+  source_type: "zip" | "git";
+  repository_name: string;
+  repository_url: string | null;
+  commit_sha: string | null;
+  status: AuditStatus;
+  sast: { status: StageStatus; error: string | null };
+  sca: { status: StageStatus; error: string | null };
+  health_score: number | null;
+  health_category: "good" | "fair" | "poor" | null;
+  summary: {
+    findings_by_severity: Record<FindingSeverity, number> | null;
+    dependencies_total: number | null;
+    dependencies_unresolved: number | null;
+    vulnerabilities_total: number | null;
+  };
+  error: { code: string; message: string } | null;
+  created_at: string;
+};
+
+export type Finding = {
+  id: number;
+  tool: "semgrep" | "eslint";
+  rule_id: string;
+  category: "security" | "quality" | "best_practice";
+  severity: FindingSeverity;
+  file_path: string;
+  line_start: number;
+  line_end: number;
+  column_start: number;
+  code_snippet: string;
+  message: string;
+  cwe: string | null;
+};
+
+export type Metric = {
+  scope: "file" | "function";
+  language: string;
+  file_path: string;
+  function_name: string | null;
+  line_start: number | null;
+  loc: number;
+  sloc: number;
+  cyclomatic_complexity: number;
+  maintainability_index: string | null;
+};
+
+export type Dependency = {
+  id: number;
+  name: string;
+  version: string | null;
+  declared_spec: string;
+  scope: "production" | "development";
+  relation: "direct" | "transitive";
+  manifest_path: string;
+  version_status: "exact" | "unresolved";
+  unresolved_reason: string | null;
+  osv_status: string;
+  vulnerabilities_count: number | null;
+};
+
+export type Vulnerability = {
+  id: number;
+  osv_id: string;
+  aliases: string[] | null;
+  summary: string | null;
+  severity: VulnSeverity;
+  detail_available: boolean;
+  dependency: Pick<Dependency, "id" | "name" | "version" | "scope" | "relation">;
+  published_at: string | null;
+  details: string | null;
+  reference_urls: string[];
+};
+
+export type Remediation = {
+  id: number;
+  source: "llm" | "static_template";
+  original_code: string;
+  suggested_code: string | null;
+  root_cause: string;
+  impact: string;
+  recommendation: string;
+  rationale: string;
+  advisory_notice: string;
+};
+
+export type AiQuota = { limit: number; used: number; remaining: number; resets_on: string };

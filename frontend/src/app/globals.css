@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-ink: #121317;
+  --color-muted: #5f6368;
+  --color-line: #e6e8ee;
+  --color-surface: #f7f8fb;
+  --color-blue: #3b6cf6;
+  --color-blue-ink: #33466e;
+  --color-blue-soft: #eef1f8;
+  --color-violet: #121317;
+  --color-violet-ink: #121317;
+  --color-violet-soft: #f1f2f5;
+  --color-pink: #c2414d;
+  --color-pink-ink: #9f2f3b;
+  --color-pink-soft: #faeeee;
+  --color-amber: #9a7420;
+  --color-amber-ink: #735515;
+  --color-amber-soft: #f6f1e4;
+  --color-green: #2f7d58;
+  --color-green-ink: #256446;
+  --color-green-soft: #ecf4ef;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-soft: 0 12px 40px rgb(18 19 23 / 0.07);
+}
+
+body { background: #fff; color: var(--color-ink); }
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 80px; }
+:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+button:not(:disabled), select, summary { cursor: pointer; }
+dialog::backdrop { background: rgb(18 19 23 / 0.4); }
+body:has(dialog[open]) { overflow: hidden; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } }
+.enter { animation: enter 0.6s var(--ease-spring) backwards; }
+
+/* Cetak / simpan PDF: hanya laporan rekomendasi. */
+@media print {
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 0 auto 0; border: 0; box-shadow: none; }
+  .enter { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
