@@ -58,7 +58,7 @@ Aturan ini **wajib** dipatuhi pada setiap sesi di repository `ai-code-security-a
 Perbarui dokumen terkait ketika implementasi yang disetujui mengubah arsitektur, database, API, atau alur. Perbarui status item di roadmap.
 
 ## 10. Skills Proyek
-`.claude/skills/`: `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `sast-ast-rules`, `sca-dependency-audit`, `ai-remediation-guardrail`, `repo-sandbox-safety`. Gunakan skill yang relevan untuk setiap fitur.
+`.claude/skills/`: `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `sast-ast-rules`, `sca-dependency-audit`, `ai-remediation-guardrail`, `repo-sandbox-safety`, `security-pipeline-ui`. Gunakan skill yang relevan untuk setiap fitur.
 
 ## 11. Git
 - Commit/push hanya jika diminta pengguna. Pengguna sendiri yang membuat commit dan repository GitHub.
@@ -67,6 +67,39 @@ Perbarui dokumen terkait ketika implementasi yang disetujui mengubah arsitektur,
   - Branch: `feat/redis-connection`, `fix/health-check-database-error`, `docs/database-schema`.
   - Commit (Conventional Commits): `feat(api): add health check endpoint`, `fix(api): hide exception details on server error`.
 - Jangan commit `.env`, `vendor/`, `node_modules/`, workspace audit, atau file upload.
+
+## 12. Frontend (AuditKode)
+Berlaku untuk pekerjaan di `frontend/`.
+
+### Identitas & Konteks Produk
+- **Nama Platform:** AuditKode
+- **Domain:** Audit keamanan kode: SAST JavaScript/TypeScript (Semgrep, ESLint) dan SCA npm (`package.json`, `package-lock.json`, OSV.dev), dengan rekomendasi AI.
+- **Target Pengguna:** Developer, DevSecOps, dan mahasiswa/tim engineering.
+- **Cakupan:** Halaman dan modal di `frontend/docs/SCREEN_SPECS_FASE_01.md`.
+
+### Tech Stack & Arsitektur Kode
+- Next.js (App Router) + TypeScript (`strict: true`), Tailwind CSS, Lucide React (`strokeWidth={1.75}`).
+- Font: Figtree (UI), JetBrains Mono (kode, path, ID).
+- `frontend/src/components/{ui,landing,audit,modals}/`, `frontend/src/lib/` (tipe, data contoh, validasi).
+- Perintah (jalankan di `frontend/`): `npm run dev`, `npm run build`, `npm run lint`, `npm test`.
+
+### Aturan Visual & Interaksi
+1. Minimalis, terang, tidak terasa kosong. Isi ruang dengan konten dan ikon yang berguna.
+2. Pakai: monokrom (hitam, abu, putih), tombol kapsul, kartu radius 20–36px, bayangan lembut, gerak elastis, partikel bergradasi hanya di hero. Biru hanya untuk fokus dan pendar halus; warna lain hanya untuk keparahan dan status. Jangan memakai gradasi pada headline. Semua animasi mati saat `prefers-reduced-motion`.
+3. `font-mono` untuk kode, path, dan ID.
+4. State lengkap: hover, focus-visible, drag-over, loading, kosong, error, disabled. Responsif 375–1440px. Modal ditutup dengan Escape dan fokusnya terkunci.
+5. Sebelum coding baca `frontend/docs/DESIGN_SYSTEM.md`, `frontend/docs/SCREEN_SPECS_FASE_01.md`, skill `security-pipeline-ui`, dan `API_CONTRACT.md` (baca saja). GSAP hanya untuk animasi.
+
+### Batasan Produk (WAJIB)
+- SAST hanya JavaScript/TypeScript. SCA hanya npm. Jangan menyebut bahasa lain.
+- Login hanya Google. Tidak ada email/kata sandi, daftar, atau lupa sandi.
+- Tidak ada webhook CI/CD dan tidak ada klaim "tanpa batas".
+- Input: ZIP maksimal 50 MB atau URL Git publik.
+- Guest tidak melihat rekomendasi perbaikan atau versi perbaikan (termasuk `details` dan `reference_urls` advisori); tampilkan ajakan login.
+- Rekomendasi AI, riwayat, dan ekspor PDF/JSON hanya untuk user login. AI punya kuota harian; saran tidak diterapkan otomatis.
+- Skor kesehatan dihitung dari SAST saja. Hasil kosong bukan berarti aman. Paket tanpa versi pasti ditandai tidak diperiksa. `null` tidak pernah ditampilkan sebagai `0`.
+- Endpoint, field, dan status mengikuti API contract. Jangan mengarang tombol atau data. Laporkan bila ragu.
+- Belum ada integrasi backend: data contoh hanya di `frontend/src/lib/mock.ts`, berlabel "contoh" di UI.
 
 ## graphify
 

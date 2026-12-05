@@ -114,7 +114,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 ## TAHAP 10 — Frontend, Dashboard & Reporting
 | ID | Pekerjaan | Keputusan | Status |
 |---|---|---|---|
-| 10.1 | Inisialisasi Next.js langsung di `frontend/` | D-01, D-23 | ⬜ |
+| 10.1 | Inisialisasi Next.js langsung di `frontend/` | D-01, D-23 | ✅ |
 | 10.2 | API client + auth state | – | ⬜ |
 | 10.3 | Halaman input repo + polling status | – | ⬜ |
 | 10.4 | Dashboard audit (ringkasan, skor) | – | ⬜ |
