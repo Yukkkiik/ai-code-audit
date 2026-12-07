@@ -131,4 +131,5 @@ export type ScaCoverage = {
   advisories_without_detail: number;
 };
 export type ScaScanMeta = { status: StageStatus; message: string | null; coverage: ScaCoverage; note: string | null };
+export type Page<T> = { data: T[]; meta: PageMeta };
 export type Paginated<T, S> = { data: T[]; meta: PageMeta & { scan: S } };

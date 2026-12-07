@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { ApiError } from "./api.ts";
-import { createAudit, getAudit, isAuditId, isFinal, submitError } from "./audit.ts";
-import { getGuestToken } from "./guest.ts";
+import { createAudit, getAudit, getAuditHistory, HISTORY_PER_PAGE, isAuditId, isFinal, submitError } from "./audit.ts";
+import { getGuestToken, saveGuestToken } from "./guest.ts";
 
 const ID = "01JD3X5W8Q2G7B9N4K6M1R0T2Y";
 const g = globalThis as unknown as { fetch: unknown; document?: { cookie: string }; sessionStorage?: unknown };
@@ -73,4 +73,28 @@ test("submitError memilih pesan field, lalu pesan umum", () => {
   assert.equal(submitError(new ApiError(422, "VALIDATION_FAILED", "x", { file: ["Bukan ZIP."] })), "Bukan ZIP.");
   assert.equal(submitError(new ApiError(429, "RATE_LIMITED", "Batas harian tercapai.")), "Batas harian tercapai.");
   assert.equal(submitError(new Error("boom /var/www")), "Audit tidak dapat dibuat. Coba lagi nanti.");
+});
+
+test("getAuditHistory: GET /audits berhalaman tanpa token guest; halaman dipaksa bilangan bulat >= 1", async () => {
+  const page = () => json({ data: [{ id: ID }], meta: { current_page: 1, per_page: 15, total: 1, last_page: 1 } });
+  const calls = stub([page(), page(), page(), page()]);
+  saveGuestToken(ID, "tok");
+
+  const res = await getAuditHistory(2);
+  assert.equal(res.data[0].id, ID);
+  assert.equal(res.meta.last_page, 1);
+  for (const n of [0, 2.7, Number.NaN]) await getAuditHistory(n);
+
+  assert.equal(HISTORY_PER_PAGE, 15);
+  assert.deepEqual(calls.map((c) => c.url), [
+    "/api/v1/audits?page=2&per_page=15", "/api/v1/audits?page=1&per_page=15", "/api/v1/audits?page=2&per_page=15", "/api/v1/audits?page=1&per_page=15",
+  ]);
+  assert.equal(new Headers(calls[0].init.headers).get("X-Guest-Token"), null);
+});
+
+test("getAuditHistory: 401 dan 5xx dilempar sebagai ApiError", async () => {
+  stub([json({ error: { code: "UNAUTHENTICATED", message: "x", details: null } }, 401)]);
+  await assert.rejects(getAuditHistory(1), { status: 401 });
+  stub([json({ error: { code: "INTERNAL_ERROR", message: "x", details: null } }, 500)]);
+  await assert.rejects(getAuditHistory(1), (e: ApiError) => e instanceof ApiError && e.status === 500);
 });
