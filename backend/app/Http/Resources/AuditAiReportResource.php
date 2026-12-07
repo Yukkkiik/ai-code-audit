@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Rekomendasi AI per audit (API_CONTRACT.md §2.4). `content` adalah teks LLM yang sudah divalidasi tetapi tetap
+ * Rekomendasi AI per audit (API_CONTRACT.md §2.4.0). `content` adalah teks LLM yang sudah divalidasi tetapi tetap
  * data tidak tepercaya: wajib di-escape oleh klien dan tidak pernah diterapkan otomatis. `coverage` dihitung
  * backend. `validation_errors` dan latensi tidak dikirim.
  *

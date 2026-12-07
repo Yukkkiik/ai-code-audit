@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuditDependencyController;
 use App\Http\Controllers\Api\V1\AuditFindingController;
 use App\Http\Controllers\Api\V1\AuditMetricController;
 use App\Http\Controllers\Api\V1\AuditRemediationController;
+use App\Http\Controllers\Api\V1\AuditReportController;
 use App\Http\Controllers\Api\V1\AuditVulnerabilityController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -51,6 +52,9 @@ Route::prefix('v1')->group(function () {
             // Rekomendasi per audit (A-51): satu rekomendasi SAST + SCA gabungan, satu kuota.
             Route::post('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'store']);
             Route::get('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'show']);
+
+            // Laporan hanya untuk pemilik audit (A-47e); tidak memanggil AI dan tidak memakai kuota.
+            Route::get('/audits/{audit:public_id}/report.json', [AuditReportController::class, 'json']);
         });
     });
 });

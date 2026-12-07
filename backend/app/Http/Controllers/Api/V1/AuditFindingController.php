@@ -15,7 +15,7 @@ class AuditFindingController extends Controller
     /**
      * Urutan severity eksplisit (kolom berupa string, bukan ENUM MySQL).
      */
-    private const SEVERITY_ORDER = "CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END";
+    public const SEVERITY_ORDER = "CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END";
 
     private const LIST_COLUMNS = ['id', 'tool', 'rule_id', 'category', 'severity', 'file_path', 'line_start', 'line_end', 'column_start', 'code_snippet', 'message', 'cwe'];
 
