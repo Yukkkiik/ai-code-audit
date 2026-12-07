@@ -50,7 +50,7 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 8. **Finalisasi** — tentukan status akhir, isi `finished_at`.
 9. **Cleanup** — hapus workspace & ZIP (di `finally`, juga saat gagal).
 10. **Hasil** — frontend polling `GET /audits/{id}` hingga status final, lalu menampilkan dashboard.
-11. **AI** — pengguna memilih temuan → `POST /remediations` → cek kuota → prompt → LLM → validasi → simpan → Diff Viewer.
+11. **AI** — pengguna meminta rekomendasi untuk satu audit → `POST /audits/{id}/ai-report` → bila sudah ada, kembalikan (tanpa kuota) → pilih sampai 50 temuan SAST + 50 advisori unik → cek kuota (1) → prompt → LLM → validasi → simpan (gagal: kuota kembali, boleh coba lagi). Rekomendasi per temuan (`POST /remediations`, Diff Viewer) digantikan A-51 setelah 10.13.
 12. **Laporan** — unduh PDF/JSON.
 
 ## 3. Alternative Flow & Edge Case

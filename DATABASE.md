@@ -27,6 +27,7 @@
 | 7 | `vulnerabilities` | Kecocokan advisori OSV ↔ dependency | Yuki |
 | 8 | `ai_refactorings` | Hasil AI remediation / fallback | Annisa |
 | 9 | `ai_usage_logs` | Penghitung pemakaian AI harian user (kuota) | Annisa |
+| 10 | `audit_ai_reports` | Rekomendasi AI per audit, SAST + SCA gabungan (A-51) | Yuki |
 | — | `failed_jobs` | Bawaan Laravel, job yang gagal | Framework |
 
 ### Tabel yang tidak dibuat (beserta alasan)
@@ -250,6 +251,28 @@ Index: `UNIQUE(user_id, usage_date)`.
 3. Jika `affected rows = 0` → kuota habis (`429 AI_QUOTA_EXCEEDED`). Operasi ini atomik di InnoDB sehingga permintaan bersamaan tidak bisa melewati batas.
 4. Panggilan gagal/fallback: `request_count` dikurangi (tidak di bawah 0) dan `failed_count`/`fallback_count` dinaikkan, pada baris `usage_date` saat jatah diambil (bukan hari saat selesai). Satu reservasi hanya dapat diselesaikan sekali.
 Status per pemanggilan disimpan di `ai_refactorings.status`; reset harian terjadi otomatis karena baris baru per `usage_date`.
+
+### 3.9a `audit_ai_reports`
+
+Rekomendasi AI **per audit** (A-51): satu baris per audit, gabungan SAST dan SCA, memakai 1 kuota (D-03). Tabel ini terpisah dari `ai_refactorings` karena constraint "tepat satu target" di sana tidak berlaku.
+
+| Kolom | Tipe | Null | Keterangan |
+|---|---|---|---|
+| id | BIGINT UNSIGNED PK AI | – | |
+| audit_scan_id | BIGINT UNSIGNED FK | – | **UNIQUE**, CASCADE. Klaim atomik: dua permintaan bersamaan tidak membuat dua baris. |
+| requested_by_user_id | BIGINT UNSIGNED FK → users.id | ✓ | SET NULL |
+| source | VARCHAR(20) | – | `llm` (tanpa template fallback untuk laporan project). |
+| provider | VARCHAR(50) | ✓ | Dari respons atau konfigurasi. |
+| model | VARCHAR(100) | ✓ | |
+| prompt_version | VARCHAR(20) | – | `project-v1`. |
+| status | VARCHAR(25) | – | `pending` \| `completed` \| `failed` \| `rejected_validation`. Baris `failed`/`rejected_validation` dipakai ulang oleh percobaan berikutnya. |
+| content | JSON | ✓ | Jawaban LLM yang lolos validasi: `overview`, `sast`, `sca`, `next_steps`. Tetap data tidak tepercaya. |
+| coverage | JSON | ✓ | Dihitung backend (bukan LLM): jumlah temuan/advisori yang dikirim ke prompt dan seluruhnya. |
+| validation_errors | JSON | ✓ | Kode alasan penolakan; tanpa teks jawaban. |
+| latency_ms | INT UNSIGNED | ✓ | |
+| created_at, updated_at | TIMESTAMP | ✓ | |
+
+Index: `UNIQUE(audit_scan_id)`.
 
 ### 3.10 `failed_jobs` (bawaan Laravel)
 

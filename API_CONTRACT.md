@@ -264,6 +264,52 @@ Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"
 
 Template hanya tidak ada untuk temuan SAST dengan rule di luar konfigurasi platform; kerentanan SCA selalu punya template (A-48). Pesan error tidak memuat teks dari penyedia. Setiap `POST` membuat baris baru dan memakai kuota, termasuk untuk target yang sama. Untuk kerentanan, versi perbaikan yang dikirim ke AI sebagai acuan adalah `combined_fix` yang dihitung dari database (A-47c).
 
+#### 2.4.0 Rekomendasi AI per audit (A-51, item 10.12)
+
+Menggantikan rekomendasi per target di atas (`/remediations`): satu rekomendasi gabungan SAST + SCA untuk satu audit, **1 kuota** (D-03). Endpoint per target tetap ada sementara sampai frontend berpindah (10.13), lalu dihapus.
+
+| Method | Path | Auth | Keterangan |
+|---|---|---|---|
+| POST | `/audits/{id}/ai-report` | User (pemilik) | Membuat rekomendasi. `201` baru (memakai kuota); `200` bila sudah ada (tanpa LLM dan tanpa kuota). |
+| GET | `/audits/{id}/ai-report` | User (pemilik) | Hasil tersimpan; `404` bila belum ada atau belum berhasil. |
+
+Akses sama dengan A-49: guest → `401`; audit user lain atau audit guest (walau token dikirim) → `404`. Respons `Cache-Control: no-store, private`. Tanpa body request.
+
+Syarat: audit `completed` atau `partial`, selain itu `409 AUDIT_NOT_READY`. Tidak ada temuan SAST maupun advisori SCA → `422 VALIDATION_FAILED` (kuota tidak terpakai; hasil kosong bukan berarti aman). Laporan audit yang sama sedang diproses → `409 AI_REPORT_IN_PROGRESS`.
+
+Isi prompt: sampai 50 temuan SAST teratas (dengan cuplikan kode) dan sampai 50 **advisori unik** (per `osv_id`) teratas, dengan paket terdampak dan `fix_version` per paket hanya bila `combined_fix` berstatus `fix_available` (A-37). Seluruhnya tetap dihitung di `coverage`. `details` dan `reference_urls` tidak dikirim. Bila ukuran melebihi batas, cuplikan dipotong lalu dibuang, lalu item terbawah dikurangi; `coverage` mengikuti yang benar-benar terkirim.
+
+Response `201`/`200`:
+```json
+{
+  "data": {
+    "id": 3,
+    "status": "completed",
+    "source": "llm",
+    "content": {
+      "overview": "…",
+      "sast": { "summary": "…", "priorities": [{ "title": "…", "reason": "…", "action": "…", "refs": [123] }] },
+      "sca":  { "summary": "…", "priorities": [{ "title": "…", "reason": "…", "action": "…", "refs": ["GHSA-xxxx-xxxx-xxxx"] }] },
+      "next_steps": ["…"]
+    },
+    "coverage": {
+      "sast": { "findings_total": 42, "findings_included": 42 },
+      "sca": { "advisories_total": 121, "advisories_included": 50, "vulnerability_rows_total": 134 }
+    },
+    "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+    "provider": "configured-provider",
+    "model": "configured-model",
+    "created_at": "…"
+  }
+}
+```
+- `content.sast` / `content.sca` bernilai `null` dan `coverage.sast` / `coverage.sca` bernilai `null` bila tahap itu tidak punya hasil (gagal, dilewati). Hasil tahap yang kosong tetap memiliki bagian dengan `findings_total: 0`; itu bukan klaim aman.
+- `refs` pada `sast` berisi `id` temuan (integer), pada `sca` berisi `osv_id` (string); validator menolak referensi di luar yang dikirim ke prompt.
+- Keluaran sengaja pendek (latensi model lambat ditentukan panjang jawaban): `overview` ≤ 800 karakter, tiap `summary` ≤ 600, **maksimal 5 `priorities`** per bagian (`title` ≤ 120, `reason` dan `action` masing-masing ≤ 500 karakter, `refs` ≤ 6), dan **1–3 `next_steps`** (≤ 300 karakter). Jawaban yang melebihi batas ditolak validator (`502`, kuota kembali). Batas ada di `config/audit.php` (`ai.project`).
+- Semua teks di `content` adalah data tidak tepercaya: klien wajib meng-escape; tidak ada kode saran, tidak ada yang diterapkan otomatis.
+- Tanpa template fallback: LLM gagal (termasuk belum dikonfigurasi) atau jawaban ditolak validator → `502 UPSTREAM_ERROR` / `504 UPSTREAM_TIMEOUT`, kuota dikembalikan, baris ditandai `failed`/`rejected_validation`, dan `POST` berikutnya boleh mencoba lagi. Hasil `completed` tidak dapat diminta ulang.
+- `429 AI_QUOTA_EXCEEDED` + `Retry-After` bila kuota habis (LLM tidak dipanggil).
+
 #### 2.4.1 Data acuan versi perbaikan (internal, tidak dikirim di API)
 
 Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, lihat `DATABASE.md` §3.7), dan versi dependency yang tersimpan. Satu-satunya pemakai: `RemediationService` (prompt AI, A-43d), `RemediationOutputValidator` (A-46d), dan `StaticRemediationTemplates` (A-48d). Versi yang boleh disebut AI/template hanya `combined_fix.fixed_version` bila `status = fix_available`.

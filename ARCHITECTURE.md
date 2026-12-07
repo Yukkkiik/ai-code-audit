@@ -88,7 +88,7 @@ Struktur internal di atas adalah usulan; file baru hanya dibuat ketika fiturnya 
 | Guest Mode, rate limit, kuota | `Services/Access`, middleware | Annisa |
 | AI Remediation | `Services/Ai` | Annisa |
 | Reporting | `Services/Reporting` | Annisa |
-| Dashboard & Diff Viewer | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; Diff Viewer memakai `lib/diff.ts` sendiri; rekomendasi AI terhubung ke `/remediations` sejak 10.7) | Bersama + Annisa |
+| Dashboard & rekomendasi AI | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; rekomendasi AI per audit terhubung ke `/audits/{id}/ai-report` sejak 10.13 (A-51); Diff Viewer per temuan dihapus) | Bersama + Annisa |
 
 ## 5. Komunikasi Antarkomponen
 

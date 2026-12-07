@@ -1,6 +1,6 @@
 # AI Code Security Audit Platform
 
-Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **AI Remediation** dengan Diff Viewer serta laporan PDF/JSON.
+Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **rekomendasi AI per audit** (SAST dan SCA sekaligus) serta laporan PDF/JSON.
 
 > **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) baru berupa **UI dengan data contoh** (`frontend/src/lib/mock.ts`), belum terhubung ke backend. **Belum ada:** integrasi frontend–backend dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
@@ -30,7 +30,8 @@ ai-code-security-audit-platform/
 | Hasil SAST | `GET /api/v1/audits/{id}/findings`, `/metrics` |
 | Hasil SCA | `GET /api/v1/audits/{id}/dependencies`, `/vulnerabilities`, `/vulnerabilities/{vulnerabilityId}` |
 | Login Google, profil, logout | `GET /api/v1/auth/google/redirect`, `/callback`, `GET /auth/me`, `POST /auth/logout` |
-| AI Remediation (khusus user login, pemilik audit) | `POST /api/v1/audits/{id}/remediations`, `GET /audits/{id}/remediations`, `/remediations/{remediationId}` |
+| Rekomendasi AI per audit (khusus user login, pemilik audit; A-51) | `POST /api/v1/audits/{id}/ai-report`, `GET /audits/{id}/ai-report` |
+| AI Remediation per temuan (digantikan A-51, dihapus setelah frontend berpindah) | `POST /api/v1/audits/{id}/remediations`, `GET /audits/{id}/remediations`, `/remediations/{remediationId}` |
 
 Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 
