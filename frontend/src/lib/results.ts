@@ -1,6 +1,6 @@
 import { ApiError, apiFetch } from "./api.ts";
 import { guestHeaders, isAuditId } from "./audit.ts";
-import type { Finding, Paginated, SastScanMeta, ScaCoverage, ScaScanMeta, VulnSeverity } from "./types.ts";
+import type { Finding, Metric, Paginated, SastScanMeta, ScaCoverage, ScaScanMeta, VulnSeverity } from "./types.ts";
 
 const VULN_SEVERITIES: VulnSeverity[] = ["critical", "high", "medium", "low", "unknown"];
 
@@ -17,6 +17,17 @@ function path(id: string, resource: string, query: Record<string, string | numbe
 export async function getFindings(id: string, query: FindingQuery = {}) {
   const res = await apiFetch<Finding[]>(path(id, "findings", query), { headers: guestHeaders(id) });
   return res as unknown as Paginated<Finding, SastScanMeta>;
+}
+
+export async function getMetrics(id: string, query: { scope: "file" | "function"; page?: number; per_page?: number }) {
+  const res = await apiFetch<Metric[]>(path(id, "metrics", query), { headers: guestHeaders(id) });
+  return res as unknown as Paginated<Metric, SastScanMeta>;
+}
+
+// Angka tool bernilai null bila tool tidak selesai; jangan ditulis 0.
+export function describeTool(t: SastScanMeta["tools"][number]): string {
+  if (t.status !== "completed" || t.files_scanned === null || t.findings_count === null) return `${t.tool} · tidak selesai`;
+  return `${t.tool} · selesai · ${t.files_scanned} file · ${t.findings_count} temuan`;
 }
 
 // Jumlah kerentanan per keparahan = meta.total tiap filter `severity`; tanpa endpoint baru. Daftar advisori ada di 10.6.

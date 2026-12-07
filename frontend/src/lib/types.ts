@@ -51,6 +51,7 @@ export type Metric = {
   sloc: number;
   cyclomatic_complexity: number;
   maintainability_index: string | null;
+  halstead_volume?: string | null;
 };
 
 export type Dependency = {
@@ -104,7 +105,7 @@ export type SastScanMeta = {
   message: string | null;
   health_score: number | null;
   health_category: "good" | "fair" | "poor" | null;
-  tools: { tool: string; status: string; files_scanned: number | null; findings_count: number | null; error_message: string | null }[];
+  tools: { tool: string; status: string; files_scanned: number | null; findings_count: number | null; error_message?: string | null }[];
   note: string | null;
 };
 export type ScaCoverage = {

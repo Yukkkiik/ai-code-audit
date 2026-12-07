@@ -28,7 +28,8 @@ export function StagePage({ stage, children }: { stage: "sast" | "sca"; children
       </Empty>
     );
   }
-  if (!sample)
+  // Hasil SCA nyata baru tersedia di 10.6.
+  if (!sample && stage === "sca")
     return <Empty title={`Hasil ${stage.toUpperCase()} belum ditampilkan`}>Tampilan hasil belum terhubung ke backend di versi ini. Status tahap ada di Ringkasan.</Empty>;
   return (
     <>

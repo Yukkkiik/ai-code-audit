@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { ApiError } from "./api.ts";
-import { describeCoverage, getFindings, getVulnerabilitySummary } from "./results.ts";
+import { describeCoverage, describeTool, getFindings, getMetrics, getVulnerabilitySummary } from "./results.ts";
 import { saveGuestToken } from "./guest.ts";
 import type { ScaCoverage } from "./types.ts";
 
@@ -78,4 +78,27 @@ test("describeCoverage jujur tentang yang tidak diperiksa dan tidak memakai kata
 test("describeCoverage: semua diperiksa dan tanpa advisori tidak disebut aman", () => {
   const lines = describeCoverage({ dependencies_total: 3, checked: 3, check_failed: 0, not_checked: 0, unresolved: 0, advisories: 0, advisories_without_detail: 0 });
   assert.deepEqual(lines, ["3 dari 3 dependensi diperiksa ke OSV.", "Tidak ada kerentanan dependensi ditemukan di OSV.dev. Ini bukan jaminan bebas kerentanan."]);
+});
+
+test("getFindings meneruskan semua filter dan halaman", async () => {
+  const calls = stub(json({ data: [], meta: { scan: {} } }));
+  await getFindings(ID, { page: 2, per_page: 15, severity: "high", tool: "semgrep", category: "security" });
+  const q = new URL(calls[0].url, "http://x").searchParams;
+  assert.deepEqual(Object.fromEntries(q), { page: "2", per_page: "15", severity: "high", tool: "semgrep", category: "security" });
+});
+
+test("getMetrics: scope, halaman, header guest; MI null tetap null", async () => {
+  const calls = stub(json({ data: [{ file_path: "a.js", maintainability_index: null }], meta: { scan: {} } }));
+  saveGuestToken(ID, "tok");
+  const res = await getMetrics(ID, { scope: "function", page: 3, per_page: 15 });
+  assert.equal(calls[0].url, `/api/v1/audits/${ID}/metrics?scope=function&page=3&per_page=15`);
+  assert.equal(new Headers(calls[0].init.headers).get("X-Guest-Token"), "tok");
+  assert.equal(res.data[0].maintainability_index, null);
+  await assert.rejects(getMetrics("../x", { scope: "file" }), (e: ApiError) => e.status === 404);
+});
+
+test("describeTool: angka null menjadi tidak selesai, bukan 0", () => {
+  assert.equal(describeTool({ tool: "semgrep", status: "completed", files_scanned: 14, findings_count: 4 }), "semgrep · selesai · 14 file · 4 temuan");
+  assert.equal(describeTool({ tool: "eslint", status: "failed", files_scanned: null, findings_count: null }), "eslint · tidak selesai");
+  assert.equal(describeTool({ tool: "eslint", status: "completed", files_scanned: 0, findings_count: 0 }), "eslint · selesai · 0 file · 0 temuan");
 });
