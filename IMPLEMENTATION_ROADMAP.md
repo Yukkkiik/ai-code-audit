@@ -121,7 +121,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 10.3 | Halaman input repo + polling status (`POST /audits`, token guest di `sessionStorage`, polling `GET /audits/{id}`) | D-06 | ✅ |
 | 10.4 | Dashboard audit (ringkasan, skor; temuan teratas via `GET /findings`, ringkasan + cakupan SCA via `GET /vulnerabilities`) | – | ✅ |
 | 10.5 | Halaman hasil SAST (tanpa rekomendasi; ajakan "Login untuk rekomendasi perbaikan"; temuan + metrik via `GET /findings` dan `/metrics`) | A-47 | ✅ |
-| 10.6 | Halaman hasil SCA (tanpa versi perbaikan dan tanpa badge; ajakan yang sama) | A-47 | ⬜ |
+| 10.6 | Halaman hasil SCA (tanpa versi perbaikan dan tanpa badge; ajakan yang sama; dependensi + advisori + detail via `GET /dependencies` dan `/vulnerabilities`) | A-47 | ✅ |
 | 10.7 | Diff Viewer | D-23 | ⬜ |
 | 10.8 | Riwayat audit | – | ⬜ |
 | 10.9 | Ekspor JSON (backend; khusus user login, isi sesuai A-47e) | A-47 | ⬜ |
