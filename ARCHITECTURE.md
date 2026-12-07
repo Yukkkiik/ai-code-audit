@@ -1,6 +1,6 @@
 # ARCHITECTURE — AI Code Security Audit Platform
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access dan Ai (backend) sudah dibangun; Reporting belum dibangun. Frontend baru UI dengan data contoh (`frontend/src/lib/mock.ts`); belum memanggil API (Tahap 10.2–10.8).
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access, Ai, dan Reporting (ekspor JSON, 10.9; PDF belum) sudah dibangun di backend. Frontend memanggil API lewat proxy same-origin sejak 10.2; data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh.
 
 ## 1. Tech Stack
 
@@ -87,7 +87,7 @@ Struktur internal di atas adalah usulan; file baru hanya dibuat ketika fiturnya 
 | Auth (Google OAuth, sesi) | `AuthController`, `Services/Auth` | Raihan |
 | Guest Mode, rate limit, kuota | `Services/Access`, middleware | Annisa |
 | AI Remediation | `Services/Ai` | Annisa |
-| Reporting | `Services/Reporting` | Annisa |
+| Reporting | `Services/Reporting` (`AuditJsonReport`: laporan JSON di-stream per 500 baris, hanya membaca data tersimpan), `AuditReportController` | Annisa |
 | Dashboard & rekomendasi AI | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; rekomendasi AI per audit terhubung ke `/audits/{id}/ai-report` sejak 10.13 (A-51); Diff Viewer per temuan dihapus) | Bersama + Annisa |
 
 ## 5. Komunikasi Antarkomponen

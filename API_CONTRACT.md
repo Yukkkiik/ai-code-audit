@@ -1,6 +1,6 @@
 # API CONTRACT — Versi Awal
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; sisanya (§2.5 Reporting) belum dibangun. Frontend belum memanggil endpoint mana pun (memakai data contoh); `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; `GET /audits/{id}/report.pdf` (§2.5) belum dibangun (D-18). Frontend memanggil endpoint audit, hasil SAST/SCA, riwayat, auth, dan rekomendasi AI per audit lewat proxy same-origin; ekspor laporan belum dihubungkan di frontend. `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
 > Base URL: `{BACKEND_URL}/api/v1` · Format: JSON (`Content-Type: application/json`) kecuali upload (`multipart/form-data`) dan PDF.
 
 ## 1. Konvensi
@@ -346,10 +346,33 @@ Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, liha
 ### 2.5 Reporting (FR-10)
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | `/audits/{id}/report.json` | Pemilik | Laporan JSON (`Content-Disposition: attachment`). |
-| GET | `/audits/{id}/report.pdf` | Pemilik | Laporan PDF. |
+| GET | `/audits/{id}/report.json` | User (pemilik) | Laporan JSON satu audit (item 10.9, A-52). ✅ |
+| GET | `/audits/{id}/report.pdf` | User (pemilik) | Laporan PDF. Belum dibangun (D-18). |
 
 Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDIT_NOT_READY`. Tahap yang gagal/dilewati ditulis eksplisit di laporan (bukan dikosongkan).
+
+**Akses (A-47e).** Di balik login: guest → `401 UNAUTHENTICATED` (walaupun `X-Guest-Token` dikirim). Audit user lain, audit guest, atau ID tidak valid → `404 NOT_FOUND`. Pemeriksaan pemilik sebelum pemeriksaan status (`409`). Semua respons, termasuk error, membawa `Cache-Control: private, no-store` dan `X-Content-Type-Options: nosniff`.
+
+**`GET /audits/{id}/report.json`** → `200`, `Content-Type: application/json`, `Content-Disposition: attachment; filename=auditkode-{id}.json`. Body adalah dokumen JSON (bukan amplop `{data}`):
+```json
+{
+  "report": { "format": "auditkode-audit-report", "version": 1, "generated_at": "2026-12-07T10:00:00Z",
+              "notice": "Hasil kosong bukan jaminan bebas kerentanan. Rekomendasi AI bersifat advisory dan wajib ditinjau developer sebelum diterapkan." },
+  "audit": { "…": "representasi Audit (§1), termasuk sast/sca.status dan summary" },
+  "sast": { "status": "failed", "label": "gagal diperiksa", "message": "…", "health_score": null, "health_category": null,
+            "tools": [], "note": "Analisis SAST gagal; …", "findings": null, "metrics": null },
+  "sca":  { "status": "completed", "label": "diperiksa", "message": "…", "coverage": { "…": "sama dengan meta.scan.coverage §2.3.1" }, "note": "…",
+            "dependencies": [ { "…": "item §2.3.1 /dependencies" } ],
+            "vulnerabilities": [ { "…": "item detail §2.3.1 /vulnerabilities/{vid}: details, severity_vectors, reference_urls, dependency lengkap" } ] },
+  "ai_recommendation": { "status": "not_available", "note": "Belum ada rekomendasi AI untuk audit ini." }
+}
+```
+- `sast` / `sca` (tanpa daftar baris) = `meta.scan` endpoint hasil (§2.3.1, §2.3.2) ditambah `label`: `completed` → `diperiksa`, `partial` → `diperiksa sebagian`, `failed` → `gagal diperiksa`, `skipped` → `dilewati`, `pending`/`running` pada audit yang sudah berakhir → `tidak selesai diperiksa`.
+- Daftar baris (`findings`, `metrics` file + fungsi, `dependencies`, `vulnerabilities`) hanya ditulis untuk tahap `completed`/`partial`; tahap lain bernilai **`null`**, bukan `[]` (baris yang mungkin tersimpan pada tahap `failed` tidak diekspor). Daftar kosong pada tahap yang diperiksa tetap bukan klaim aman (lihat `note`). Urutan sama dengan endpoint hasil; `metrics` urut `scope`, `file_path`, `line_start`.
+- **Tanpa data versi perbaikan (A-47c/e):** `affected_ranges`, `affected_versions`, `fixed_versions`, `fix_match`, dan `combined_fix` tidak diekspor. Versi perbaikan hanya dapat muncul di teks `ai_recommendation.content`. Teks `details` OSV tetap apa adanya.
+- `ai_recommendation`: bila rekomendasi per audit (§2.4.0) berstatus `completed`, isinya sama dengan respons `GET /audits/{id}/ai-report` (`status: "completed"`, `content`, `coverage`, `advisory_notice`, …); selain itu (belum diminta, sedang diproses, gagal) `{"status": "not_available", "note": "Belum ada rekomendasi AI untuk audit ini."}`. Endpoint ini **tidak pernah** memanggil LLM atau memakai kuota AI.
+- Semua teks dari repositori, OSV, dan AI adalah data tidak tepercaya; di-encode sebagai string JSON (UTF-8 tidak valid diganti U+FFFD) dan wajib di-escape bila ditampilkan.
+- Baris dibaca per 500 dan ditulis bertahap (streaming), sehingga ukuran laporan tidak dibatasi memori. **Keterbatasan:** bila terjadi kegagalan di tengah streaming, status `200` sudah terkirim dan berkas terpotong (JSON tidak valid); kegagalan sebelum streaming tetap menjadi error JSON biasa.
 
 ## 3. Rate Limit
 
@@ -357,7 +380,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 |---|---|---|---|
 | Guest (per IP) | `POST /audits` | 2 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
 | User | `POST /audits` | 10 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
-| User | `POST /audits/{id}/remediations` | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5) di endpoint (9.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
+| User | `POST /audits/{id}/ai-report` (1 kuota per audit, A-51) dan `POST /audits/{id}/remediations` (per target, sementara) | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5) di endpoint (9.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
 | Guest (per IP) | Semua endpoint `/api/v1` kecuali `/health` | 120 per menit (D-02, angka awal) ✅ | Redis |
 | User | Semua endpoint `/api/v1` kecuali `/health` | 300 per menit (D-02, angka awal) ✅ | Redis |
 

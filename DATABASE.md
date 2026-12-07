@@ -331,6 +331,8 @@ erDiagram
     audit_scans ||--o{ dependencies : ""
     audit_scans ||--o{ vulnerabilities : ""
     audit_scans ||--o{ ai_refactorings : ""
+    audit_scans ||--o| audit_ai_reports : ""
+    users ||--o{ audit_ai_reports : "meminta"
     dependencies ||--o{ vulnerabilities : ""
     scan_findings ||--o{ ai_refactorings : "target (opsional)"
     vulnerabilities ||--o{ ai_refactorings : "target (opsional)"

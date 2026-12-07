@@ -1,6 +1,6 @@
 # FLOWS — Alur End-to-End & Penanganan Error
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI backend sudah dibangun (9.5); laporan belum dibangun. Frontend baru UI dengan data contoh; polling dan alur AI di sisi frontend belum terhubung ke backend.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI backend sudah dibangun (9.5, 10.12); laporan JSON sudah dibangun (10.9), PDF belum. Frontend terhubung ke backend (polling, hasil, rekomendasi AI per audit); tombol ekspor belum.
 
 ## 1. State Machine Audit
 
@@ -51,7 +51,7 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 9. **Cleanup** — hapus workspace & ZIP (di `finally`, juga saat gagal).
 10. **Hasil** — frontend polling `GET /audits/{id}` hingga status final, lalu menampilkan dashboard.
 11. **AI** — pengguna meminta rekomendasi untuk satu audit → `POST /audits/{id}/ai-report` → bila sudah ada, kembalikan (tanpa kuota) → pilih sampai 50 temuan SAST + 50 advisori unik → cek kuota (1) → prompt → LLM → validasi → simpan (gagal: kuota kembali, boleh coba lagi). Rekomendasi per temuan (`POST /remediations`, Diff Viewer) digantikan A-51 setelah 10.13.
-12. **Laporan** — unduh PDF/JSON.
+12. **Laporan** — pemilik audit mengunduh JSON (`GET /audits/{id}/report.json`; guest `401`, bukan pemilik `404`, belum selesai/gagal `409`). Laporan hanya membaca data tersimpan: tanpa LLM, tanpa kuota, tahap gagal/dilewati ditulis eksplisit. PDF menunggu D-18.
 
 ## 3. Alternative Flow & Edge Case
 

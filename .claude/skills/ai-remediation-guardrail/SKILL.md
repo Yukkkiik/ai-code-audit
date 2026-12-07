@@ -13,8 +13,8 @@ TAHAP 9 (9.1–9.7), item kuota 8.5, laporan yang memuat rekomendasi (10.9/10.10
 
 ## Prinsip: deteksi terpisah dari rekomendasi (A-47)
 - Endpoint SAST/SCA hanya menampilkan temuan. Cara memperbaiki kode dan versi perbaikan hanya muncul lewat AI remediation atau template fallback, yang khusus user login.
-- `fix_match`, `combined_fix`, dan `osv_fixed_versions` dihitung backend sebagai **data acuan prompt dan validator**, bukan untuk ditampilkan ke guest. Sampai item 9.7 selesai, ketiganya masih ada di respons `GET /audits/{id}/vulnerabilities/{vid}`.
-- Laporan hanya boleh menyebut versi perbaikan dari baris `ai_refactorings` yang tersimpan, tidak langsung dari `combined_fix`.
+- `fix_match`, `combined_fix`, dan `osv_fixed_versions` dihitung backend sebagai **data acuan prompt dan validator**, bukan untuk ditampilkan. Sejak 9.7 ketiganya tidak dikirim di respons API mana pun (A-50).
+- Laporan hanya boleh menyebut versi perbaikan dari rekomendasi AI per audit yang tersimpan (`audit_ai_reports`, A-51c), tidak langsung dari `combined_fix`; ekspor tidak memanggil LLM (A-52).
 
 ## Input yang diperlukan
 - Satu target: `scan_finding` **atau** `vulnerability` milik audit yang sama (selain itu `422`).

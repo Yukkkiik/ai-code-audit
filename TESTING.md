@@ -1,6 +1,6 @@
 # TESTING — Strategi Pengujian
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Bagian reporting belum diimplementasikan.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Reporting: ekspor JSON sudah diimplementasikan (10.9); PDF belum (D-18).
 
 ## 1. Tingkatan Pengujian
 
@@ -117,10 +117,9 @@ Layanan eksternal (OSV.dev, LLM, Google) di-fake pada test otomatis. Pengujian d
 - Tidak ada file proyek yang diubah dan tidak ada kode yang dieksekusi.
 
 ### Reporting
-- JSON memuat identitas audit, status setiap tahap, SAST, SCA, metrik, skor, rekomendasi.
-- Tahap gagal tertulis "gagal diperiksa", bukan kosong.
-- PDF dapat dibuat untuk audit `partial`.
-- Audit belum selesai → 409.
+- Ekspor JSON (10.9, A-52; `AuditJsonReportTest`, 13 test, `LlmClient` palsu yang melempar bila dipanggil): bentuk dokumen (`report`, `audit`, `sast`, `sca`, `ai_recommendation`) dan isi tiap bagian untuk audit `completed`; audit `partial` dengan SAST `failed` → `label` "gagal diperiksa", `findings`/`metrics`/`health_score` `null` (bukan `[]`/0); label `dilewati`/`diperiksa sebagian`/`tidak selesai diperiksa` dan baris `null` untuk tahap tanpa hasil; hasil kosong tidak ditulis aman (`note` + `notice`, tanpa kata "aman"/"bersih"); tanpa rekomendasi AI atau baris AI `failed` → `not_available`; dengan rekomendasi tersimpan → isinya ikut tanpa `validation_errors`; tidak ada pemakaian kuota (`ai_usage_logs` kosong) dan LLM tidak dipanggil; tidak ada kunci versi perbaikan dan nilai `fixed` tidak muncul; guest `401` (juga dengan token); audit user lain/audit guest/ID tidak valid `404`; `queued`/`ingesting`/`scanning`/`failed` `409`; header `Content-Type`, `Content-Disposition`, `no-store`, `nosniff`; teks berbahaya tetap JSON valid dan tidak ada field internal; jumlah query sama untuk 1 dan 30 baris per tabel. Mutation: menghapus eager load `dependency` (N+1) dan menghapus pemeriksaan pemilik masing-masing membuat test gagal. UTF-8 rusak tidak dapat diuji lewat database (MySQL `utf8mb4` menolaknya saat insert); flag `JSON_INVALID_UTF8_SUBSTITUTE` tetap dipasang sebagai pengaman.
+- **Belum diuji:** streaming dengan data sangat besar (memori diukur hanya lewat desain per 500 baris), kegagalan di tengah streaming, dan unduhan lewat browser.
+- PDF dapat dibuat untuk audit `partial` (10.10, menunggu D-18).
 
 ## 3. Perintah Pengujian (diisi saat setiap tahap selesai)
 

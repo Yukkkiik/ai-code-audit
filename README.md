@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **rekomendasi AI per audit** (SAST dan SCA sekaligus) serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) baru berupa **UI dengan data contoh** (`frontend/src/lib/mock.ts`), belum terhubung ke backend. **Belum ada:** integrasi frontend–backend dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Ekspor laporan JSON tersedia di backend (`GET /audits/{id}/report.json`). **Belum ada:** laporan PDF dan tombol ekspor di frontend. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -16,7 +16,7 @@ Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk J
 ai-code-security-audit-platform/
 ├── backend/     # Laravel 13 REST API (/api/v1)
 │   └── tooling/ # ESLint, Semgrep rules, metrik milik platform (tepercaya)
-├── frontend/    # Next.js App Router + Tailwind (UI AuditKode, data contoh; belum terintegrasi)
+├── frontend/    # Next.js App Router + Tailwind (UI AuditKode, terhubung ke API lewat proxy)
 ├── .claude/skills/
 └── *.md         # dokumentasi
 ```
@@ -31,6 +31,7 @@ ai-code-security-audit-platform/
 | Hasil SCA | `GET /api/v1/audits/{id}/dependencies`, `/vulnerabilities`, `/vulnerabilities/{vulnerabilityId}` |
 | Login Google, profil, logout | `GET /api/v1/auth/google/redirect`, `/callback`, `GET /auth/me`, `POST /auth/logout` |
 | Rekomendasi AI per audit (khusus user login, pemilik audit; A-51) | `POST /api/v1/audits/{id}/ai-report`, `GET /audits/{id}/ai-report` |
+| Laporan JSON satu audit (khusus pemilik audit; tanpa AI/kuota) | `GET /api/v1/audits/{id}/report.json` |
 | AI Remediation per temuan (digantikan A-51, dihapus setelah frontend berpindah) | `POST /api/v1/audits/{id}/remediations`, `GET /audits/{id}/remediations`, `/remediations/{remediationId}` |
 
 Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
