@@ -1,6 +1,6 @@
 # API CONTRACT — Versi Awal
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; `GET /audits/{id}/report.pdf` (§2.5) belum dibangun (D-18). Frontend memanggil endpoint audit, hasil SAST/SCA, riwayat, auth, dan rekomendasi AI per audit lewat proxy same-origin; ekspor laporan belum dihubungkan di frontend. `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; Frontend memanggil endpoint audit, hasil SAST/SCA, riwayat, auth, dan rekomendasi AI per audit lewat proxy same-origin; ekspor laporan belum dihubungkan di frontend. `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
 > Base URL: `{BACKEND_URL}/api/v1` · Format: JSON (`Content-Type: application/json`) kecuali upload (`multipart/form-data`) dan PDF.
 
 ## 1. Konvensi
@@ -347,7 +347,7 @@ Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, liha
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
 | GET | `/audits/{id}/report.json` | User (pemilik) | Laporan JSON satu audit (item 10.9, A-52). ✅ |
-| GET | `/audits/{id}/report.pdf` | User (pemilik) | Laporan PDF. Belum dibangun (D-18). |
+| GET | `/audits/{id}/report.pdf` | User (pemilik) | Laporan PDF ringkas untuk dibaca manusia (item 10.10, A-53). ✅ |
 
 Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDIT_NOT_READY`. Tahap yang gagal/dilewati ditulis eksplisit di laporan (bukan dikosongkan).
 
@@ -373,6 +373,15 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 - `ai_recommendation`: bila rekomendasi per audit (§2.4.0) berstatus `completed`, isinya sama dengan respons `GET /audits/{id}/ai-report` (`status: "completed"`, `content`, `coverage`, `advisory_notice`, …); selain itu (belum diminta, sedang diproses, gagal) `{"status": "not_available", "note": "Belum ada rekomendasi AI untuk audit ini."}`. Endpoint ini **tidak pernah** memanggil LLM atau memakai kuota AI.
 - Semua teks dari repositori, OSV, dan AI adalah data tidak tepercaya; di-encode sebagai string JSON (UTF-8 tidak valid diganti U+FFFD) dan wajib di-escape bila ditampilkan.
 - Baris dibaca per 500 dan ditulis bertahap (streaming), sehingga ukuran laporan tidak dibatasi memori. **Keterbatasan:** bila terjadi kegagalan di tengah streaming, status `200` sudah terkirim dan berkas terpotong (JSON tidak valid); kegagalan sebelum streaming tetap menjadi error JSON biasa.
+
+**`GET /audits/{id}/report.pdf`** → `200`, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename=auditkode-{id}.pdf`. Akses, `409`, dan header privat sama dengan `report.json`; error tetap JSON seragam. Isi (A-53), ringkasan yang terbaca manusia dengan SAST dan SCA sebagai bagian terpisah:
+- Identitas audit, status tiap tahap dengan `label` dan `message` yang sama dengan `report.json`, serta catatan bahwa hasil kosong bukan jaminan bebas kerentanan.
+- **SAST:** skor kesehatan (`null` ditulis "tidak dihitung", bukan 0), status tiap tool, temuan (keparahan, tool, rule/CWE, lokasi, pesan, cuplikan), dan ringkasan metrik: jumlah file, rata-rata Maintainability Index dan Cyclomatic Complexity per file (`null` → "tidak tersedia"), serta 20 fungsi dengan kompleksitas tertinggi.
+- **SCA:** cakupan pemeriksaan (sama dengan `meta.scan.coverage`), dependensi yang punya advisori, dan baris advisori (ID, alias, keparahan, `paket@versi`, `summary`). `details` dan `reference_urls` tidak ikut; data versi perbaikan tidak pernah ada.
+- **Rekomendasi AI** tersimpan ditulis lengkap (ringkasan, prioritas SAST/SCA, langkah lanjutan, cakupan, `advisory_notice`, model); bila belum ada: "Belum ada rekomendasi AI untuk audit ini." Tidak memanggil LLM dan tidak memakai kuota.
+- **Batas:** setiap daftar (temuan, dependensi dengan advisori, baris advisori) maksimal **100 baris** menurut keparahan; bila lebih, PDF menulis "Ditampilkan 100 dari N … Daftar lengkap ada di report.json". Batas ini mengikuti memori render dompdf (±0,6 MB per baris) agar muat di `memory_limit` PHP 128M.
+- Tahap tanpa hasil menulis "Tidak ada daftar … karena tahap … {label}", bukan tabel kosong.
+- Teks dari repositori, OSV, dan AI di-escape; renderer tidak mengambil sumber jarak jauh, tidak menjalankan PHP/JavaScript, hanya mengizinkan `data://`, dan akses berkas lokal dibatasi ke folder template. PDF dibuat utuh sebelum dikirim; kegagalan render → `500 INTERNAL_ERROR`.
 
 ## 3. Rate Limit
 

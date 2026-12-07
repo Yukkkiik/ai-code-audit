@@ -1,6 +1,6 @@
 # ARCHITECTURE — AI Code Security Audit Platform
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access, Ai, dan Reporting (ekspor JSON, 10.9; PDF belum) sudah dibangun di backend. Frontend memanggil API lewat proxy same-origin sejak 10.2; data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Modul Access, Ai, dan Reporting (ekspor JSON 10.9 dan PDF 10.10) sudah dibangun di backend. Frontend memanggil API lewat proxy same-origin sejak 10.2; data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh.
 
 ## 1. Tech Stack
 
@@ -13,6 +13,7 @@
 | Cache & Rate Limit | Redis | Laravel `RateLimiter` dengan store Redis. |
 | SAST | Semgrep, ESLint (JS/TS saja) | Semgrep 1.180 terpasang; ESLint dipasang sebagai tooling backend (bukan dari repo target). |
 | SCA | OSV.dev REST API (npm saja) | `POST /v1/querybatch` + `GET /v1/vulns/{id}`. |
+| PDF | `barryvdh/laravel-dompdf` ^3.1 (dompdf 3.1) | D-18, A-53: murni PHP, tanpa binary eksternal. |
 | AI | LLM API (provider dapat dikonfigurasi) | Provider: DeepSeek lewat driver `chat_completions` (D-05, A-45); model dan alamat dari `.env`. |
 
 ## 2. Gambaran Arsitektur
@@ -87,7 +88,7 @@ Struktur internal di atas adalah usulan; file baru hanya dibuat ketika fiturnya 
 | Auth (Google OAuth, sesi) | `AuthController`, `Services/Auth` | Raihan |
 | Guest Mode, rate limit, kuota | `Services/Access`, middleware | Annisa |
 | AI Remediation | `Services/Ai` | Annisa |
-| Reporting | `Services/Reporting` (`AuditJsonReport`: laporan JSON di-stream per 500 baris, hanya membaca data tersimpan), `AuditReportController` | Annisa |
+| Reporting | `Services/Reporting` (`AuditReportSummary`: identitas, status tahap, rekomendasi AI tersimpan, dipakai bersama; `AuditJsonReport`: JSON di-stream per 500 baris; `AuditPdfReport` + `resources/views/reports/audit.blade.php`: PDF dompdf, maks 100 baris per daftar), `AuditReportController` | Annisa |
 | Dashboard & rekomendasi AI | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; rekomendasi AI per audit terhubung ke `/audits/{id}/ai-report` sejak 10.13 (A-51); Diff Viewer per temuan dihapus) | Bersama + Annisa |
 
 ## 5. Komunikasi Antarkomponen
