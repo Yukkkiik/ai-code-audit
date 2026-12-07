@@ -112,10 +112,12 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 9.7 | Pisahkan deteksi dari rekomendasi: hapus `fix_match`, `combined_fix`, `osv_fixed_versions`, `affected_ranges`, `affected_versions` dari respons `GET /audits/{id}/vulnerabilities/{vid}` (data di database dan perhitungan tetap); ubah pesan rule Semgrep lokal menjadi deskriptif; periksa pesan rule ESLint | A-47 | ✅ |
 
 ## TAHAP 10 — Frontend, Dashboard & Reporting
+
+> Catatan (2026-12-07): UI semua halaman (`/`, `/login`, `/audits/[id]`, `/sast`, `/sca`, `/history`, modal AI, kuota, ekspor) sudah ada dengan **data contoh** di `frontend/src/lib/mock.ts` dan spesifikasi di `frontend/docs/`. Belum ada pemanggilan API; status ⬜ di bawah berarti **integrasi backend belum dikerjakan**, bukan UI belum ada. D-17 dan D-23 di `DECISIONS.md` belum diputuskan.
 | ID | Pekerjaan | Keputusan | Status |
 |---|---|---|---|
 | 10.1 | Inisialisasi Next.js langsung di `frontend/` | D-01, D-23 | ✅ |
-| 10.2 | API client + auth state | – | ⬜ |
+| 10.2 | API client + auth state (proxy Next same-origin, `GET /auth/me`, login Google, logout + CSRF) | D-06 | ✅ |
 | 10.3 | Halaman input repo + polling status | – | ⬜ |
 | 10.4 | Dashboard audit (ringkasan, skor) | – | ⬜ |
 | 10.5 | Halaman hasil SAST (tanpa rekomendasi; ajakan "Login untuk rekomendasi perbaikan") | A-47 | ⬜ |

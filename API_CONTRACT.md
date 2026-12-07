@@ -1,6 +1,6 @@
 # API CONTRACT — Versi Awal
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; sisanya (§2.5 Reporting) belum dibangun.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; sisanya (§2.5 Reporting) belum dibangun. Frontend belum memanggil endpoint mana pun (memakai data contoh); `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
 > Base URL: `{BACKEND_URL}/api/v1` · Format: JSON (`Content-Type: application/json`) kecuali upload (`multipart/form-data`) dan PDF.
 
 ## 1. Konvensi
