@@ -55,6 +55,7 @@ Route::prefix('v1')->group(function () {
 
             // Laporan hanya untuk pemilik audit (A-47e); tidak memanggil AI dan tidak memakai kuota.
             Route::get('/audits/{audit:public_id}/report.json', [AuditReportController::class, 'json']);
+            Route::get('/audits/{audit:public_id}/report.pdf', [AuditReportController::class, 'pdf']);
         });
     });
 });
