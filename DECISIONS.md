@@ -85,7 +85,7 @@ Keputusan berstatus Usulan/Terbuka **tidak boleh** diimplementasikan sampai dise
 | D-20 (→ disetujui, lihat A-35) | Cara memasang ESLint milik platform (mis. `backend/tooling/package.json`) di server. | Raihan | TAHAP 6 |
 | D-21 (→ disetujui, lihat A-35) | Plugin ESLint keamanan (mis. `eslint-plugin-security`) dan parser TypeScript. | Raihan | TAHAP 6 |
 | D-22 (→ disetujui, lihat A-35) | Ruleset Semgrep: rule lokal yang di-commit vs registry (`p/…`, butuh jaringan). | Raihan | TAHAP 6 |
-| D-23 | Styling frontend (CSS Modules bawaan vs Tailwind) dan library diff viewer. | Tim | TAHAP 10 |
+| D-23 | Styling frontend (CSS Modules bawaan vs Tailwind) dan library diff viewer. **Diff viewer (disetujui pengguna 2026-12-07, item 10.7): tetap memakai `frontend/src/lib/diff.ts` buatan sendiri (LCS per baris), tanpa library baru.** Bagian styling mengikuti item 10.1. | Tim | TAHAP 10 |
 | D-24 | Repo Git di home folder (`/Users/muhmmadyuki/.git`) — dibiarkan, atau dihapus oleh pemilik? Lihat Catatan. | Yuki | Segera |
 
 ## D. Catatan
