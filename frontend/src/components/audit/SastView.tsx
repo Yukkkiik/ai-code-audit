@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useReadyAudit } from "@/components/audit/AuditProvider";
+import { Boundary } from "@/components/audit/Boundary";
+import { GuestCta } from "@/components/audit/GuestCta";
 import { useLoad, type Load } from "@/components/audit/useLoad";
-import { useSession } from "@/components/ui/Session";
-import { Badge, btn, card, Empty, Pagination, SeverityBadge, severityLabel } from "@/components/ui";
+import { Badge, card, Empty, Pagination, SeverityBadge, severityLabel } from "@/components/ui";
 import { findings as sampleFindings, metrics as sampleMetrics, sastScan } from "@/lib/mock";
 import { describeTool, getFindings, getMetrics } from "@/lib/results";
 import type { Finding, Metric, SastScanMeta } from "@/lib/types";
@@ -20,29 +21,11 @@ const filterLabel = { severity: "Keparahan", tool: "Tool", category: "Kategori" 
 type Query = { severity: string; tool: string; category: string };
 type Loaded<T> = { rows: T[]; lastPage: number; scan: Pick<SastScanMeta, "note" | "tools"> | null };
 
-// Loading, error + "Coba lagi" per bagian agar gagal satu tidak menyembunyikan yang lain.
-function Boundary<T>({ state, reload, children }: { state: Load<T>; reload: () => void; children: (data: T) => ReactNode }) {
-  if (state.status === "loading") return <div role="status" aria-label="Memuat" className="h-32 animate-pulse rounded-3xl bg-surface" />;
-  if (state.status === "error")
-    return (
-      <div role="alert" className="rounded-3xl bg-pink-soft p-5 text-sm text-pink-ink">
-        {state.message} <button className={`${btn.secondary} ml-2`} onClick={reload}>Coba lagi</button>
-      </div>
-    );
-  return <>{children(state.data)}</>;
-}
-
 export function SastView({ empty }: { empty: boolean }) {
   const { audit, sample } = useReadyAudit();
-  const { loggedIn, openLogin } = useSession();
   return (
     <div className="space-y-4">
-      {!loggedIn && (
-        <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-          <p className="text-sm text-muted">Halaman ini hanya menampilkan temuan. Rekomendasi perbaikan tersedia untuk pengguna yang login.</p>
-          <button className={btn.primary} onClick={openLogin}>Login untuk rekomendasi perbaikan</button>
-        </section>
-      )}
+      <GuestCta />
       <Findings auditId={audit.id} sample={sample} empty={empty} />
       <MetricsTable auditId={audit.id} sample={sample} empty={empty} />
     </div>

@@ -1,6 +1,6 @@
 import { ApiError, apiFetch } from "./api.ts";
 import { guestHeaders, isAuditId } from "./audit.ts";
-import type { Finding, Metric, Paginated, SastScanMeta, ScaCoverage, ScaScanMeta, VulnSeverity } from "./types.ts";
+import type { Dependency, Finding, Metric, Paginated, SastScanMeta, ScaCoverage, ScaScanMeta, VulnSeverity, Vulnerability, VulnerabilityItem } from "./types.ts";
 
 const VULN_SEVERITIES: VulnSeverity[] = ["critical", "high", "medium", "low", "unknown"];
 
@@ -22,6 +22,40 @@ export async function getFindings(id: string, query: FindingQuery = {}) {
 export async function getMetrics(id: string, query: { scope: "file" | "function"; page?: number; per_page?: number }) {
   const res = await apiFetch<Metric[]>(path(id, "metrics", query), { headers: guestHeaders(id) });
   return res as unknown as Paginated<Metric, SastScanMeta>;
+}
+
+type DependencyQuery = { page?: number; per_page?: number; scope?: string; relation?: string; version_status?: string };
+
+export async function getDependencies(id: string, query: DependencyQuery = {}) {
+  const res = await apiFetch<Dependency[]>(path(id, "dependencies", query), { headers: guestHeaders(id) });
+  return res as unknown as Paginated<Dependency, ScaScanMeta>;
+}
+
+export async function getVulnerabilities(id: string, query: { page?: number; per_page?: number; severity?: string } = {}) {
+  const res = await apiFetch<VulnerabilityItem[]>(path(id, "vulnerabilities", query), { headers: guestHeaders(id) });
+  return res as unknown as Paginated<VulnerabilityItem, ScaScanMeta>;
+}
+
+// Memuat details dan reference_urls: hanya dipanggil untuk user login (guest tidak boleh menerimanya di UI).
+export async function getVulnerabilityDetail(id: string, vulnerabilityId: number): Promise<Vulnerability> {
+  if (!Number.isInteger(vulnerabilityId) || vulnerabilityId < 1) throw new ApiError(404, "NOT_FOUND", "Advisori tidak ditemukan.");
+  if (!isAuditId(id)) throw new ApiError(404, "NOT_FOUND", "Audit tidak ditemukan.");
+  const { data } = await apiFetch<Vulnerability>(`/audits/${id}/vulnerabilities/${vulnerabilityId}`, { headers: guestHeaders(id) });
+  return data;
+}
+
+// null berarti tidak diperiksa (bukan 0 kerentanan).
+export function describeDependencyCheck(d: Pick<Dependency, "vulnerabilities_count" | "osv_status">): string {
+  if (d.vulnerabilities_count !== null) return String(d.vulnerabilities_count);
+  return d.osv_status === "failed" ? "gagal diperiksa" : "tidak diperiksa";
+}
+
+// Teks advisori berasal dari pihak ketiga: hanya tautan http(s) yang boleh dirender.
+export const httpUrls = (urls: string[]) => urls.filter((u) => /^https?:\/\//i.test(u));
+
+export function readableVectors(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((v) => (v && typeof v.type === "string" && typeof v.score === "string" ? [`${v.type}: ${v.score}`] : []));
 }
 
 // Angka tool bernilai null bila tool tidak selesai; jangan ditulis 0.

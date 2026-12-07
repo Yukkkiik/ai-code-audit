@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { ApiError } from "./api.ts";
-import { describeCoverage, describeTool, getFindings, getMetrics, getVulnerabilitySummary } from "./results.ts";
+import { describeCoverage, describeDependencyCheck, describeTool, getDependencies, getFindings, getMetrics, getVulnerabilities, getVulnerabilityDetail, getVulnerabilitySummary, httpUrls, readableVectors } from "./results.ts";
 import { saveGuestToken } from "./guest.ts";
 import type { ScaCoverage } from "./types.ts";
 
@@ -101,4 +101,43 @@ test("describeTool: angka null menjadi tidak selesai, bukan 0", () => {
   assert.equal(describeTool({ tool: "semgrep", status: "completed", files_scanned: 14, findings_count: 4 }), "semgrep · selesai · 14 file · 4 temuan");
   assert.equal(describeTool({ tool: "eslint", status: "failed", files_scanned: null, findings_count: null }), "eslint · tidak selesai");
   assert.equal(describeTool({ tool: "eslint", status: "completed", files_scanned: 0, findings_count: 0 }), "eslint · selesai · 0 file · 0 temuan");
+});
+
+test("getDependencies meneruskan semua filter dan halaman", async () => {
+  const calls = stub(json({ data: [], meta: { scan: {} } }));
+  await getDependencies(ID, { page: 2, per_page: 25, scope: "production", relation: "direct", version_status: "unresolved" });
+  const q = new URL(calls[0].url, "http://x").searchParams;
+  assert.equal(new URL(calls[0].url, "http://x").pathname, `/api/v1/audits/${ID}/dependencies`);
+  assert.deepEqual(Object.fromEntries(q), { page: "2", per_page: "25", scope: "production", relation: "direct", version_status: "unresolved" });
+});
+
+test("getVulnerabilities: severity dan halaman, header guest", async () => {
+  const calls = stub(json({ data: [], meta: { scan: {} } }));
+  saveGuestToken(ID, "tok");
+  await getVulnerabilities(ID, { page: 3, per_page: 15, severity: "high" });
+  assert.equal(calls[0].url, `/api/v1/audits/${ID}/vulnerabilities?page=3&per_page=15&severity=high`);
+  assert.equal(new Headers(calls[0].init.headers).get("X-Guest-Token"), "tok");
+});
+
+test("getVulnerabilityDetail: path benar, ID bukan integer positif ditolak tanpa request", async () => {
+  const calls = stub(json({ data: { id: 45, details: "x" } }));
+  const res = await getVulnerabilityDetail(ID, 45);
+  assert.equal(calls[0].url, `/api/v1/audits/${ID}/vulnerabilities/45`);
+  assert.equal(res.id, 45);
+  for (const bad of [0, -1, 1.5, Number.NaN]) await assert.rejects(getVulnerabilityDetail(ID, bad), (e: ApiError) => e.status === 404);
+  await assert.rejects(getVulnerabilityDetail("../x", 1), (e: ApiError) => e.status === 404);
+  assert.equal(calls.length, 1);
+});
+
+test("describeDependencyCheck: null tidak pernah ditulis 0", () => {
+  assert.equal(describeDependencyCheck({ vulnerabilities_count: 3, osv_status: "queried" }), "3");
+  assert.equal(describeDependencyCheck({ vulnerabilities_count: 0, osv_status: "queried" }), "0");
+  assert.equal(describeDependencyCheck({ vulnerabilities_count: null, osv_status: "failed" }), "gagal diperiksa");
+  assert.equal(describeDependencyCheck({ vulnerabilities_count: null, osv_status: "not_queried" }), "tidak diperiksa");
+});
+
+test("httpUrls hanya http(s); readableVectors hanya string yang utuh", () => {
+  assert.deepEqual(httpUrls(["https://a.dev/x", "http://b.dev", "javascript:alert(1)", "data:text/html,x", "ftp://c"]), ["https://a.dev/x", "http://b.dev"]);
+  assert.deepEqual(readableVectors([{ type: "CVSS_V3", score: "CVSS:3.1/AV:N" }, { type: 1 }, "x", null]), ["CVSS_V3: CVSS:3.1/AV:N"]);
+  assert.deepEqual(readableVectors(null), []);
 });

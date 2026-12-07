@@ -79,7 +79,11 @@ export type Vulnerability = {
   published_at: string | null;
   details: string | null;
   reference_urls: string[];
+  severity_vectors?: unknown;
 };
+
+// Item daftar tidak memuat details/reference_urls (hanya di endpoint detail).
+export type VulnerabilityItem = Omit<Vulnerability, "details" | "reference_urls">;
 
 export type Remediation = {
   id: number;
