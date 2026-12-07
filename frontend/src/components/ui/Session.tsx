@@ -3,8 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { LoginModal } from "@/components/modals/LoginModal";
 import { getMe, logout as apiLogout } from "@/lib/api";
 import { runBatch, type ItemState } from "@/lib/batch";
-import { mockRemediation, type RemediationTarget } from "@/lib/mock";
-import type { AiQuota, User } from "@/lib/types";
+import type { AiQuota, Remediation, User } from "@/lib/types";
 
 export const GOOGLE_LOGIN_URL = "/api/v1/auth/google/redirect";
 const noQuota: AiQuota = { limit: 0, used: 0, remaining: 0, resets_on: "" };
@@ -21,7 +20,8 @@ type Session = {
   logout: () => Promise<void>;
   recommendations: Record<string, ItemState>;
   requesting: boolean;
-  requestAll: (targets: RemediationTarget[]) => void;
+  // `request` menentukan sumber jawaban: API nyata, atau data contoh untuk audit contoh.
+  requestAll: <T extends { key: string }>(targets: T[], request: (target: T) => Promise<Remediation | null>) => Promise<void>;
 };
 
 const Context = createContext<Session | null>(null);
@@ -32,7 +32,7 @@ export function useSession() {
   return value;
 }
 
-// Sesi dari GET /auth/me (cookie Sanctum). Rekomendasi AI masih contoh sampai item 10.7.
+// Sesi dari GET /auth/me (cookie Sanctum). Permintaan rekomendasi AI berjalan di sini agar tidak putus saat pindah tab.
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<Session["status"]>("loading");
@@ -62,15 +62,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  // Berjalan di sini agar tetap lanjut saat pengguna berpindah tab.
-  const requestAll = async (targets: RemediationTarget[]) => {
+  const requestAll: Session["requestAll"] = async (targets, request) => {
     if (requesting) return;
     setRequesting(true);
     const run = generation.current;
     await runBatch(
       targets,
       quota.remaining,
-      (target) => new Promise((resolve) => setTimeout(() => resolve(mockRemediation(target)), 500)),
+      request,
       (key, state) => setRecommendations((all) => ({ ...all, [key]: state })),
       () => setQuota((q) => ({ ...q, used: q.used + 1, remaining: Math.max(0, q.remaining - 1) })),
       () => generation.current !== run,

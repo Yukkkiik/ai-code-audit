@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ApiError } from "./api.ts";
 import { runBatch } from "./batch.ts";
 import { diffLines } from "./diff.ts";
 import type { Remediation } from "./types.ts";
@@ -32,6 +33,26 @@ test("diff menandai baris yang berubah", () => {
     diffLines("a\nb\nc", "a\nx\nc").map((l) => l.type),
     ["same", "removed", "added", "same"],
   );
+});
+
+test("diff: CRLF dan LF dianggap sama; string kosong tidak error", () => {
+  assert.deepEqual(diffLines("a\r\nb", "a\nb").map((l) => l.type), ["same", "same"]);
+  assert.deepEqual(diffLines("", "x").map((l) => l.type), ["removed", "added"]);
+});
+
+test("batch: AI_QUOTA_EXCEEDED dari server menghentikan sisanya sebagai menunggu kuota", async () => {
+  const states = new Map<string, string>();
+  await runBatch(
+    ["a", "b", "c"].map((key) => ({ key })),
+    5,
+    async ({ key }) => {
+      if (key === "a") return { source: "llm" } as Remediation;
+      throw new ApiError(429, "AI_QUOTA_EXCEEDED", "Kuota habis.");
+    },
+    (key, state) => states.set(key, state.status),
+    () => {},
+  );
+  assert.deepEqual([...states.values()], ["done", "quota", "quota"]);
 });
 
 test("batch berhenti saat kuota habis; template dan gagal tidak memakai kuota", async () => {

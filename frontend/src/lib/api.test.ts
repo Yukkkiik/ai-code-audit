@@ -111,3 +111,14 @@ test("getMe dan logout memakai endpoint kontrak", async () => {
   await logout();
   assert.deepEqual(calls.map((c) => [c.url, c.init.method]), [["/api/v1/auth/me", "GET"], ["/api/v1/auth/logout", "POST"]]);
 });
+
+test("timeoutMs per request: lambat tapi dalam batas berhasil, melewati batas menjadi NETWORK", async () => {
+  g.document = { cookie: "" };
+  g.fetch = (_url: string, init: RequestInit) =>
+    new Promise<Response>((resolve, reject) => {
+      const timer = setTimeout(() => resolve(json({ data: 1 })), 60);
+      init.signal?.addEventListener("abort", () => { clearTimeout(timer); reject(new DOMException("aborted", "TimeoutError")); });
+    });
+  assert.deepEqual(await apiFetch("/audits", { timeoutMs: 1000 }), { data: 1 });
+  await assert.rejects(apiFetch("/audits", { timeoutMs: 10 }), { code: "NETWORK" });
+});

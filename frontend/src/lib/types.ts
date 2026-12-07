@@ -88,6 +88,8 @@ export type VulnerabilityItem = Omit<Vulnerability, "details" | "reference_urls"
 export type Remediation = {
   id: number;
   source: "llm" | "static_template";
+  status?: "completed";
+  target?: { type: "finding" | "vulnerability"; id: number };
   original_code: string;
   suggested_code: string | null;
   root_cause: string;

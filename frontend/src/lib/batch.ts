@@ -1,3 +1,4 @@
+import { ApiError } from "./api.ts";
 import type { Remediation } from "./types.ts";
 
 export type ItemState = { status: "done"; result: Remediation } | { status: "failed" } | { status: "quota" } | { status: "loading" };
@@ -18,8 +19,18 @@ export async function runBatch<T extends { key: string }>(
       continue;
     }
     update(target.key, { status: "loading" });
-    const result = await request(target).catch(() => null);
+    // Kuota bisa habis di server walau hitungan klien masih sisa (mis. dipakai di tab lain).
+    let serverQuotaGone = false;
+    const result = await request(target).catch((e) => {
+      serverQuotaGone = e instanceof ApiError && e.code === "AI_QUOTA_EXCEEDED";
+      return null;
+    });
     if (cancelled()) return;
+    if (serverQuotaGone) {
+      quota = 0;
+      update(target.key, { status: "quota" });
+      continue;
+    }
     if (!result) {
       update(target.key, { status: "failed" });
       continue;

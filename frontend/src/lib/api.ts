@@ -21,7 +21,8 @@ export class ApiError extends Error {
 }
 
 export type ApiResult<T> = { data: T; meta?: Record<string, unknown> };
-type Options = { method?: string; body?: unknown; headers?: Record<string, string> };
+// timeoutMs: hanya untuk request yang memang lama (mis. LLM sinkron); bawaan 15 dtk.
+type Options = { method?: string; body?: unknown; headers?: Record<string, string>; timeoutMs?: number };
 
 function readCookie(name: string): string | null {
   const cookies = (globalThis as { document?: { cookie: string } }).document?.cookie ?? "";
@@ -33,9 +34,9 @@ function readCookie(name: string): string | null {
 }
 
 // Jaringan, timeout, dan proxy mati disamakan: pesan asli exception tidak ditampilkan.
-async function send(url: string, init: RequestInit): Promise<Response> {
+async function send(url: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Promise<Response> {
   try {
-    return await fetch(url, { ...init, credentials: "include", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return await fetch(url, { ...init, credentials: "include", cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
   } catch {
     throw new ApiError(0, "NETWORK", GENERIC_MESSAGE);
   }
@@ -55,7 +56,7 @@ async function toError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, "UNKNOWN", GENERIC_MESSAGE);
 }
 
-export async function apiFetch<T = unknown>(path: string, { method = "GET", body, headers: extra }: Options = {}, retried = false): Promise<ApiResult<T>> {
+export async function apiFetch<T = unknown>(path: string, { method = "GET", body, headers: extra, timeoutMs }: Options = {}, retried = false): Promise<ApiResult<T>> {
   const headers = new Headers({ Accept: "application/json", ...extra });
   let payload: BodyInit | undefined;
   if (body instanceof FormData) payload = body;
@@ -68,11 +69,11 @@ export async function apiFetch<T = unknown>(path: string, { method = "GET", body
     const token = readCookie("XSRF-TOKEN");
     if (token) headers.set("X-XSRF-TOKEN", token);
   }
-  const res = await send(BASE + path, { method, headers, body: payload });
+  const res = await send(BASE + path, { method, headers, body: payload }, timeoutMs);
   // Token kedaluwarsa: ambil ulang dan ulangi satu kali saja.
   if (res.status === 419 && !retried) {
     await refreshCsrf();
-    return apiFetch<T>(path, { method, body, headers: extra }, true);
+    return apiFetch<T>(path, { method, body, headers: extra, timeoutMs }, true);
   }
   if (!res.ok) throw await toError(res);
   if (res.status === 204) return { data: null as T };

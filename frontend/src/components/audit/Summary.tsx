@@ -2,6 +2,7 @@
 import { Check, Circle, LoaderCircle, Minus, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { AiReport } from "@/components/audit/AiReport";
+import { AiReportLive } from "@/components/audit/AiReportLive";
 import { useReadyAudit } from "@/components/audit/AuditProvider";
 import { ScaSummary } from "@/components/audit/ScaSummary";
 import { SeverityGrid } from "@/components/audit/SeverityGrid";
@@ -29,7 +30,7 @@ export function Summary() {
   const { audit, sample } = useReadyAudit();
   const running = ["queued", "ingesting", "scanning"].includes(audit.status);
   const by = audit.summary.findings_by_severity;
-  // Rekomendasi AI belum terhubung ke backend (10.7): hanya audit contoh yang menampilkannya.
+  // Temuan utama contoh hanya untuk audit contoh; audit nyata memakai TopFindings dan AiReportLive.
   const top = sample ? findings.slice(0, 3) : [];
   const sampleVulns = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0, ...Object.fromEntries(Object.entries(Object.groupBy(vulnerabilities, (v) => v.severity)).map(([k, v]) => [k, v?.length ?? 0])) };
 
@@ -101,7 +102,7 @@ export function Summary() {
               </ul>
             )}
           </section>
-          {sample && <AiReport audit={audit} />}
+          {sample ? <AiReport audit={audit} /> : <AiReportLive audit={audit} />}
         </>
       )}
     </div>

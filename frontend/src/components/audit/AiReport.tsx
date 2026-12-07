@@ -4,7 +4,7 @@ import { useState } from "react";
 import { QuotaModal, RemediationModal } from "@/components/modals/RemediationModal";
 import { Badge, btn, card, SeverityBadge } from "@/components/ui";
 import { useSession } from "@/components/ui/Session";
-import { findings, vulnerabilities, type RemediationTarget } from "@/lib/mock";
+import { findings, mockRemediation, vulnerabilities, type RemediationTarget } from "@/lib/mock";
 import type { Audit, Remediation, Severity } from "@/lib/types";
 
 const order: Severity[] = ["critical", "high", "unknown", "medium", "low", "info"];
@@ -38,6 +38,9 @@ function download(audit: Audit, items: { row: Row; result: Remediation }[], tota
   URL.revokeObjectURL(url);
 }
 
+const mockRequest = (target: RemediationTarget) => new Promise<Remediation | null>((resolve) => setTimeout(() => resolve(mockRemediation(target)), 500));
+
+// Hanya untuk audit contoh; audit nyata memakai AiReportLive.
 export function AiReport({ audit }: { audit: Audit }) {
   const { loggedIn, openLogin, quota, recommendations, requesting, requestAll } = useSession();
   const [open, setOpen] = useState<{ title: string; result: Remediation } | null>(null);
@@ -65,7 +68,7 @@ export function AiReport({ audit }: { audit: Audit }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">Rekomendasi AI</h2>
         <div className="flex flex-wrap gap-2 print:hidden">
-          <button className={btn.primary} disabled={requesting || pending.length === 0} onClick={() => (quota.remaining === 0 ? setExhausted(true) : requestAll(pending))}>
+          <button className={btn.primary} disabled={requesting || pending.length === 0} onClick={() => (quota.remaining === 0 ? setExhausted(true) : void requestAll(pending, mockRequest))}>
             <Sparkles size={16} />{requesting ? "Memproses…" : done.length ? `Minta sisanya (${pending.length})` : `Minta semua (${pending.length})`}
           </button>
           <button className={btn.secondary} disabled={requesting || done.length === 0} onClick={() => download(audit, done, rows.length)}><Download size={16} />JSON</button>
@@ -107,7 +110,7 @@ export function AiReport({ audit }: { audit: Audit }) {
           );
         })}
       </ul>
-      {open && <RemediationModal title={open.title} result={open.result} onClose={() => setOpen(null)} />}
+      {open && <RemediationModal title={open.title} result={open.result} onClose={() => setOpen(null)} sample />}
       {exhausted && <QuotaModal onClose={() => setExhausted(false)} />}
     </section>
   );

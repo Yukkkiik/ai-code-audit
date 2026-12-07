@@ -7,11 +7,11 @@ import { useSession } from "@/components/ui/Session";
 import { diffLines } from "@/lib/diff";
 import type { Remediation } from "@/lib/types";
 
-export function RemediationModal({ title, result, onClose }: { title: string; result: Remediation; onClose: () => void }) {
+export function RemediationModal({ title, result, onClose, sample = false }: { title: string; result: Remediation; onClose: () => void; sample?: boolean }) {
   const [copied, setCopied] = useState<"ok" | "gagal" | null>(null);
   return (
     <Modal title="Rekomendasi AI" onClose={onClose} wide>
-      <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted"><SampleLabel /> {title}</p>
+      <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">{sample && <SampleLabel />} {title}</p>
         <div className="space-y-4">
           <p className="rounded-2xl bg-amber-soft p-3 text-sm text-amber-ink">{result.advisory_notice}</p>
           {result.source === "static_template" && <Badge>Template, bukan jawaban AI</Badge>}
