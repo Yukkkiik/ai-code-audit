@@ -2,9 +2,9 @@
 import { ArrowRight, Clock, FileArchive, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
-import { btn, SampleLabel } from "@/components/ui";
+import { btn } from "@/components/ui";
 import { FolderDrop } from "@/components/landing/FolderDrop";
-import { DEMO_ID } from "@/lib/mock";
+import { createAudit, submitError } from "@/lib/audit";
 import { gitUrlError, zipError } from "@/lib/validate";
 
 export function AuditForm() {
@@ -32,14 +32,19 @@ export function AuditForm() {
     if (e.dataTransfer.files.length > 1) return setError("Unggah satu berkas .zip saja.");
     pick(e.dataTransfer.files[0]);
   };
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const problem = file ? null : gitUrlError(url.trim());
     setError(problem);
     if (problem) return;
     setSending(true);
-    // Integrasi: POST /audits (zip: multipart, git: JSON). Berkas tidak dikirim ke mana pun saat ini.
-    router.push(`/audits/${DEMO_ID}?baru=1`);
+    try {
+      const audit = await createAudit(file ? { kind: "zip", file } : { kind: "git", url: url.trim() });
+      router.push(`/audits/${audit.id}`);
+    } catch (err) {
+      setError(submitError(err));
+      setSending(false);
+    }
   };
 
   return (
@@ -77,7 +82,6 @@ export function AuditForm() {
         <li className="flex items-center gap-1.5"><FileArchive size={14} /> Maksimal 50 MB</li>
         <li className="flex items-center gap-1.5"><Lock size={14} /> Kode tidak dijalankan</li>
         <li className="flex items-center gap-1.5"><Clock size={14} /> Berjalan di background</li>
-        <li className="flex items-center gap-1.5"><SampleLabel /> hasil memakai data contoh</li>
       </ul>
     </div>
   );

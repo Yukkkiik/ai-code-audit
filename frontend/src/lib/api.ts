@@ -21,7 +21,7 @@ export class ApiError extends Error {
 }
 
 export type ApiResult<T> = { data: T; meta?: Record<string, unknown> };
-type Options = { method?: string; body?: unknown };
+type Options = { method?: string; body?: unknown; headers?: Record<string, string> };
 
 function readCookie(name: string): string | null {
   const cookies = (globalThis as { document?: { cookie: string } }).document?.cookie ?? "";
@@ -55,8 +55,8 @@ async function toError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, "UNKNOWN", GENERIC_MESSAGE);
 }
 
-export async function apiFetch<T = unknown>(path: string, { method = "GET", body }: Options = {}, retried = false): Promise<ApiResult<T>> {
-  const headers = new Headers({ Accept: "application/json" });
+export async function apiFetch<T = unknown>(path: string, { method = "GET", body, headers: extra }: Options = {}, retried = false): Promise<ApiResult<T>> {
+  const headers = new Headers({ Accept: "application/json", ...extra });
   let payload: BodyInit | undefined;
   if (body instanceof FormData) payload = body;
   else if (body !== undefined) {
@@ -72,7 +72,7 @@ export async function apiFetch<T = unknown>(path: string, { method = "GET", body
   // Token kedaluwarsa: ambil ulang dan ulangi satu kali saja.
   if (res.status === 419 && !retried) {
     await refreshCsrf();
-    return apiFetch<T>(path, { method, body }, true);
+    return apiFetch<T>(path, { method, body, headers: extra }, true);
   }
   if (!res.ok) throw await toError(res);
   if (res.status === 204) return { data: null as T };

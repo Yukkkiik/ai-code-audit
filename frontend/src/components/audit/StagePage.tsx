@@ -1,19 +1,19 @@
+"use client";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
+import { useReadyAudit } from "@/components/audit/AuditProvider";
 import { btn, Empty, ErrorState, Loading } from "@/components/ui";
-import { audits } from "@/lib/mock";
-import { toPreview, type PageProps } from "@/lib/preview";
-import type { Audit } from "@/lib/types";
+import { toPreview } from "@/lib/preview";
 
-// State bersama halaman SAST dan SCA.
-export async function StagePage({ params, searchParams, stage, children }: PageProps & { stage: "sast" | "sca"; children: (empty: boolean, audit: Audit) => ReactNode }) {
-  const { id } = await params;
-  const preview = toPreview((await searchParams).contoh);
-  const audit = audits.find((a) => a.id === id);
-  if (!audit) notFound();
+// State bersama halaman SAST dan SCA. Pratinjau ?contoh= hanya untuk audit contoh.
+export function StagePage({ stage, children }: { stage: "sast" | "sca"; children: (empty: boolean) => ReactNode }) {
+  const { audit, sample } = useReadyAudit();
+  const params = useSearchParams();
+  const preview = sample ? toPreview(params.get("contoh") ?? undefined) : undefined;
+  const root = `/audits/${audit.id}`;
   if (preview === "loading") return <Loading label="Memuat hasil…" />;
-  if (preview === "error") return <ErrorState message="Hasil gagal dimuat." retryHref={`/audits/${id}/${stage}`} />;
+  if (preview === "error") return <ErrorState message="Hasil gagal dimuat." retryHref={`${root}/${stage}`} />;
   const { status, error } = audit[stage];
   if (status === "failed" || status === "skipped" || audit.status === "failed")
     return <Empty title={`Tidak ada hasil ${stage.toUpperCase()}`}>{error ?? audit.error?.message ?? "Tahap dilewati."} Ini bukan berarti aman.</Empty>;
@@ -24,14 +24,16 @@ export async function StagePage({ params, searchParams, stage, children }: PageP
       <Empty title={running ? "Hasil belum siap" : `Pemeriksaan ${stage.toUpperCase()} tidak selesai`}>
         {running ? "Pemindaian masih berjalan." : "Ini bukan berarti aman."}
         <br />
-        <Link href={`/audits/${id}`} className={`${btn.secondary} mt-3`}>Lihat status</Link>
+        <Link href={root} className={`${btn.secondary} mt-3`}>Lihat status</Link>
       </Empty>
     );
   }
+  if (!sample)
+    return <Empty title={`Hasil ${stage.toUpperCase()} belum ditampilkan`}>Tampilan hasil belum terhubung ke backend di versi ini. Status tahap ada di Ringkasan.</Empty>;
   return (
     <>
       {status === "partial" && <p role="status" className="rounded-2xl bg-amber-soft p-4 text-sm text-amber-ink">Pemeriksaan tidak lengkap. {error}</p>}
-      {children(preview === "kosong", audit)}
+      {children(preview === "kosong")}
     </>
   );
 }

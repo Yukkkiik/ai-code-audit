@@ -1,13 +1,12 @@
 "use client";
 import { Check, Circle, LoaderCircle, Minus, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AiReport } from "@/components/audit/AiReport";
+import { useReadyAudit } from "@/components/audit/AuditProvider";
 import { ExportButton } from "@/components/modals/ExportButton";
 import { Badge, card, Empty, ErrorState, SeverityBadge, severityLabel } from "@/components/ui";
 import { findings } from "@/lib/mock";
-import type { Audit, AuditStatus, FindingSeverity, StageStatus } from "@/lib/types";
+import type { AuditStatus, FindingSeverity, StageStatus } from "@/lib/types";
 
 const statusLabel: Record<AuditStatus, string> = {
   queued: "Dalam antrean", ingesting: "Mengambil repositori", scanning: "Memindai",
@@ -23,34 +22,13 @@ export function StatusBadge({ status }: { status: AuditStatus }) {
   return <Badge tone={tone}>{statusLabel[status]}</Badge>;
 }
 
-// Simulasi urutan status kontrak untuk audit baru. Integrasi: polling GET /audits/{id}.
-function useSimulated(audit: Audit, simulate: boolean): Audit {
-  const [step, setStep] = useState(simulate ? 0 : 3);
-  useEffect(() => {
-    if (step >= 3) return;
-    const timer = window.setTimeout(() => setStep(step + 1), step === 2 ? 4000 : 2000);
-    return () => clearTimeout(timer);
-  }, [step]);
-  if (step >= 3) return audit;
-  const stage = { status: step === 2 ? "running" : "pending", error: null } as const;
-  return {
-    ...audit, status: (["queued", "ingesting", "scanning"] as const)[step], sast: stage, sca: stage,
-    health_score: null, health_category: null,
-    summary: { findings_by_severity: null, dependencies_total: null, dependencies_unresolved: null, vulnerabilities_total: null },
-  };
-}
-
-export function Summary({ audit: source, simulate, empty }: { audit: Audit; simulate: boolean; empty: boolean }) {
-  const audit = useSimulated(source, simulate);
-  const router = useRouter();
-  const done = simulate && audit === source;
-  useEffect(() => {
-    if (done) router.replace(`/audits/${source.id}`, { scroll: false });
-  }, [done, router, source.id]);
+export function Summary() {
+  const { audit, sample } = useReadyAudit();
   const running = ["queued", "ingesting", "scanning"].includes(audit.status);
-  const by = empty ? { critical: 0, high: 0, medium: 0, low: 0, info: 0 } : audit.summary.findings_by_severity;
-  const top = empty ? [] : findings.slice(0, 3);
-  const vulnTotal = empty && audit.summary.vulnerabilities_total !== null ? 0 : audit.summary.vulnerabilities_total;
+  const by = audit.summary.findings_by_severity;
+  // Daftar temuan dan rekomendasi AI belum terhubung ke backend: hanya audit contoh yang menampilkannya.
+  const top = sample ? findings.slice(0, 3) : [];
+  const vulnTotal = audit.summary.vulnerabilities_total;
 
   return (
     <div className="space-y-4">
@@ -62,7 +40,8 @@ export function Summary({ audit: source, simulate, empty }: { audit: Audit; simu
             return (
               <li key={name} className="rounded-2xl bg-surface p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold"><Icon size={16} className={stage.status === "running" ? "animate-spin text-blue" : "text-muted"} />{name}: {stageLabel[stage.status]}</p>
-                {stage.error && <p className="mt-1 text-sm text-pink-ink">{stage.error}</p>}
+                {/* Backend mengisi pesan tahap juga saat berhasil; merah hanya untuk gagal, kuning untuk sebagian. */}
+                {stage.error && <p className={`mt-1 text-sm ${stage.status === "failed" ? "text-pink-ink" : stage.status === "partial" ? "text-amber-ink" : "text-muted"}`}>{stage.error}</p>}
               </li>
             );
           })}
@@ -77,8 +56,8 @@ export function Summary({ audit: source, simulate, empty }: { audit: Audit; simu
           <section className="grid gap-4 md:grid-cols-[1fr_2fr]">
             <div className="rounded-3xl bg-blue-soft p-6 text-blue-ink">
               <h2 className="text-sm">Skor kesehatan (SAST saja)</h2>
-              <p className="text-5xl font-bold">{empty ? "—" : (audit.health_score ?? "—")}</p>
-              <p className="text-sm">{empty || audit.health_score === null ? "Tidak dihitung" : { good: "Baik", fair: "Cukup", poor: "Buruk" }[audit.health_category!]}</p>
+              <p className="text-5xl font-bold">{audit.health_score ?? "—"}</p>
+              <p className="text-sm">{audit.health_score === null ? "Tidak dihitung" : { good: "Baik", fair: "Cukup", poor: "Buruk" }[audit.health_category!]}</p>
             </div>
             <div className={card}>
               <h2 className="font-semibold">Temuan SAST per keparahan</h2>
@@ -89,14 +68,17 @@ export function Summary({ audit: source, simulate, empty }: { audit: Audit; simu
                   ))}
                 </dl>
               ) : <p className="mt-3 text-sm text-muted">Tidak diperiksa.</p>}
+              {by && Object.values(by).every((n) => n === 0) && <p className="mt-3 text-sm text-muted">Tidak ada temuan yang tercatat. Ini bukan jaminan kode bebas kerentanan.</p>}
               <p className="mt-4 text-sm">Kerentanan dependensi: <strong>{vulnTotal ?? "tidak diperiksa"}</strong></p>
-              {!empty && !!audit.summary.dependencies_unresolved && <p className="text-sm text-muted">{audit.summary.dependencies_unresolved} paket tanpa versi pasti tidak diperiksa.</p>}
+              {!!audit.summary.dependencies_unresolved && <p className="text-sm text-muted">{audit.summary.dependencies_unresolved} paket tanpa versi pasti tidak diperiksa.</p>}
             </div>
           </section>
 
           <section className={card}>
             <h2 className="font-semibold">Temuan utama</h2>
-            {!by ? (
+            {!sample ? (
+              <p className="mt-3 text-sm text-muted">Daftar temuan belum ditampilkan di versi ini. Jumlah per keparahan di atas berasal dari hasil pemindaian.</p>
+            ) : !by ? (
               <p className="mt-3 text-sm text-muted">SAST tidak diperiksa.</p>
             ) : top.length === 0 ? (
               <Empty title="Tidak ada temuan yang tercatat">Ini bukan jaminan kode bebas kerentanan.</Empty>
@@ -113,7 +95,7 @@ export function Summary({ audit: source, simulate, empty }: { audit: Audit; simu
               </ul>
             )}
           </section>
-          {!empty && <AiReport audit={audit} />}
+          {sample && <AiReport audit={audit} />}
         </>
       )}
     </div>
