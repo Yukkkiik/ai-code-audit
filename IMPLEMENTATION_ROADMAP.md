@@ -119,7 +119,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 10.1 | Inisialisasi Next.js langsung di `frontend/` | D-01, D-23 | ✅ |
 | 10.2 | API client + auth state (proxy Next same-origin, `GET /auth/me`, login Google, logout + CSRF) | D-06 | ✅ |
 | 10.3 | Halaman input repo + polling status (`POST /audits`, token guest di `sessionStorage`, polling `GET /audits/{id}`) | D-06 | ✅ |
-| 10.4 | Dashboard audit (ringkasan, skor) | – | ⬜ |
+| 10.4 | Dashboard audit (ringkasan, skor; temuan teratas via `GET /findings`, ringkasan + cakupan SCA via `GET /vulnerabilities`) | – | ✅ |
 | 10.5 | Halaman hasil SAST (tanpa rekomendasi; ajakan "Login untuk rekomendasi perbaikan") | A-47 | ⬜ |
 | 10.6 | Halaman hasil SCA (tanpa versi perbaikan dan tanpa badge; ajakan yang sama) | A-47 | ⬜ |
 | 10.7 | Diff Viewer | D-23 | ⬜ |
