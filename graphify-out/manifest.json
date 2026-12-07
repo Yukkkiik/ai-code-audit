@@ -192,9 +192,9 @@
     "semantic_hash": "3fb16c58f212d11866e07757d1c8917c"
   },
   "backend/app/Http/Controllers/Api/V1/AuditVulnerabilityController.php": {
-    "mtime": 1796192007.5942945,
-    "seen": 1796607741.788574,
-    "ast_hash": "937adefe29610a2a39ed7c6dce1d5ed1",
+    "mtime": 1796647130.2447302,
+    "seen": 1796647269.302634,
+    "ast_hash": "bd2badc21b9b04c1c163b3b5bf0220e5",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Api/V1/HealthController.php": {
@@ -870,9 +870,9 @@
     "semantic_hash": "1a03818ea91deb4f3989c6c994e5867c"
   },
   "backend/routes/api.php": {
-    "mtime": 1796627077.5285223,
-    "seen": 1796627501.588575,
-    "ast_hash": "b45fab127d954fe5330bf0d60a949563",
+    "mtime": 1796647149.5360756,
+    "seen": 1796647269.3027751,
+    "ast_hash": "533ee71622dfeb1987442b1b475026e4",
     "semantic_hash": ""
   },
   "backend/routes/console.php": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": "8ef22d264079dab94f6d36526b0cb1bc"
   },
   ".claude/skills/ai-remediation-guardrail/SKILL.md": {
-    "mtime": 1796179373.1934621,
-    "seen": 1796607741.788806,
-    "ast_hash": "c1ab811826625a4f0db9e0bb75773d62",
+    "mtime": 1796647254.0132496,
+    "seen": 1796647269.302913,
+    "ast_hash": "18e41fd5d1239af132c26aacf47de826",
     "semantic_hash": ""
   },
   ".claude/skills/brainstorming/SKILL.md": {
@@ -1332,15 +1332,15 @@
     "semantic_hash": ""
   },
   "API_CONTRACT.md": {
-    "mtime": 1796629346.8562799,
-    "seen": 1796631317.069477,
-    "ast_hash": "2d4e357bb67ba053f743f5d3801816b1",
+    "mtime": 1796647225.322148,
+    "seen": 1796647269.302921,
+    "ast_hash": "97d974eb24784b0fb17e8d7455a6cc01",
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1796631316.069445,
-    "seen": 1796631317.0694778,
-    "ast_hash": "973a462039d23d56235b0f59fd32f5c3",
+    "mtime": 1796647254.0121965,
+    "seen": 1796647269.302921,
+    "ast_hash": "8bec69eb4fa5bf4dc837b897f599a46f",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1350,15 +1350,15 @@
     "semantic_hash": ""
   },
   "FLOWS.md": {
-    "mtime": 1796627143.439379,
-    "seen": 1796627501.588725,
-    "ast_hash": "04ce19e127c98d8a2178a97b87512e77",
+    "mtime": 1796647254.0124846,
+    "seen": 1796647269.302924,
+    "ast_hash": "56f5f08f6747b6eaa5e3b31e47f1ad40",
     "semantic_hash": ""
   },
   "IMPLEMENTATION_ROADMAP.md": {
-    "mtime": 1796634484.0389483,
-    "seen": 1796634490.972008,
-    "ast_hash": "1b9dcd4a03b241532520700a8175cc46",
+    "mtime": 1796647254.0113583,
+    "seen": 1796647269.302925,
+    "ast_hash": "23fe391c3515e8547acde0c2cbc87604",
     "semantic_hash": ""
   },
   "PRD.md": {
@@ -1368,15 +1368,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796631322.776584,
-    "seen": 1796634490.97201,
-    "ast_hash": "501e14be68fb26d6d930d0a861dcc193",
+    "mtime": 1796647254.0117967,
+    "seen": 1796647269.302926,
+    "ast_hash": "44c611fab2d4f0067192d7e1cbfba3ce",
     "semantic_hash": ""
   },
   "TESTING.md": {
-    "mtime": 1796634484.0386312,
-    "seen": 1796634490.97201,
-    "ast_hash": "078b50c9a16d8cd347e3d6afbd1609cf",
+    "mtime": 1796647254.0109644,
+    "seen": 1796647269.302927,
+    "ast_hash": "ffd4274b1b29a9c73fa1e657acf11243",
     "semantic_hash": ""
   },
   "backend/README.md": {
@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Api/V1/AuditFindingController.php": {
-    "mtime": 1795400208.1103559,
-    "seen": 1796607741.7885718,
-    "ast_hash": "5ee719442dff7dbee253fc83f2be167c",
+    "mtime": 1796647130.2442505,
+    "seen": 1796647269.302631,
+    "ast_hash": "ed9386fd74ed457388dbfb0a74ef3e4d",
     "semantic_hash": ""
   },
   "backend/app/Http/Controllers/Api/V1/AuditMetricController.php": {
@@ -1758,15 +1758,15 @@
     "semantic_hash": ""
   },
   "DATABASE.md": {
-    "mtime": 1796627143.4383435,
-    "seen": 1796627501.588723,
-    "ast_hash": "136a5d9a2a909c2262e365d787355fdb",
+    "mtime": 1796647254.0128582,
+    "seen": 1796647269.302923,
+    "ast_hash": "d3559fefadf2cc8f14bc791d0cc8fc28",
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1796629798.312595,
-    "seen": 1796631317.06948,
-    "ast_hash": "a1aae78e22cb81815ed1ce3eb048f147",
+    "mtime": 1796647268.1782305,
+    "seen": 1796647269.302924,
+    "ast_hash": "664a7af2d6b8c75a057e1da6f2d8c370",
     "semantic_hash": ""
   },
   "backend/app/Services/Sca/CombinedFixResolver.php": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "backend/app/Http/Resources/AuditAiReportResource.php": {
-    "mtime": 1796627077.513863,
-    "seen": 1796627501.588448,
-    "ast_hash": "fe256c88822cdc9ac55bf39d4bfe2fc8",
+    "mtime": 1796647254.0133555,
+    "seen": 1796647269.302645,
+    "ast_hash": "f851654b1aca9bba592d698fa6e016c6",
     "semantic_hash": ""
   },
   "backend/app/Models/AuditAiReport.php": {
@@ -2637,6 +2637,24 @@
     "mtime": 1796631227.743682,
     "seen": 1796631317.0694568,
     "ast_hash": "21c4aa54ecf0d552100eec31de0a49fe",
+    "semantic_hash": ""
+  },
+  "backend/app/Http/Controllers/Api/V1/AuditReportController.php": {
+    "mtime": 1796647169.1291933,
+    "seen": 1796647269.302633,
+    "ast_hash": "9c2dd9f3b2c68f1c893adb7e7bb3ab5d",
+    "semantic_hash": ""
+  },
+  "backend/app/Services/Reporting/AuditJsonReport.php": {
+    "mtime": 1796647168.3899643,
+    "seen": 1796647269.3027,
+    "ast_hash": "9c7054177b6ad4fbb7e6f00b94793067",
+    "semantic_hash": ""
+  },
+  "backend/tests/Feature/Api/V1/AuditJsonReportTest.php": {
+    "mtime": 1796647160.636046,
+    "seen": 1796647269.302783,
+    "ast_hash": "ae4018a15a3dd28038b26868ad4ce413",
     "semantic_hash": ""
   },
   "backend/tooling/package-lock.json": {
