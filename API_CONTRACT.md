@@ -48,7 +48,7 @@ Stack trace, path server, dan pesan exception mentah **tidak pernah** dikirim ke
 ### Representasi `Audit`
 ```json
 {
-  "id": "01JD3X5W8Q2G7B9N4K6M1R0T2Y",
+  "id": "01m976f00gwbsz2awvbd20ergk",
   "source_type": "git",
   "repository_name": "owner/repo",
   "repository_url": "https://github.com/owner/repo",
@@ -107,7 +107,7 @@ Jika salah satu dependensi gagal → `503` dengan `status: "degraded"` dan check
 |---|---|---|---|
 | POST | `/audits` | Guest / User | Buat audit + dispatch job. Guest dikenai rate limit IP. **Dibangun di TAHAP 4** (ZIP: 4.1, Git: 4.4) di atas `AuditScanCreator`. |
 | GET | `/audits` | User | Riwayat audit milik user (paginated, terbaru dulu). Query: `page` (≥1), `per_page` (1–100, default 15). Tanpa login → `401 UNAUTHENTICATED`. ✅ |
-| GET | `/audits/{id}` | Pemilik | Detail + status (dipakai polling). `{id}` = ULID. Bukan pemilik / token salah / ID tidak valid → `404 NOT_FOUND`. ✅ |
+| GET | `/audits/{id}` | Pemilik | Detail + status (dipakai polling). `{id}` = ULID huruf kecil (26 karakter, mis. `01m976f00gwbsz2awvbd20ergk`). Bukan pemilik / token salah / ID tidak valid → `404 NOT_FOUND`. ✅ |
 | GET | `/audits/{id}/findings` | Pemilik / Guest | Temuan SAST (paginated). Query: `severity`, `tool`, `category`, `page`, `per_page` (1–100, default 15). Lihat §2.3.2. ✅ |
 | GET | `/audits/{id}/metrics` | Pemilik / Guest | Metrik kode (paginated). Query: `scope=file\|function` (default `file`), `page`, `per_page` (1–100, default 15). Lihat §2.3.2. ✅ |
 | GET | `/audits/{id}/dependencies` | Pemilik / Guest | Daftar dependency (paginated). Query: `scope`, `relation`, `version_status`, `page`, `per_page` (1–100, default 15). Lihat §2.3.1. ✅ |
@@ -128,7 +128,7 @@ Jika salah satu dependensi gagal → `503` dengan `status: "degraded"` dan check
 
 Response `202 Accepted`:
 ```json
-{ "data": { "audit": { "id": "01JD…", "status": "queued", "…": "…" }, "guest_token": "only-returned-once-for-guest" } }
+{ "data": { "audit": { "id": "01m976f0…", "status": "queued", "…": "…" }, "guest_token": "only-returned-once-for-guest" } }
 ```
 `guest_token` hanya ada untuk guest dan hanya dikirim sekali.
 

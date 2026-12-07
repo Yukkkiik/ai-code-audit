@@ -8,7 +8,7 @@ Sumber data: `API_CONTRACT.md` backend. Arah visual: `auditkode-v4/landing.png`.
 | Dropzone folder | Folder membuka saat berkas diseret lalu menelannya; hanya satu `.zip` (folder mentah ditolak) |
 | Modal login | Google saja (`GET /auth/google/redirect`), lanjut sebagai tamu |
 | `/login` | Modal login + pesan `?error=oauth_failed` / `oauth_cancelled` |
-| `/audits/[id]` | Status `queued`, `ingesting`, `scanning`, `completed`, `partial`, `failed`; status `sast`/`sca` terpisah; `findings_by_severity`, `health_score`, `health_category` (`good`, `fair`, `poor`), temuan teratas |
+| `/audits/[id]` | Dimuat dari `GET /audits/{id}` dan di-polling sampai status final (2–5 dtk, jeda saat tab tersembunyi, batas 15 menit). Token guest dari `POST /audits` disimpan di `sessionStorage` dan dikirim lewat `X-Guest-Token`. ID contoh (`mock.ts`) tetap memakai data contoh dan berlabel "contoh". Pratinjau `?contoh=` hanya berlaku untuk SAST/SCA audit contoh. Status `queued`, `ingesting`, `scanning`, `completed`, `partial`, `failed`; status `sast`/`sca` terpisah; `findings_by_severity`, `health_score`, `health_category` (`good`, `fair`, `poor`), temuan teratas |
 | `/audits/[id]/sast` | Filter `severity`, `tool`, `category`; `rule_id`, `message`, `code_snippet`; metrik file/fungsi; `meta.scan.note` |
 | `/audits/[id]/sca` | Dependensi (`scope`, `relation`, `version_status`), advisori (`severity`), detail, cakupan. `vulnerabilities_total` berlabel "Kerentanan dependensi" |
 | Rekomendasi AI | Di Ringkasan: satu tombol meminta semua temuan (berurutan, satu `POST` per target, berhenti saat kuota habis). Unduh JSON dan cetak/PDF dari hasil terkumpul. Tidak ada tombol per temuan |
