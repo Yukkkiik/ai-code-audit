@@ -64,7 +64,7 @@
   "63": "Illuminate\\Http\\Response",
   "64": "Illuminate\\Http\\UploadedFile",
   "65": "Illuminate\\Notifications\\Notifiable",
-  "66": "TopFindings.tsx",
+  "66": "SastView.tsx",
   "68": "Illuminate\\Process\\PendingProcess",
   "69": "Illuminate\\Contracts\\Bus\\Dispatcher",
   "70": "ZipArchive",

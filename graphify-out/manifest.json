@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "IMPLEMENTATION_ROADMAP.md": {
-    "mtime": 1796612675.6443172,
-    "seen": 1796612676.274116,
-    "ast_hash": "ef6bfa9a268d3b7cb35ba8b6e2d49204",
+    "mtime": 1796613314.3601754,
+    "seen": 1796613314.973643,
+    "ast_hash": "d88bbca8bff8891c6733c4fe8632a020",
     "semantic_hash": ""
   },
   "PRD.md": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "TESTING.md": {
-    "mtime": 1796612675.6446753,
-    "seen": 1796612676.274118,
-    "ast_hash": "97033c4cded740b362217ed839d89e4e",
+    "mtime": 1796613314.360595,
+    "seen": 1796613314.9736462,
+    "ast_hash": "bd84a47a7fb35f393c2683ea8dde23d9",
     "semantic_hash": ""
   },
   "backend/README.md": {
@@ -2232,9 +2232,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/audit/SastView.tsx": {
-    "mtime": 1796607010.0912297,
-    "seen": 1796607741.788784,
-    "ast_hash": "cfb0cdf178d496867a465cceacb166b2",
+    "mtime": 1796613291.1887596,
+    "seen": 1796613314.9735968,
+    "ast_hash": "58d054a39a64d9bd0b31c09c2514c5a0",
     "semantic_hash": ""
   },
   "frontend/src/components/audit/ScaView.tsx": {
@@ -2244,15 +2244,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/audit/StagePage.tsx": {
-    "mtime": 1796610873.7375045,
-    "seen": 1796611075.851938,
-    "ast_hash": "95ccf864f32fd74a18bdb0481a9a6850",
+    "mtime": 1796613310.074187,
+    "seen": 1796613314.9736,
+    "ast_hash": "1aca4dcfbc9cfd3bd9593723e4d08b94",
     "semantic_hash": ""
   },
   "frontend/src/components/audit/Summary.tsx": {
-    "mtime": 1796612663.7043905,
-    "seen": 1796612676.274078,
-    "ast_hash": "e898991dfe569fffcebb07165c133cad",
+    "mtime": 1796612974.2901146,
+    "seen": 1796613314.973601,
+    "ast_hash": "1acb7a522286f468f6e8fe93bb16203e",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/AuditForm.tsx": {
@@ -2376,9 +2376,9 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/types.ts": {
-    "mtime": 1796612643.9872417,
-    "seen": 1796612676.274102,
-    "ast_hash": "dbcb155d3d861be765edc04597fb69b5",
+    "mtime": 1796613298.6565282,
+    "seen": 1796613314.9736269,
+    "ast_hash": "b64491386e09f7d3ff4f1a96c57aa1b6",
     "semantic_hash": ""
   },
   "frontend/src/lib/validate.ts": {
@@ -2412,9 +2412,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/SCREEN_SPECS_FASE_01.md": {
-    "mtime": 1796612675.644792,
-    "seen": 1796612676.274122,
-    "ast_hash": "d50abe482bc7234dfe1b68cff382317c",
+    "mtime": 1796613314.360736,
+    "seen": 1796613314.97365,
+    "ast_hash": "aacf20906d1bd061277736729f4e54ac",
     "semantic_hash": ""
   },
   "frontend/src/lib/api.test.ts": {
@@ -2477,12 +2477,6 @@
     "ast_hash": "2c7d4eaa8035506a246b73e477e3f53e",
     "semantic_hash": ""
   },
-  "frontend/src/components/audit/ScaCoverage.tsx": {
-    "mtime": 1796612663.6849954,
-    "seen": 1796612676.274076,
-    "ast_hash": "8a7ac5f4d51f4f97500e43702eaf6ed9",
-    "semantic_hash": ""
-  },
   "frontend/src/components/audit/TopFindings.tsx": {
     "mtime": 1796612663.682619,
     "seen": 1796612676.274079,
@@ -2490,21 +2484,33 @@
     "semantic_hash": ""
   },
   "frontend/src/components/audit/useLoad.ts": {
-    "mtime": 1796612663.6800582,
-    "seen": 1796612676.27408,
-    "ast_hash": "aa76bff0ff4623bf711b5519e8644e1f",
+    "mtime": 1796613291.187192,
+    "seen": 1796613314.973603,
+    "ast_hash": "d3f802de1ffedef5af7f39715de55185",
     "semantic_hash": ""
   },
   "frontend/src/lib/results.test.ts": {
-    "mtime": 1796612643.9917397,
-    "seen": 1796612676.274101,
-    "ast_hash": "cc62b2c4e14f8881fc4c03c073aa906e",
+    "mtime": 1796613269.1692245,
+    "seen": 1796613314.9736261,
+    "ast_hash": "b3f340a8c9e402a0b72af08e828f95ed",
     "semantic_hash": ""
   },
   "frontend/src/lib/results.ts": {
-    "mtime": 1796612663.677183,
-    "seen": 1796612676.274101,
-    "ast_hash": "6e4ac595e45666f3c17df6d0ddae4b1d",
+    "mtime": 1796613269.5484128,
+    "seen": 1796613314.9736269,
+    "ast_hash": "f1911400105769d48e0714f58476ba10",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/audit/ScaSummary.tsx": {
+    "mtime": 1796612964.1603174,
+    "seen": 1796613314.973598,
+    "ast_hash": "3cad6456d1c1aa34d608396a8f08a835",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/audit/SeverityGrid.tsx": {
+    "mtime": 1796612964.1616445,
+    "seen": 1796613314.9736,
+    "ast_hash": "4ae73802e8b4e206b0cdb8008c6961fc",
     "semantic_hash": ""
   },
   "backend/tooling/package-lock.json": {
