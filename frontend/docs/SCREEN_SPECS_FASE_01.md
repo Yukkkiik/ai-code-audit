@@ -15,7 +15,7 @@ Sumber data: `API_CONTRACT.md` backend. Arah visual: `auditkode-v4/landing.png`.
 | Modal kuota (rekomendasi AI) | Tampil saat `AI_QUOTA_EXCEEDED` atau sisa kuota 0; memuat pemakaian dan `resets_on` |
 | Modal kuota | `AI_QUOTA_EXCEEDED`, `resets_on` |
 | Modal ekspor | `report.pdf` / `report.json`, audit `completed`/`partial`. Endpoint belum dibangun: tombol nonaktif "belum tersedia" |
-| `/history` | `GET /audits` berpaginasi, tanpa hapus atau cari |
+| `/history` | Data nyata dari `GET /audits?page=N&per_page=15` (server yang berpaginasi dan membatasi ke audit milik akun; tanpa token guest). Baris: ikon sumber, `repository_name` (teks), waktu WIB, badge status, "Skor SAST n" atau "tidak dihitung" bila `null`; tautan ke `/audits/{id}` hanya untuk ID ULID. Guest atau `401` (sesi habis) → ajakan login, tanpa memanggil API untuk guest. State: memuat, error + "Coba lagi", kosong ("Belum ada audit"), halaman di luar batas ("Ke halaman 1"). Catatan tetap: "Audit yang dibuat sebagai tamu tidak masuk riwayat" (klaim audit di 10.11). Tanpa hapus atau cari, tanpa auto-refresh. `?contoh=loading\|kosong\|error` hanya untuk melihat state dan berlabel "contoh" |
 
 Navbar user login: Riwayat dan Keluar (`POST /auth/logout`).
 Pratinjau state: `?contoh=loading|kosong|error`.
