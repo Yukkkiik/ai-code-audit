@@ -49,6 +49,10 @@ class ApiExceptionRenderer
             return $this->error('AI_QUOTA_EXCEEDED', 'Kuota AI harian Anda sudah habis. Coba lagi setelah pukul 00:00 WIB.', 429, headers: $e->getHeaders());
         }
 
+        if ($e instanceof AiReportInProgressException) {
+            return $this->error('AI_REPORT_IN_PROGRESS', 'Rekomendasi untuk audit ini sedang diproses. Coba lagi sebentar lagi.', 409);
+        }
+
         if ($e instanceof AiUpstreamException) {
             return $e->getStatusCode() === 504
                 ? $this->error('UPSTREAM_TIMEOUT', 'Layanan AI tidak merespons dalam batas waktu.', 504)

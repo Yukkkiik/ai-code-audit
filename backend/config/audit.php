@@ -221,6 +221,25 @@ return [
             'max_rationale_chars' => 2000,
             'max_suggested_code_chars' => 6000,
         ],
+        // Rekomendasi per audit (A-51): jumlah item di prompt dan batas jawaban. Angka awal, belum diukur pada LLM nyata.
+        'project' => [
+            'max_findings' => (int) env('AUDIT_AI_PROJECT_MAX_FINDINGS', 50),
+            'max_advisories' => (int) env('AUDIT_AI_PROJECT_MAX_ADVISORIES', 50),
+            'max_packages_per_advisory' => 10,
+            'max_top_rules' => 10,
+            'max_total_chars' => (int) env('AUDIT_AI_PROJECT_MAX_TOTAL_CHARS', 60000),
+            'max_snippet_chars' => 600,
+            // Keluaran sengaja pendek: pada model lambat latensi ditentukan panjang jawaban (±25 token/dtk). Ukur: DECISIONS A-51.
+            'max_overview_chars' => 800,
+            'max_summary_chars' => 600,
+            'max_priorities' => 5,
+            'max_title_chars' => 120,
+            'max_reason_chars' => 500,
+            'max_action_chars' => 500,
+            'max_refs' => 6,
+            'max_next_steps' => 3,
+            'max_next_step_chars' => 300,
+        ],
         'prompt' => [
             'max_snippet_chars' => (int) env('AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS', 2000),
             'max_message_chars' => (int) env('AUDIT_AI_PROMPT_MAX_MESSAGE_CHARS', 1000),

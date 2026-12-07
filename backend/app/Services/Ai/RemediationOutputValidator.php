@@ -22,15 +22,15 @@ class RemediationOutputValidator
 
     private const JSON_DEPTH = 8;
 
-    private const VERSION = '/(?<![\w.])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?!\d)/';
+    public const VERSION = '/(?<![\w.])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?!\d)/';
 
-    private const FILE = '/[\w@.\/-]+\.(?:jsx|mjs|cjs|mts|cts|tsx|ts|json|js)\b/i';
+    public const FILE = '/[\w@.\/-]+\.(?:jsx|mjs|cjs|mts|cts|tsx|ts|json|js)\b/i';
 
     private const LINE = '/\b(?:baris|lines?)\s+(\d+)(?:\s*[-–]\s*(\d+))?/iu';
 
-    private const URL = '/(?:https?|ftp):\/\/[^\s"\'<>)\]]+/i';
+    public const URL = '/(?:https?|ftp):\/\/[^\s"\'<>)\]]+/i';
 
-    private const COMMANDS = [
+    public const COMMANDS = [
         '/\bcurl\s/i',
         '/\bwget\s/i',
         '/\|\s*(?:sudo\s+)?(?:ba)?sh\b/i',
@@ -40,7 +40,7 @@ class RemediationOutputValidator
         '/\bchmod\s+(?:-[A-Za-z]+\s+)?0?777\b/i',
     ];
 
-    private const SECRETS = [
+    public const SECRETS = [
         '/\bsk-[A-Za-z0-9_-]{20,}/',
         '/\bAKIA[0-9A-Z]{16}\b/',
         '/\bghp_[A-Za-z0-9]{30,}/',

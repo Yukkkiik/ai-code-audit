@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditAiReportController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuditDependencyController;
 use App\Http\Controllers\Api\V1\AuditFindingController;
@@ -46,6 +47,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/audits/{audit:public_id}/remediations', [AuditRemediationController::class, 'store']);
             Route::get('/audits/{audit:public_id}/remediations', [AuditRemediationController::class, 'index']);
             Route::get('/audits/{audit:public_id}/remediations/{remediation}', [AuditRemediationController::class, 'show'])->whereNumber('remediation');
+
+            // Rekomendasi per audit (A-51): satu rekomendasi SAST + SCA gabungan, satu kuota.
+            Route::post('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'store']);
+            Route::get('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'show']);
         });
     });
 });

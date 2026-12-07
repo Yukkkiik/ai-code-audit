@@ -30,6 +30,7 @@ class DatabaseSchemaTest extends TestCase
             'vulnerabilities',
             'ai_refactorings',
             'ai_usage_logs',
+            'audit_ai_reports',
             'failed_jobs',
         ], $tables);
     }
