@@ -1,16 +1,24 @@
 "use client";
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LoginModal } from "@/components/modals/LoginModal";
+import { getMe, logout as apiLogout } from "@/lib/api";
 import { runBatch, type ItemState } from "@/lib/batch";
-import { aiQuota, mockRemediation, type RemediationTarget } from "@/lib/mock";
-import type { AiQuota } from "@/lib/types";
+import { mockRemediation, type RemediationTarget } from "@/lib/mock";
+import type { AiQuota, User } from "@/lib/types";
+
+export const GOOGLE_LOGIN_URL = "/api/v1/auth/google/redirect";
+const noQuota: AiQuota = { limit: 0, used: 0, remaining: 0, resets_on: "" };
 
 type Session = {
   loggedIn: boolean;
+  user: User | null;
+  // loading: /auth/me belum selesai; error: status login tidak dapat dipastikan (bukan berarti guest).
+  status: "loading" | "ready" | "error";
+  authError: string | null;
   quota: AiQuota;
   openLogin: () => void;
-  login: () => void;
-  logout: () => void;
+  refresh: () => Promise<void>;
+  logout: () => Promise<void>;
   recommendations: Record<string, ItemState>;
   requesting: boolean;
   requestAll: (targets: RemediationTarget[]) => void;
@@ -24,14 +32,35 @@ export function useSession() {
   return value;
 }
 
-// Sesi CONTOH di memori; hilang saat halaman dimuat ulang. Ganti dengan GET /auth/me dan GET /remediations saat integrasi.
+// Sesi dari GET /auth/me (cookie Sanctum). Rekomendasi AI masih contoh sampai item 10.7.
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [status, setStatus] = useState<Session["status"]>("loading");
+  const [authError, setAuthError] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [quota, setQuota] = useState(aiQuota);
+  const [quota, setQuota] = useState<AiQuota>(noQuota);
   const [recommendations, setRecommendations] = useState<Record<string, ItemState>>({});
   const [requesting, setRequesting] = useState(false);
   const generation = useRef(0);
+
+  const refresh = useCallback(async () => {
+    try {
+      const me = await getMe();
+      setUser(me);
+      setQuota(me?.ai_quota ?? noQuota);
+      setAuthError(null);
+      setStatus("ready");
+    } catch {
+      setUser(null);
+      setAuthError("Status login tidak dapat diperiksa.");
+      setStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sinkronisasi awal dengan sesi di server
+    void refresh();
+  }, [refresh]);
 
   // Berjalan di sini agar tetap lanjut saat pengguna berpindah tab.
   const requestAll = async (targets: RemediationTarget[]) => {
@@ -49,17 +78,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (generation.current === run) setRequesting(false);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await apiLogout();
+    } catch (e) {
+      // Sesi di server belum tentu berakhir: pertahankan state login dan beri tahu pengguna.
+      setAuthError(e instanceof Error ? e.message : "Gagal keluar.");
+      return;
+    }
     generation.current++;
-    setLoggedIn(false);
+    setUser(null);
+    setQuota(noQuota);
+    setAuthError(null);
     setRequesting(false);
     setRecommendations({});
   };
 
   return (
-    <Context.Provider value={{ loggedIn, quota, openLogin: () => setLoginOpen(true), login: () => setLoggedIn(true), logout, recommendations, requesting, requestAll }}>
+    <Context.Provider value={{ loggedIn: user !== null, user, status, authError, quota, openLogin: () => setLoginOpen(true), refresh, logout, recommendations, requesting, requestAll }}>
       {children}
-      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onSuccess={() => { setLoggedIn(true); setLoginOpen(false); }} />}
+      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
     </Context.Provider>
   );
 }

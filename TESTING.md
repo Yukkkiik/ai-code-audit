@@ -10,7 +10,7 @@
 | Feature | Laravel HTTP tests (`RefreshDatabase`) | Endpoint API, validasi, otorisasi, kode error, status audit. |
 | Integration | Laravel tests + `Http::fake()` / fixture | Job pipeline, OSV client, LLM client, eksekusi tool SAST nyata pada fixture kecil. |
 | Security | Feature/unit test khusus | ZIP Slip, symlink, zip bomb, SSRF, akses audit milik orang lain, prompt injection. |
-| Frontend | Lint + type-check (`tsc --noEmit`); test komponen menunggu D-17 | Halaman dan komponen. |
+| Frontend | Lint + type-check (`tsc --noEmit`) + unit test logika murni (`node --test`, `frontend/src/lib/lib.test.ts`: validasi ZIP/URL, diff, batch AI; `api.test.ts`: API client, CSRF, error envelope); test komponen menunggu D-17 | Halaman dan komponen. |
 | End-to-End | Manual terstruktur (TAHAP 11); otomatisasi menunggu keputusan | Alur penuh dari input hingga laporan. |
 
 Database pengujian: MySQL terpisah `audit_app_testing` (diatur di `backend/phpunit.xml`) agar perilaku CHECK/JSON/unique sama dengan produksi. `DatabaseConnectionTest` memastikan test tidak pernah berjalan di database tanpa akhiran `_testing`.
@@ -131,6 +131,7 @@ cd backend && ./vendor/bin/pint --test
 # Frontend
 cd frontend && npm run lint
 cd frontend && npx tsc --noEmit
+cd frontend && npm test
 ```
 
 ## 4. Definition of Done (per fitur)

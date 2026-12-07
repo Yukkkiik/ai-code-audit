@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **AI Remediation** dengan Diff Viewer serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). **Belum ada:** frontend (Next.js) dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) baru berupa **UI dengan data contoh** (`frontend/src/lib/mock.ts`), belum terhubung ke backend. **Belum ada:** integrasi frontend–backend dan laporan PDF/JSON. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -16,7 +16,7 @@ Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk J
 ai-code-security-audit-platform/
 ├── backend/     # Laravel 13 REST API (/api/v1)
 │   └── tooling/ # ESLint, Semgrep rules, metrik milik platform (tepercaya)
-├── frontend/    # Next.js (belum dibuat)
+├── frontend/    # Next.js App Router + Tailwind (UI AuditKode, data contoh; belum terintegrasi)
 ├── .claude/skills/
 └── *.md         # dokumentasi
 ```
@@ -38,7 +38,7 @@ Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 | Perangkat | Kegunaan |
 |---|---|
 | PHP 8.4 + Composer | Backend Laravel |
-| Node.js + npm | ESLint dan metrik di `backend/tooling`, frontend nanti |
+| Node.js + npm | ESLint dan metrik di `backend/tooling`, frontend (`npm run dev` di `frontend/`) |
 | MySQL | Database |
 | Redis | Queue, cache, session |
 | Git | Clone repositori publik |
@@ -96,9 +96,11 @@ Job **tidak** di-retry otomatis (`tries = 1`) agar repositori tidak dipindai gan
 1. Buat OAuth client di Google Cloud Console; redirect URI = nilai `GOOGLE_REDIRECT_URI`.
 2. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `backend/.env`.
 3. Autentikasi memakai Laravel Sanctum mode SPA (cookie session + CSRF). Dari origin frontend, panggil `GET /sanctum/csrf-cookie` lebih dulu, lalu kirim `X-XSRF-TOKEN` pada request mutasi (termasuk guest `POST /audits`).
-4. `GET /auth/me` dan `POST /auth/logout` hanya mengenali session untuk request dari origin frontend; membuka URL-nya langsung di address bar menghasilkan `401`. CORS untuk frontend dikonfigurasi saat frontend dibuat.
+4. `GET /auth/me` dan `POST /auth/logout` hanya mengenali session untuk request dari origin frontend; membuka URL-nya langsung di address bar menghasilkan `401`. CORS tidak diperlukan karena frontend memakai proxy same-origin.
 
 ## Konfigurasi Environment
+Frontend memanggil backend lewat proxy Next (`frontend/next.config.ts`, rewrite `/api/v1/*` dan `/sanctum/csrf-cookie`); atur `BACKEND_URL` di `frontend/.env.local` (lihat `frontend/.env.example`). `FRONTEND_URL` di backend harus sama dengan origin frontend.
+
 Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di-commit. Template ada di `backend/.env.example`. Kode membaca nilai lewat `config()`, bukan `env()` langsung.
 
 | Variabel | Kegunaan | Default |

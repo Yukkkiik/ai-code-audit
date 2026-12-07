@@ -1,6 +1,6 @@
 # FLOWS — Alur End-to-End & Penanganan Error
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI backend sudah dibangun (9.5); laporan belum dibangun.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Alur AI backend sudah dibangun (9.5); laporan belum dibangun. Frontend baru UI dengan data contoh; polling dan alur AI di sisi frontend belum terhubung ke backend.
 
 ## 1. State Machine Audit
 
