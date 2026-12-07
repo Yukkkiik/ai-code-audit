@@ -93,3 +93,5 @@ export type Remediation = {
 };
 
 export type AiQuota = { limit: number; used: number; remaining: number; resets_on: string };
+
+export type User = { id: number; name: string; email: string; avatar_url: string | null; ai_quota: AiQuota };

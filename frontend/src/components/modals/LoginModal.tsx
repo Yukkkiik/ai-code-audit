@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { btn, SampleLabel } from "@/components/ui";
+import { useState } from "react";
+import { btn } from "@/components/ui";
 import { Modal } from "@/components/ui/Modal";
+import { GOOGLE_LOGIN_URL } from "@/components/ui/Session";
 
 function GoogleIcon() {
   return (
@@ -14,10 +15,8 @@ function GoogleIcon() {
   );
 }
 
-export function LoginModal({ onClose, onSuccess, error }: { onClose: () => void; onSuccess: () => void; error?: string }) {
+export function LoginModal({ onClose, error }: { onClose: () => void; error?: string }) {
   const [loading, setLoading] = useState(false);
-  const timer = useRef<number>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <Modal title="Masuk ke AuditKode" onClose={onClose}>
       <p className="text-sm text-muted">Login untuk menyimpan riwayat, meminta rekomendasi AI (berkuota harian), dan ekspor laporan.</p>
@@ -27,15 +26,14 @@ export function LoginModal({ onClose, onSuccess, error }: { onClose: () => void;
         disabled={loading}
         onClick={() => {
           setLoading(true);
-          // Integrasi: arahkan ke GET /api/v1/auth/google/redirect.
-          timer.current = window.setTimeout(onSuccess, 900);
+          // Navigasi penuh: backend yang me-redirect ke Google lalu kembali ke FRONTEND_URL.
+          window.location.assign(GOOGLE_LOGIN_URL);
         }}
       >
         <span className="rounded-full bg-white p-0.5"><GoogleIcon /></span>
         {loading ? "Menghubungkan ke Google…" : "Lanjutkan dengan Google"}
       </button>
       <button className={`${btn.secondary} mt-3 w-full`} onClick={onClose}>Lanjut sebagai tamu</button>
-      <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted"><SampleLabel /> Login disimulasikan.</p>
     </Modal>
   );
 }
