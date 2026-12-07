@@ -97,3 +97,24 @@ export type AiQuota = { limit: number; used: number; remaining: number; resets_o
 export type User = { id: number; name: string; email: string; avatar_url: string | null; ai_quota: AiQuota };
 
 export type AuditCreated = { audit: Audit; guest_token?: string };
+
+export type PageMeta = { current_page: number; per_page: number; total: number; last_page: number };
+export type SastScanMeta = {
+  status: StageStatus;
+  message: string | null;
+  health_score: number | null;
+  health_category: "good" | "fair" | "poor" | null;
+  tools: { tool: string; status: string; files_scanned: number | null; findings_count: number | null; error_message: string | null }[];
+  note: string | null;
+};
+export type ScaCoverage = {
+  dependencies_total: number;
+  checked: number;
+  check_failed: number;
+  not_checked: number;
+  unresolved: number;
+  advisories: number;
+  advisories_without_detail: number;
+};
+export type ScaScanMeta = { status: StageStatus; message: string | null; coverage: ScaCoverage; note: string | null };
+export type Paginated<T, S> = { data: T[]; meta: PageMeta & { scan: S } };

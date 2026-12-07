@@ -3,10 +3,13 @@ import { Check, Circle, LoaderCircle, Minus, TriangleAlert, X } from "lucide-rea
 import Link from "next/link";
 import { AiReport } from "@/components/audit/AiReport";
 import { useReadyAudit } from "@/components/audit/AuditProvider";
+import { ScaSummary } from "@/components/audit/ScaSummary";
+import { SeverityGrid } from "@/components/audit/SeverityGrid";
+import { TopFindings } from "@/components/audit/TopFindings";
 import { ExportButton } from "@/components/modals/ExportButton";
-import { Badge, card, Empty, ErrorState, SeverityBadge, severityLabel } from "@/components/ui";
-import { findings } from "@/lib/mock";
-import type { AuditStatus, FindingSeverity, StageStatus } from "@/lib/types";
+import { Badge, card, Empty, ErrorState, SeverityBadge } from "@/components/ui";
+import { findings, vulnerabilities } from "@/lib/mock";
+import type { AuditStatus, StageStatus } from "@/lib/types";
 
 const statusLabel: Record<AuditStatus, string> = {
   queued: "Dalam antrean", ingesting: "Mengambil repositori", scanning: "Memindai",
@@ -26,9 +29,9 @@ export function Summary() {
   const { audit, sample } = useReadyAudit();
   const running = ["queued", "ingesting", "scanning"].includes(audit.status);
   const by = audit.summary.findings_by_severity;
-  // Daftar temuan dan rekomendasi AI belum terhubung ke backend: hanya audit contoh yang menampilkannya.
+  // Rekomendasi AI belum terhubung ke backend (10.7): hanya audit contoh yang menampilkannya.
   const top = sample ? findings.slice(0, 3) : [];
-  const vulnTotal = audit.summary.vulnerabilities_total;
+  const sampleVulns = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0, ...Object.fromEntries(Object.entries(Object.groupBy(vulnerabilities, (v) => v.severity)).map(([k, v]) => [k, v?.length ?? 0])) };
 
   return (
     <div className="space-y-4">
@@ -59,25 +62,28 @@ export function Summary() {
               <p className="text-5xl font-bold">{audit.health_score ?? "—"}</p>
               <p className="text-sm">{audit.health_score === null ? "Tidak dihitung" : { good: "Baik", fair: "Cukup", poor: "Buruk" }[audit.health_category!]}</p>
             </div>
-            <div className={card}>
-              <h2 className="font-semibold">Temuan SAST per keparahan</h2>
-              {by ? (
-                <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                  {(Object.keys(by) as FindingSeverity[]).map((key) => (
-                    <div key={key} className="rounded-2xl bg-surface p-3"><dt className="text-xs text-muted">{severityLabel[key]}</dt><dd className="text-2xl font-bold">{by[key]}</dd></div>
-                  ))}
-                </dl>
-              ) : <p className="mt-3 text-sm text-muted">Tidak diperiksa.</p>}
-              {by && Object.values(by).every((n) => n === 0) && <p className="mt-3 text-sm text-muted">Tidak ada temuan yang tercatat. Ini bukan jaminan kode bebas kerentanan.</p>}
-              <p className="mt-4 text-sm">Kerentanan dependensi: <strong>{vulnTotal ?? "tidak diperiksa"}</strong></p>
-              {!!audit.summary.dependencies_unresolved && <p className="text-sm text-muted">{audit.summary.dependencies_unresolved} paket tanpa versi pasti tidak diperiksa.</p>}
+            <div className={`${card} space-y-6`}>
+              <div>
+                <h2 className="font-semibold">Temuan SAST per keparahan</h2>
+                {by ? <SeverityGrid counts={by} /> : <p className="mt-3 text-sm text-muted">Tidak diperiksa.</p>}
+                {by && Object.values(by).every((n) => n === 0) && <p className="mt-3 text-sm"><strong>Tidak ada temuan yang tercatat. Ini bukan jaminan kode bebas kerentanan.</strong></p>}
+              </div>
+              <div>
+                <h2 className="font-semibold">Kerentanan dependensi per keparahan</h2>
+                {sample ? (
+                  <>
+                    <SeverityGrid counts={sampleVulns} />
+                    {!!audit.summary.dependencies_unresolved && <p className="mt-3 text-sm text-muted">{audit.summary.dependencies_unresolved} paket tanpa versi pasti tidak diperiksa.</p>}
+                  </>
+                ) : <ScaSummary audit={audit} />}
+              </div>
             </div>
           </section>
 
           <section className={card}>
             <h2 className="font-semibold">Temuan utama</h2>
             {!sample ? (
-              <p className="mt-3 text-sm text-muted">Daftar temuan belum ditampilkan di versi ini. Jumlah per keparahan di atas berasal dari hasil pemindaian.</p>
+              <TopFindings audit={audit} />
             ) : !by ? (
               <p className="mt-3 text-sm text-muted">SAST tidak diperiksa.</p>
             ) : top.length === 0 ? (

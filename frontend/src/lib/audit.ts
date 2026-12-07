@@ -27,9 +27,13 @@ export async function createAudit(input: AuditInput): Promise<Audit> {
 export async function getAudit(id: string): Promise<Audit> {
   // ID masuk ke path: tolak yang bukan ULID sebelum request.
   if (!isAuditId(id)) throw new ApiError(404, "NOT_FOUND", "Audit tidak ditemukan.");
-  const token = getGuestToken(id);
-  const { data } = await apiFetch<Audit>(`/audits/${id}`, { headers: token ? { "X-Guest-Token": token } : undefined });
+  const { data } = await apiFetch<Audit>(`/audits/${id}`, { headers: guestHeaders(id) });
   return data;
+}
+
+export function guestHeaders(id: string): Record<string, string> | undefined {
+  const token = getGuestToken(id);
+  return token ? { "X-Guest-Token": token } : undefined;
 }
 
 export function submitError(e: unknown): string {
