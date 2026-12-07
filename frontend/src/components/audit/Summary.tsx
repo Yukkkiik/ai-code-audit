@@ -102,7 +102,7 @@ export function Summary() {
               </ul>
             )}
           </section>
-          {sample ? <AiReport audit={audit} /> : <AiReportLive audit={audit} />}
+          {sample ? <AiReport /> : <AiReportLive audit={audit} />}
         </>
       )}
     </div>

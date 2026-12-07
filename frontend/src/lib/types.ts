@@ -85,18 +85,25 @@ export type Vulnerability = {
 // Item daftar tidak memuat details/reference_urls (hanya di endpoint detail).
 export type VulnerabilityItem = Omit<Vulnerability, "details" | "reference_urls">;
 
-export type Remediation = {
+// Rekomendasi AI per audit (A-51). Semua teks di `content` berasal dari LLM: data tidak tepercaya, hanya boleh dirender sebagai teks.
+export type AiReportSection<Ref extends number | string> = {
+  summary: string;
+  priorities: { title: string; reason: string; action: string; refs: Ref[] }[];
+};
+export type AiReportCoverage = {
+  sast: { findings_total: number; findings_included: number } | null;
+  sca: { advisories_total: number; advisories_included: number; vulnerability_rows_total: number } | null;
+};
+export type AiReport = {
   id: number;
-  source: "llm" | "static_template";
-  status?: "completed";
-  target?: { type: "finding" | "vulnerability"; id: number };
-  original_code: string;
-  suggested_code: string | null;
-  root_cause: string;
-  impact: string;
-  recommendation: string;
-  rationale: string;
+  status: "completed";
+  source: "llm";
+  content: { overview: string; sast: AiReportSection<number> | null; sca: AiReportSection<string> | null; next_steps: string[] };
+  coverage: AiReportCoverage;
   advisory_notice: string;
+  provider: string | null;
+  model: string | null;
+  created_at: string;
 };
 
 export type AiQuota = { limit: number; used: number; remaining: number; resets_on: string };

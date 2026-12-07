@@ -4,12 +4,10 @@ import { useReadyAudit } from "@/components/audit/AuditProvider";
 import { Boundary } from "@/components/audit/Boundary";
 import { GuestCta } from "@/components/audit/GuestCta";
 import { useLoad, type Load } from "@/components/audit/useLoad";
-import { useRemediations } from "@/components/audit/useRemediations";
-import { RemediationModal } from "@/components/modals/RemediationModal";
-import { Badge, btn, card, Empty, Pagination, SeverityBadge, severityLabel } from "@/components/ui";
+import { Badge, card, Empty, Pagination, SeverityBadge, severityLabel } from "@/components/ui";
 import { findings as sampleFindings, metrics as sampleMetrics, sastScan } from "@/lib/mock";
 import { describeTool, getFindings, getMetrics } from "@/lib/results";
-import type { Finding, Metric, Remediation, SastScanMeta } from "@/lib/types";
+import type { Finding, Metric, SastScanMeta } from "@/lib/types";
 
 const PER_PAGE = 15; // default backend
 const SAMPLE_PER_PAGE = 3;
@@ -38,9 +36,6 @@ function Findings({ auditId, sample, empty }: { auditId: string; sample: boolean
   const [query, setQuery] = useState<Query>({ severity: "", tool: "", category: "" });
   const [page, setPage] = useState(1);
   const keys = Object.keys(filters) as (keyof typeof filters)[];
-  // Tombol "Lihat" hanya untuk rekomendasi yang sudah ada; meminta baru dilakukan dari Ringkasan.
-  const remediations = useRemediations(auditId, !sample);
-  const [open, setOpen] = useState<{ title: string; result: Remediation } | null>(null);
 
   const load = useCallback(async (): Promise<Loaded<Finding>> => {
     const res = await getFindings(auditId, { page, per_page: PER_PAGE, severity: query.severity || undefined, tool: query.tool || undefined, category: query.category || undefined });
@@ -82,7 +77,6 @@ function Findings({ auditId, sample, empty }: { auditId: string; sample: boolean
                 {rows.map((f) => (
                   <li key={f.id} className={card}>
                     <div className="flex flex-wrap items-center gap-2"><SeverityBadge severity={f.severity} /><Badge>{f.tool}</Badge><Badge>{f.category}</Badge>{f.cwe && <Badge>{f.cwe}</Badge>}
-                      {!sample && remediations.get("finding", f.id) && <button className={`${btn.secondary} ml-auto`} onClick={() => setOpen({ title: f.message, result: remediations.get("finding", f.id)! })}>Lihat rekomendasi</button>}
                     </div>
                     <h2 className="mt-3 break-words font-semibold">{f.message}</h2>
                     <p className="break-all font-mono text-xs text-muted">{f.file_path}:{f.line_start} · {f.rule_id}</p>
@@ -95,7 +89,6 @@ function Findings({ auditId, sample, empty }: { auditId: string; sample: boolean
           </>
         )}
       </Boundary>
-      {open && <RemediationModal title={open.title} result={open.result} onClose={() => setOpen(null)} />}
     </>
   );
 }

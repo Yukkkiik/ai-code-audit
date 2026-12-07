@@ -5,14 +5,12 @@ import { useReadyAudit } from "@/components/audit/AuditProvider";
 import { Boundary } from "@/components/audit/Boundary";
 import { GuestCta } from "@/components/audit/GuestCta";
 import { useLoad, type Load } from "@/components/audit/useLoad";
-import { useRemediations } from "@/components/audit/useRemediations";
-import { RemediationModal } from "@/components/modals/RemediationModal";
 import { Badge, btn, card, Empty, Pagination, SeverityBadge, severityLabel } from "@/components/ui";
 import { Modal } from "@/components/ui/Modal";
 import { useSession } from "@/components/ui/Session";
 import { dependencies as sampleDeps, scaScan, vulnerabilities as sampleVulns } from "@/lib/mock";
 import { describeCoverage, describeDependencyCheck, getDependencies, getVulnerabilities, getVulnerabilityDetail, httpUrls, readableVectors } from "@/lib/results";
-import type { Dependency, Remediation, ScaScanMeta, VulnerabilityItem } from "@/lib/types";
+import type { Dependency, ScaScanMeta, VulnerabilityItem } from "@/lib/types";
 
 const DEP_PER_PAGE = 25;
 const ADV_PER_PAGE = 15; // default backend
@@ -113,9 +111,6 @@ function Advisories({ auditId, sample, empty }: { auditId: string; sample: boole
   const [severity, setSeverity] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<VulnerabilityItem | null>(null);
-  // Tombol "Lihat" hanya untuk rekomendasi yang sudah ada; meminta baru dilakukan dari Ringkasan.
-  const remediations = useRemediations(auditId, !sample);
-  const [open, setOpen] = useState<{ title: string; result: Remediation } | null>(null);
 
   const load = useCallback(async (): Promise<Loaded<VulnerabilityItem>> => {
     const res = await getVulnerabilities(auditId, { page, per_page: ADV_PER_PAGE, severity: severity || undefined });
@@ -148,15 +143,14 @@ function Advisories({ auditId, sample, empty }: { auditId: string; sample: boole
               ) : (
                 <ul className="divide-y divide-line">
                   {rows.map((v) => (
-                    <li key={v.id} className="flex items-center gap-2">
-                      <button onClick={() => setSelected(v)} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl py-3 text-left hover:bg-surface">
+                    <li key={v.id}>
+                      <button onClick={() => setSelected(v)} className="flex w-full items-center justify-between gap-3 rounded-xl py-3 text-left hover:bg-surface">
                         <span className="min-w-0">
                           <span className="block break-words text-sm font-semibold">{v.summary ?? "Detail advisori tidak tersedia"}</span>
                           <span className="block break-all font-mono text-xs text-muted">{v.dependency.name}@{v.dependency.version} · {v.osv_id}</span>
                         </span>
                         <SeverityBadge severity={v.severity} />
                       </button>
-                      {!sample && remediations.get("vulnerability", v.id) && <button className={btn.secondary} onClick={() => setOpen({ title: v.summary ?? v.osv_id, result: remediations.get("vulnerability", v.id)! })}>Lihat rekomendasi</button>}
                     </li>
                   ))}
                 </ul>
@@ -168,7 +162,6 @@ function Advisories({ auditId, sample, empty }: { auditId: string; sample: boole
         </Boundary>
       </div>
       {selected && <AdvisoryModal auditId={auditId} sample={sample} item={selected} onClose={() => setSelected(null)} />}
-      {open && <RemediationModal title={open.title} result={open.result} onClose={() => setOpen(null)} />}
     </section>
   );
 }

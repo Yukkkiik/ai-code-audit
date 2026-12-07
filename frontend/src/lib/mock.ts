@@ -1,5 +1,5 @@
 // SEMUA data di file ini adalah CONTOH. Belum ada integrasi backend.
-import type { AiQuota, Audit, Dependency, Finding, Metric, Remediation, Vulnerability } from "./types";
+import type { AiQuota, AiReport, Audit, Dependency, Finding, Metric, Vulnerability } from "./types";
 
 export const DEMO_ID = "01JD3X5W8Q2G7B9N4K6M1R0T2Y";
 
@@ -128,27 +128,27 @@ export const scaScan = {
 
 export const aiQuota: AiQuota = { limit: 10, used: 3, remaining: 7, resets_on: "2026-12-06" };
 
-const advisory = "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.";
-
-// Temuan 3 sengaja gagal agar state error modal AI dapat dilihat.
-export type RemediationTarget = { key: string; finding?: Finding; vulnerability?: Vulnerability };
-
-export function mockRemediation(target: { finding?: Finding; vulnerability?: Vulnerability }): Remediation | null {
-  const { finding, vulnerability } = target;
-  if (finding?.id === 3) return null;
-  if (finding)
-    return {
-      id: finding.id, source: "llm", original_code: finding.code_snippet,
-      suggested_code: finding.id === 1 ? "const q = \"SELECT * FROM users WHERE id = $1\";\nawait db.query(q, [id]);" : `// contoh saran untuk ${finding.rule_id}\n${finding.code_snippet}`,
-      root_cause: finding.message, impact: "Penyerang dapat memanfaatkan celah ini melalui input atau akses ke kode.",
-      recommendation: "Pisahkan data dari perintah dan validasi input.", rationale: "Data yang diparameterkan tidak dieksekusi sebagai perintah.",
-      advisory_notice: advisory,
-    };
-  return {
-    id: 100 + vulnerability!.id, source: "static_template",
-    original_code: `${vulnerability!.dependency.name}@${vulnerability!.dependency.version}`, suggested_code: null,
-    root_cause: vulnerability!.summary ?? "Detail advisori tidak tersedia.", impact: "Paket yang terpasang tercatat terdampak advisori.",
-    recommendation: "Tinjau advisori dan perbarui paket setelah diuji.", rationale: "Jawaban template, bukan dari model AI.",
-    advisory_notice: advisory,
-  };
-}
+// Contoh rekomendasi project (A-51): data statis, tidak ada panggilan API. Bentuk sama dengan respons `GET /audits/{id}/ai-report`.
+export const mockAiReport: AiReport = {
+  id: 1, status: "completed", source: "llm",
+  content: {
+    overview: "Contoh ringkasan: satu temuan injeksi pada kode dan satu advisori pada lodash perlu ditangani lebih dulu. Ringkasan ini berdasarkan seluruh item contoh di bawah.",
+    sast: {
+      summary: "Dua temuan kode dianalisis; yang berkeparahan tertinggi berkaitan dengan query database dan eval.",
+      priorities: [
+        { title: "Parameterkan query SQL", reason: "Input pengguna disambung langsung ke query sehingga dapat mengubah perintah.", action: "Pisahkan data dari perintah dengan query berparameter dan validasi input.", refs: [1] },
+        { title: "Hindari eval pada input", reason: "Input dieksekusi sebagai kode JavaScript.", action: "Ganti eval dengan pemetaan fungsi yang eksplisit atau JSON.parse untuk data.", refs: [2] },
+      ],
+    },
+    sca: {
+      summary: "Satu advisori unik pada lodash dianalisis dari sampel; ini bukan hasil lengkap.",
+      priorities: [
+        { title: "Tinjau lodash 4.17.20", reason: "Versi terpasang tercatat terdampak command injection.", action: "Tinjau advisori dan perbarui lodash ke versi perbaikan yang tercatat setelah diuji.", refs: ["GHSA-35jh-r3h4-6jhm"] },
+      ],
+    },
+    next_steps: ["Mulai dari temuan keparahan tertinggi.", "Jalankan ulang audit setelah perbaikan."],
+  },
+  coverage: { sast: { findings_total: 2, findings_included: 2 }, sca: { advisories_total: 1, advisories_included: 1, vulnerability_rows_total: 1 } },
+  advisory_notice: "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+  provider: null, model: "contoh", created_at: "2026-12-07T00:00:00Z",
+};

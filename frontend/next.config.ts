@@ -4,9 +4,9 @@ import type { NextConfig } from "next";
 const backend = process.env.BACKEND_URL ?? "http://localhost:8000";
 
 // Batas ZIP 50 MB + overhead multipart; bawaan Next hanya 10 MB sehingga body terpotong dan upload gagal.
-// proxyTimeout: POST /remediations menunggu LLM sinkron sampai ~65 dtk; samakan dengan REMEDIATION_TIMEOUT_MS.
+// proxyTimeout: POST /ai-report menunggu LLM sinkron (AI_TIMEOUT_SECONDS di backend, 250 dtk di lokal); samakan dengan AI_REPORT_TIMEOUT_MS.
 const config: NextConfig = {
-  experimental: { proxyClientMaxBodySize: "51mb", proxyTimeout: 90_000 },
+  experimental: { proxyClientMaxBodySize: "51mb", proxyTimeout: 300_000 },
   async rewrites() {
     return [
       { source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` },

@@ -1,9 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiError } from "./api.ts";
-import { runBatch } from "./batch.ts";
-import { diffLines } from "./diff.ts";
-import type { Remediation } from "./types.ts";
 import { gitUrlError, MAX_ZIP_BYTES, zipError } from "./validate.ts";
 
 test("zip: ekstensi dan batas 50 MB", () => {
@@ -26,46 +22,4 @@ test("URL Git mengikuti aturan kontrak", () => {
     "https://github.com/user",
   ])
     assert.ok(gitUrlError(bad), bad);
-});
-
-test("diff menandai baris yang berubah", () => {
-  assert.deepEqual(
-    diffLines("a\nb\nc", "a\nx\nc").map((l) => l.type),
-    ["same", "removed", "added", "same"],
-  );
-});
-
-test("diff: CRLF dan LF dianggap sama; string kosong tidak error", () => {
-  assert.deepEqual(diffLines("a\r\nb", "a\nb").map((l) => l.type), ["same", "same"]);
-  assert.deepEqual(diffLines("", "x").map((l) => l.type), ["removed", "added"]);
-});
-
-test("batch: AI_QUOTA_EXCEEDED dari server menghentikan sisanya sebagai menunggu kuota", async () => {
-  const states = new Map<string, string>();
-  await runBatch(
-    ["a", "b", "c"].map((key) => ({ key })),
-    5,
-    async ({ key }) => {
-      if (key === "a") return { source: "llm" } as Remediation;
-      throw new ApiError(429, "AI_QUOTA_EXCEEDED", "Kuota habis.");
-    },
-    (key, state) => states.set(key, state.status),
-    () => {},
-  );
-  assert.deepEqual([...states.values()], ["done", "quota", "quota"]);
-});
-
-test("batch berhenti saat kuota habis; template dan gagal tidak memakai kuota", async () => {
-  const targets = ["llm1", "gagal", "template", "llm2", "llm3"].map((key) => ({ key }));
-  const states = new Map<string, string>();
-  let spent = 0;
-  await runBatch(
-    targets,
-    2,
-    async ({ key }) => (key === "gagal" ? null : ({ source: key === "template" ? "static_template" : "llm" } as Remediation)),
-    (key, state) => states.set(key, state.status),
-    () => spent++,
-  );
-  assert.equal(spent, 2);
-  assert.deepEqual([...states.values()], ["done", "failed", "done", "done", "quota"]);
 });
