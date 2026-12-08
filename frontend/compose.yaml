@@ -1,0 +1,15 @@
+# Frontend saja: backend harus sudah berjalan di host (port 8000).
+name: auditkode
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        BACKEND_URL: ${DOCKER_BACKEND_URL:-http://host.docker.internal:8000}
+    image: auditkode-frontend
+    ports:
+      - "127.0.0.1:${DOCKER_FRONTEND_PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

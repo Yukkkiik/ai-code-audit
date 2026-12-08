@@ -1,0 +1,6 @@
+# Semua layanan sekaligus. Per bagian: jalankan `docker compose up` di backend/ atau frontend/.
+name: auditkode
+include:
+  - backend/compose.yaml
+  - path: frontend/compose.yaml
+    env_file: compose.env

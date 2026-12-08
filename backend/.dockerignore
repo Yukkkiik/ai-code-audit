@@ -1,0 +1,11 @@
+# Secret dan hasil lokal tidak boleh masuk image.
+.env
+.env.*
+**/node_modules
+vendor
+tests
+.phpunit.result.cache
+bootstrap/cache/*.php
+storage/app/private
+storage/logs
+storage/framework
