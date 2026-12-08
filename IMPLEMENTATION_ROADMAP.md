@@ -134,9 +134,9 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 ## TAHAP 11 — End-to-End Integration
 | ID | Pekerjaan | Status |
 |---|---|---|
-| 11.1 | Integrasi seluruh subsistem | ⬜ |
+| 11.1 | Integrasi seluruh subsistem | ✅ |
 | 11.2 | Pengujian end-to-end | ✅ |
-| 11.3 | Security testing | 👀 |
-| 11.4 | Performance testing | ⬜ |
+| 11.3 | Security testing | ✅ |
+| 11.4 | Performance testing | 👀 |
 | 11.5 | Bug fixing | 🔨 |
 | 11.6 | Dokumentasi final | ⬜ |

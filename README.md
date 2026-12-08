@@ -139,6 +139,7 @@ Variabel audit (ingestion, SAST, SCA/OSV):
 | `AUDIT_GIT_CLONE_TIMEOUT` | Batas waktu `git clone` (detik) | `120` |
 | `AUDIT_ZIP_MAX_ENTRIES` / `AUDIT_ZIP_MAX_COMPRESSION_RATIO` | Pengaman zip bomb | `20000` / `100` |
 | `AUDIT_SAST_MAX_FILES` / `AUDIT_SAST_MAX_FILE_BYTES` | Batas file yang dipindai SAST | `2000` / `1048576` |
+| `AUDIT_METRICS_MAX_FILES_PER_CHUNK` / `AUDIT_METRICS_MAX_OUTPUT_BYTES` | Batch metrik; menjaga memori worker (`memory_limit` 128M) | `50` / `6291456` |
 | `AUDIT_SEMGREP_BINARY` / `AUDIT_SEMGREP_TIMEOUT` | Semgrep | `semgrep` / `180` |
 | `AUDIT_NODE_BINARY` / `AUDIT_ESLINT_TIMEOUT` | Node untuk ESLint dan metrik | `node` / `180` |
 | `AUDIT_SCA_MAX_MANIFEST_BYTES` / `AUDIT_SCA_MAX_LOCKFILE_BYTES` | Batas ukuran `package.json` / lockfile | `5242880` |

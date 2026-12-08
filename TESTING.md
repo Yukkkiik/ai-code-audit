@@ -179,6 +179,37 @@ Semua uji aktif hanya terhadap layanan lokal; data uji di `audit_app_testing`. S
 
 **Belum diuji:** lingkungan production/HTTPS, beban, prompt injection pada LLM nyata, DNS rebinding, Windows.
 
+### Kinerja (11.4, 2026-12-08)
+
+Mac pengembang (10 inti, 16 GB), PHP `memory_limit=128M`, DB `audit_app_testing`, tool dan OSV.dev nyata, tanpa LLM. Skrip ukur tidak disimpan di repo. Target adalah usulan (PRD tidak menetapkan angka). **Bukan** uji beban production dan tidak menyatakan kapasitas jumlah pengguna.
+
+| Kode | Skenario | Hasil | Status |
+|---|---|---|---|
+| P1 | 20 file / 0,1 MB | 1,9 dtk; PHP 32 MB | Lulus |
+| P1 | 500 file / 2,5 MB | 4,3 dtk; PHP 50 MB; 231 temuan | Lulus |
+| P1 | 600 file × 20 KB | 15,1 dtk; PHP 116 MB | Lulus (mepet) |
+| P1 | 900, 1.200, dan 2.000 file × 20 KB (≤ 38 MB, dalam batas) | **Fatal: memori habis** di `MetricsParser` | **Gagal** (K1) |
+| P2 | 1.500 dependensi | 82,6 dtk; PHP 42 MB; 503 baris kerentanan | Lulus |
+| P2 | 5.000 dependensi | 89,0 dtk; PHP 56 MB; 1.554 baris kerentanan | Lulus |
+| P3 | Unggah ZIP 49 MB | `202` dalam 1,3 dtk (langsung) dan 0,1 dtk (lewat proxy Next) | Lulus |
+| P4 | Endpoint hasil: 5.000 temuan, 5.000 metrik, 5.000 dependensi, 2.000 kerentanan | 9–151 ms | Lulus |
+| P5 | Ekspor pada data yang sama | JSON 12 MB dalam 1,1 dtk; PDF 0,6 dtk; tanpa kehabisan memori | Lulus |
+| P6 | Dua worker, dua audit | Keduanya `completed` (98 dtk), tanpa folder sisa; **gagal** bila folder induk workspace belum ada (K2) | Lulus dengan catatan |
+
+**Verifikasi perbaikan (2026-12-08, A-56):** `memory_limit=128M`, job asli.
+
+| Skenario | Hasil |
+|---|---|
+| 900 file × 20 KB | `completed`, 26 dtk, PHP 65 MB |
+| 2.000 file × 20 KB | `completed`, 58 dtk, PHP 87 MB |
+| 2.000 file bernama pendek | `partial` jujur (output ESLint melebihi batas), PHP 71 MB |
+| 2.000 file, ±800.000 fungsi | `completed`, 45 dtk, PHP 72 MB |
+| K2: 12 proses membuat folder induk bersamaan, 15 putaran | 0 gagal dari 180 (kode lama: 50 gagal) |
+
+**Temuan awal (sebelum perbaikan):**
+- **K1, tinggi:** repositori yang masih dalam batas (mis. 900 file × 20 KB) menghabiskan memori. `MetricsRunner` mengumpulkan metrik semua fungsi sebelum batas 10.000 baris diterapkan. Dampak teruji dengan worker Redis: worker mati (exit 255), audit tertahan `scanning`, kode sumber tetap di disk, dan antrean berhenti sampai worker dinyalakan lagi. Tamu dapat memicunya. Setelah worker baru berjalan dan `retry_after` (660 dtk) lewat, audit menjadi `failed` (`PROCESSING_FAILED`) dan folder dibersihkan. Production wajib memakai supervisor yang menyalakan ulang worker.
+- **K2, rendah:** dua worker yang bersamaan membuat folder induk workspace → satu audit `failed` (`mkdir(): File exists`). Hanya saat folder induk belum ada (instalasi baru atau folder temp dibersihkan).
+
 ## 3. Perintah Pengujian (diisi saat setiap tahap selesai)
 
 ```bash
