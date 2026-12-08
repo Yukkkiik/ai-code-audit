@@ -91,6 +91,11 @@ class GitUrlValidatorTest extends TestCase
             'IPv6 link-local' => ['fe80::1'],
             'IPv6 unique local' => ['fc00::1'],
             'IPv4-mapped loopback' => ['::ffff:127.0.0.1'],
+            'multicast' => ['224.0.0.1'],
+            'IPv6 multicast' => ['ff02::1'],
+            '6to4' => ['2002:7f00:1::'],
+            'NAT64' => ['64:ff9b::7f00:1'],
+            'NAT64 lokal' => ['64:ff9b:1::1'],
         ];
     }
 

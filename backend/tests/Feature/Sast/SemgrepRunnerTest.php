@@ -63,7 +63,9 @@ class SemgrepRunnerTest extends TestCase
                 && $command[array_search('--config', $command, true) + 1] === '/platform/rules'
                 && array_slice($command, -3) === ['--', 'src/app.js', '-weird name.ts']
                 && ($process->environment['APP_SECRET_FOR_TEST'] ?? null) === false
-                && $process->environment['SEMGREP_SEND_METRICS'] === 'off';
+                && $process->environment['SEMGREP_SEND_METRICS'] === 'off'
+                // git yang dipanggil tool tidak boleh membaca `.git` milik repositori target.
+                && str_starts_with((string) ($process->environment['GIT_DIR'] ?? ''), $process->environment['HOME']);
         });
     }
 

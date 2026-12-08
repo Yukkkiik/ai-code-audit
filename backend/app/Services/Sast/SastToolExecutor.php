@@ -202,6 +202,7 @@ class SastToolExecutor
             unset($cleared[$keep]);
         }
 
-        return array_merge($cleared, ['NO_COLOR' => '1'], $toolEnv, ['HOME' => $home, 'USERPROFILE' => $home]);
+        // GIT_DIR sengaja menunjuk folder yang tidak ada: git yang dipanggil tool tidak membaca `.git` repositori target.
+        return array_merge($cleared, ['NO_COLOR' => '1'], $toolEnv, ['HOME' => $home, 'USERPROFILE' => $home, 'GIT_DIR' => $home.'/no-git']);
     }
 }

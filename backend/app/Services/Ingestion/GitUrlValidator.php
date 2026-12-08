@@ -16,7 +16,11 @@ class GitUrlValidator
     /**
      * Rentang yang tidak tercakup flag filter_var bawaan PHP atau dicek ulang secara eksplisit.
      */
-    private const BLOCKED_RANGES = ['0.0.0.0/8', '100.64.0.0/10', '::/128', '::1/128', 'fc00::/7', 'fe80::/10'];
+    private const BLOCKED_RANGES = [
+        '0.0.0.0/8', '100.64.0.0/10', '224.0.0.0/4', // jaringan lokal, CGNAT, multicast
+        '::/128', '::1/128', 'fc00::/7', 'fe80::/10', 'ff00::/8',
+        '2002::/16', '64:ff9b::/96', '64:ff9b:1::/48', // 6to4 dan NAT64 dapat membungkus alamat IPv4 internal
+    ];
 
     /**
      * @param  list<string>  $allowedHosts
