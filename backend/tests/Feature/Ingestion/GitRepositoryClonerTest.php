@@ -109,6 +109,17 @@ class GitRepositoryClonerTest extends TestCase
         $this->assertIngestionFails('CLONE_TIMEOUT', fn () => $this->cloner()->clone('https://github.com/org/repo', $this->destination, $this->home));
     }
 
+    public function test_clone_is_stopped_while_downloading_once_it_exceeds_the_size_limit(): void
+    {
+        $this->useFakeGit('endless');
+        config(['audit.max_repository_bytes' => 200 * 1024]);
+        $started = microtime(true);
+
+        $this->assertIngestionFails('REPOSITORY_TOO_LARGE', fn () => $this->cloner()->clone('https://github.com/org/besar', $this->destination, $this->home));
+
+        $this->assertLessThan(5, microtime(true) - $started);
+    }
+
     private function cloner(): GitRepositoryCloner
     {
         return $this->app->make(GitRepositoryCloner::class);

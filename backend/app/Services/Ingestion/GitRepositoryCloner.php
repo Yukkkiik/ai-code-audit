@@ -3,10 +3,13 @@
 namespace App\Services\Ingestion;
 
 use App\Exceptions\IngestionException;
+use FilesystemIterator;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * Clone repositori Git publik secara dangkal tanpa menjalankan apa pun dari repositori:
@@ -26,6 +29,36 @@ class GitRepositoryCloner
         '-c', 'submodule.recurse=false',
     ];
 
+    private const SIZE_CHECK_MICROSECONDS = 200_000;
+
+    /**
+     * Total byte file biasa. Aman dipanggil saat git masih menulis: file yang hilang di tengah jalan dilewati.
+     */
+    public static function directorySize(string $path): int
+    {
+        if (! is_dir($path)) {
+            return 0;
+        }
+
+        $size = 0;
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::LEAVES_ONLY,
+            RecursiveIteratorIterator::CATCH_GET_CHILD,
+        );
+
+        foreach ($iterator as $file) {
+            $name = $file->getPathname();
+            clearstatcache(false, $name);
+
+            if (! is_link($name) && is_file($name)) {
+                $size += (int) @filesize($name);
+            }
+        }
+
+        return $size;
+    }
+
     /**
      * @return string SHA commit HEAD hasil clone
      */
@@ -34,14 +67,32 @@ class GitRepositoryCloner
         $git = (string) config('audit.git.binary');
         $environment = $this->environment($homeDirectory);
 
+        $maxBytes = (int) config('audit.max_repository_bytes');
+
         try {
-            $result = Process::timeout((int) config('audit.git.clone_timeout_seconds'))
+            $process = Process::timeout((int) config('audit.git.clone_timeout_seconds'))
                 ->env($environment)
-                ->run([
+                ->start([
                     $git, ...self::HARDENING,
                     'clone', '--depth', '1', '--no-tags', '--single-branch', '--no-recurse-submodules', '--template=',
                     '--', $url, $destination,
                 ]);
+
+            // Batas ukuran ditegakkan SELAMA mengunduh agar repositori besar tidak mengisi disk sampai timeout.
+            while ($process->running()) {
+                $process->ensureNotTimedOut();
+
+                if (self::directorySize($destination) > $maxBytes) {
+                    // SIGTERM lebih dulu: git menghentikan proses turunannya sebelum keluar.
+                    $process->stop(5);
+
+                    throw IngestionException::repositoryTooLarge();
+                }
+
+                usleep(self::SIZE_CHECK_MICROSECONDS);
+            }
+
+            $result = $process->wait();
         } catch (ProcessTimedOutException $e) {
             throw IngestionException::cloneTimeout($e);
         }

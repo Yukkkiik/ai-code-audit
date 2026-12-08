@@ -25,6 +25,7 @@ use App\Services\Sca\PackageJsonParser;
 use App\Services\Sca\PackageLockParser;
 use App\Services\Sca\ScaStageRunner;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -130,6 +131,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->trustConfiguredProxies();
+
         // Batas umum API (D-02): user per akun, guest per IP (hanya HMAC-nya yang masuk kunci cache).
         RateLimiter::for('api-general', function (Request $request) {
             $user = $request->user();
@@ -138,5 +141,21 @@ class AppServiceProvider extends ServiceProvider
                 ? Limit::perMinute(config('audit.rate_limits.user_requests_per_minute'))->by('user:'.$user->id)
                 : Limit::perMinute(config('audit.rate_limits.guest_requests_per_minute'))->by('guest:'.AuditSubmissionLimiter::guestFingerprint($request));
         });
+    }
+
+    /**
+     * Hanya alamat yang ditulis eksplisit yang dipercaya (wildcard dibuang) dan hanya untuk IP klien.
+     */
+    private function trustConfiguredProxies(): void
+    {
+        $proxies = array_values(array_diff(
+            array_filter(array_map(trim(...), explode(',', (string) config('audit.trusted_proxies')))),
+            ['*', '**'],
+        ));
+
+        if ($proxies !== []) {
+            TrustProxies::at($proxies);
+            TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR);
+        }
     }
 }

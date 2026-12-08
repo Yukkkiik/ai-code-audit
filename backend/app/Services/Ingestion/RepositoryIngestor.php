@@ -6,10 +6,7 @@ use App\Enums\SourceType;
 use App\Exceptions\IngestionException;
 use App\Exceptions\InvalidRepositoryUrlException;
 use App\Models\AuditScan;
-use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * Menyiapkan isi repositori sebuah audit di workspace-nya (ZIP → ekstraksi aman, Git → clone aman).
@@ -59,7 +56,7 @@ class RepositoryIngestor
         }
 
         $commitSha = $this->cloner->clone($validated->url, $source, $this->workspace->homePath($audit));
-        $size = $this->directorySize($source);
+        $size = GitRepositoryCloner::directorySize($source);
 
         if ($size > (int) config('audit.max_repository_bytes')) {
             throw IngestionException::repositoryTooLarge();
@@ -86,19 +83,5 @@ class RepositoryIngestor
         }
 
         return $source;
-    }
-
-    private function directorySize(string $path): int
-    {
-        $size = 0;
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
-
-        foreach ($iterator as $file) {
-            if ($file->isFile() && ! $file->isLink()) {
-                $size += $file->getSize();
-            }
-        }
-
-        return $size;
     }
 }

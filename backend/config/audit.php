@@ -251,6 +251,10 @@ return [
     |
     */
 
+    // IP reverse proxy tepercaya (pisahkan dengan koma). Kosong = X-Forwarded-For diabaikan. Hanya isi bila proxy
+    // terdepan MENIMPA header itu dengan IP klien asli; proxy Next saja meneruskan header kiriman klien apa adanya.
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     'storage' => [
         'uploads_path' => env('AUDIT_UPLOADS_PATH', storage_path('app/private/uploads')),
         'workspaces_path' => env('AUDIT_WORKSPACES_PATH', storage_path('app/private/workspaces')),

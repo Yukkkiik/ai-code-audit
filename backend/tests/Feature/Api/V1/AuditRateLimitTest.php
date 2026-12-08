@@ -5,11 +5,13 @@ namespace Tests\Feature\Api\V1;
 use App\Jobs\ProcessAuditJob;
 use App\Models\AuditScan;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use App\Services\Access\AuditSubmissionLimiter;
 use App\Services\Ingestion\HostResolver;
 use Carbon\Carbon;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
@@ -47,6 +49,39 @@ class AuditRateLimitTest extends TestCase
 
         $this->assertSame(2, AuditScan::query()->count());
         Queue::assertPushed(ProcessAuditJob::class, 2);
+    }
+
+    public function test_forwarded_ip_is_ignored_unless_the_proxy_is_trusted(): void
+    {
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.1'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.2'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.3'])->assertStatus(429);
+    }
+
+    public function test_behind_a_trusted_proxy_each_forwarded_client_has_its_own_limit(): void
+    {
+        $this->trustProxies(self::GUEST_IP);
+
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.1'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.1'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.1'])->assertStatus(429);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.2'])->assertStatus(202);
+    }
+
+    public function test_a_wildcard_is_not_accepted_as_a_trusted_proxy(): void
+    {
+        $this->trustProxies('*, **');
+
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.1'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.2'])->assertStatus(202);
+        $this->submit(headers: ['X-Forwarded-For' => '198.51.100.3'])->assertStatus(429);
+    }
+
+    private function trustProxies(string $proxies): void
+    {
+        config(['audit.trusted_proxies' => $proxies]);
+        (new AppServiceProvider($this->app))->boot();
+        $this->beforeApplicationDestroyed(fn () => TrustProxies::flushState());
     }
 
     public function test_retry_after_is_seconds_until_midnight_in_jakarta(): void

@@ -15,7 +15,7 @@ trait FakeGitBinary
     protected string $fakeGitLog;
 
     /**
-     * @param  'success'|'large'|'not_found'|'network_error'|'slow'  $mode
+     * @param  'success'|'large'|'endless'|'not_found'|'network_error'|'slow'  $mode
      */
     protected function useFakeGit(string $mode): void
     {
@@ -29,6 +29,8 @@ trait FakeGitBinary
             'network_error' => 'echo "fatal: unable to access: Could not resolve host" >&2; exit 128',
             'slow' => 'sleep 5; exit 0',
             'large' => 'mkdir -p "$last/.git"; printf "x" > "$last/index.js"; dd if=/dev/zero of="$last/.git/pack" bs=1024 count=64 2>/dev/null; exit 0',
+            // Unduhan yang terus membesar selama ±10 detik: batas ukuran harus menghentikannya di tengah jalan.
+            'endless' => 'mkdir -p "$last/.git"; i=0; while [ $i -lt 100 ]; do dd if=/dev/zero bs=1024 count=64 2>/dev/null >> "$last/.git/pack"; sleep 0.1; i=$((i+1)); done; exit 0',
             default => 'mkdir -p "$last/.git" "$last/src"; printf "console.log(1);\n" > "$last/src/index.js"; printf "{}\n" > "$last/package.json"; exit 0',
         };
 
