@@ -35,7 +35,24 @@ ai-code-security-audit-platform/
 
 Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 
-## Prasyarat
+## Menjalankan dengan Docker (laptop/demo)
+Cukup Docker Desktop. Tidak perlu memasang PHP, MySQL, Redis, atau Semgrep. **Bukan untuk production.**
+
+```bash
+cp backend/.env.docker.example backend/.env.docker
+docker compose run --rm --no-deps --build backend php artisan key:generate --show   # salin hasilnya ke APP_KEY
+docker compose up --build                                                            # buka http://localhost:3000
+```
+- Login Google dan rekomendasi AI butuh `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `AI_API_KEY` di `backend/.env.docker` (tidak di-commit).
+- Matikan dulu `php artisan serve` dan `npm run dev` karena port 3000/8000 sama. Port lain: `DOCKER_FRONTEND_PORT`, `DOCKER_BACKEND_PORT`.
+- Per bagian: `docker compose up --build` di `backend/` (backend, worker, MySQL, Redis) atau di `frontend/` (backend harus sudah jalan). Peringatan "orphan containers" wajar; **jangan** pakai `--remove-orphans`.
+- Berhenti: `docker compose down`. Data tetap tersimpan; `down -v` **menghapus** database.
+- Database Docker terpisah dari MySQL di laptop.
+- Selalu pakai `--build` setelah mengubah kode. Build pertama bisa lama karena mengunduh sekitar beberapa GB.
+- Login gagal dengan `InvalidStateException` di log: buka `http://localhost:3000` (bukan `127.0.0.1`), atau coba di jendela Incognito.
+- Error `error getting credentials`: login ulang di Docker Desktop atau jalankan `docker logout`, lalu coba lagi.
+
+## Prasyarat (tanpa Docker)
 | Perangkat | Kegunaan |
 |---|---|
 | PHP 8.4 + Composer | Backend Laravel |

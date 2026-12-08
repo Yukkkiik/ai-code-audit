@@ -46,6 +46,8 @@
                          HTTP keluar: OSV.dev, LLM API, git host publik
 ```
 
+Untuk laptop/demo, `compose.yaml` menjalankan `frontend`, `backend`, `worker`, `mysql`, dan `redis` (A-59). Bukan konfigurasi production dan bukan sandbox untuk repositori yang diaudit.
+
 ## 3. Struktur Folder
 
 ```text

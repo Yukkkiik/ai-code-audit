@@ -246,3 +246,6 @@ cd frontend && npm test
 - [ ] Dokumentasi terkait diperbarui.
 - [ ] Cara mencoba dijelaskan.
 - [ ] Diperiksa dan disetujui pengguna.
+
+### Docker Compose (11.7, 2026-12-08)
+Mode gabungan di port 3100/8100: health `database`/`redis` ok; upload ZIP 5 MB dan URL `OWASP/NodeGoat` selesai dengan SAST (`semgrep`, `eslint`) dan SCA `completed`; PDF terbentuk; tidak ada file `.env` di image; proses bukan root; upload dan workspace bersih setelah audit. Mode `backend/` + `frontend/` terpisah: health 200 dan data yang sama terbaca. Uji pengguna 2026-12-08: login Google, audit, rekomendasi AI (`completed`), dan unduhan PDF berhasil. Login pertama gagal `InvalidStateException`, berhasil setelah dicoba lagi sesuai langkah di `README.md` (penyebab pasti tidak dipastikan). **Belum diuji:** laptop lain, Windows, mesin x86.
