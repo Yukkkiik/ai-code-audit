@@ -21,7 +21,7 @@ ai-code-security-audit-platform/
 └── *.md         # dokumentasi
 ```
 
-## Fitur yang Sudah Berjalan (backend)
+## Fitur
 | Fitur | Endpoint |
 |---|---|
 | Health check | `GET /api/v1/health` |
@@ -39,7 +39,7 @@ Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 | Perangkat | Kegunaan |
 |---|---|
 | PHP 8.4 + Composer | Backend Laravel |
-| Node.js + npm | ESLint dan metrik di `backend/tooling`, frontend (`npm run dev` di `frontend/`) |
+| Node.js (`^20.19`, `^22.13`, atau `>=24`) + npm | ESLint dan metrik di `backend/tooling`, frontend (`npm run dev` di `frontend/`) |
 | MySQL | Database |
 | Redis | Queue, cache, session |
 | Git | Clone repositori publik |
@@ -93,6 +93,16 @@ Setiap `POST /api/v1/audits` mengirim satu `ProcessAuditJob`. Job yang di-dispat
 
 Job **tidak** di-retry otomatis (`tries = 1`) agar repositori tidak dipindai ganda; audit yang gagal ditandai `failed` beserta kode errornya.
 
+### Frontend
+Di terminal terpisah:
+```bash
+cd frontend
+npm ci
+cp .env.example .env.local   # BACKEND_URL, default http://localhost:8000
+npm run dev                  # http://localhost:3000
+```
+Aplikasi dibuka di `http://localhost:3000`. Jadi tiga proses harus berjalan: `php artisan serve`, `php artisan queue:work redis`, dan `npm run dev`.
+
 ### Login Google
 1. Buat OAuth client di Google Cloud Console; redirect URI = nilai `GOOGLE_REDIRECT_URI`.
 2. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `backend/.env`.
@@ -127,6 +137,7 @@ Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di
 | `AI_JSON_MODE` | Minta JSON valid (`response_format`); `false` bila penyedia menolak | `true` |
 | `AI_TIMEOUT_SECONDS` / `AI_CONNECT_TIMEOUT_SECONDS` / `AI_MAX_OUTPUT_TOKENS` | Batas waktu dan batas token jawaban | `60` / `5` / `4000` |
 | `AUDIT_RATE_TIMEZONE` | Zona waktu reset batas harian (00:00) | `Asia/Jakarta` |
+| `AUDIT_AI_PROJECT_MAX_FINDINGS` / `_MAX_ADVISORIES` / `_MAX_TOTAL_CHARS` | Batas isi yang dikirim ke LLM per rekomendasi | `50` / `50` / `60000` |
 
 Variabel audit (ingestion, SAST, SCA/OSV):
 
@@ -146,7 +157,7 @@ Variabel audit (ingestion, SAST, SCA/OSV):
 | `AUDIT_SCA_JOB_MARGIN_SECONDS` | Margin waktu job untuk SCA | `30` |
 | `AUDIT_OSV_*` | Base URL (wajib https), timeout, retry, batch, anggaran waktu OSV.dev | lihat `.env.example` |
 
-`git` dan `semgrep` wajib terpasang di server.
+Batas teknis lain (ukuran output dan argumen tool, cuplikan, jumlah temuan) ada di `backend/config/audit.php`. `git` dan `semgrep` wajib terpasang di server.
 
 > **Catatan upload:** PHP default membatasi `upload_max_filesize=2M` dan `post_max_size=8M`; ZIP di atas 2 MB akan dijawab `413`. Agar ZIP sampai 50 MB dapat diunggah, ubah `php.ini` (lokasi: `php --ini`):
 > ```ini
@@ -160,6 +171,7 @@ Lihat `TESTING.md`.
 ```bash
 cd backend && php artisan test
 cd backend && ./vendor/bin/pint --test
+cd frontend && npm test && npm run lint && npm run build
 ```
 Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_TESTS=1 php artisan test --group=live`. Test yang memanggil LLM nyata (berbayar kecil, butuh `AI_API_KEY`): `RUN_LIVE_AI_TESTS=1 php artisan test --group=live --filter=AiLiveTest`.
 
@@ -168,11 +180,25 @@ Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_T
 - Kode dan skrip repositori target tidak pernah dijalankan; dependency tidak dipasang; config ESLint/Semgrep repo target tidak dimuat.
 - Hanya JavaScript/TypeScript (SAST) dan npm dengan `package.json` / `package-lock.json` v2–v3 (SCA).
 - Hasil kosong (SAST maupun SCA) **tidak** berarti bebas kerentanan.
-- **Di belakang reverse proxy (wajib saat dipublikasikan):** tanpa konfigurasi, semua tamu terlihat berasal dari IP proxy Next dan berbagi satu jatah. Proxy Next **tidak** menambahkan IP klien dan meneruskan `X-Forwarded-For` kiriman klien apa adanya, jadi:
+- Rekomendasi AI bersifat advisory dan wajib ditinjau developer; tidak pernah diterapkan atau dijalankan otomatis.
+
+## Keterbatasan yang Diketahui
+- Rekomendasi AI dengan model gratis yang diuji bisa memakan 229 detik. `AI_TIMEOUT_SECONDS` bawaan hanya `60`; naikkan ke `250` untuk model itu. Frontend menunggu paling lama 300 detik.
+- Bila job hilang dari Redis, audit tetap berstatus `queued`. Tidak ada pemulihan otomatis; buat audit baru.
+- Huruf Mandarin, Jepang, dan Korea tidak tampil benar di PDF (laporan memberi catatan). Gunakan ekspor JSON.
+- Audit tamu belum dapat dipindahkan ke akun setelah login (ditunda).
+- Data audit tidak pernah dihapus otomatis, dan belum ada tombol hapus.
+- Belum diuji di server production, di balik HTTPS atau reverse proxy sungguhan, maupun di Windows.
+
+## Sebelum Dipublikasikan
+- `APP_DEBUG=false`, HTTPS, `SESSION_SECURE_COOKIE=true`, `REDIS_PASSWORD`, user MySQL dengan hak terbatas.
+- HSTS diatur di reverse proxy; `expose_php=Off` di `php.ini`.
+- Queue worker dijalankan oleh pengawas proses (mis. Supervisor) agar menyala lagi bila mati.
+- `BACKEND_URL` dibaca saat `npm run build`, jadi isi sebelum build.
+- **Di belakang reverse proxy (wajib):** tanpa konfigurasi, semua tamu terlihat berasal dari IP proxy Next dan berbagi satu jatah. Proxy Next **tidak** menambahkan IP klien dan meneruskan `X-Forwarded-For` kiriman klien apa adanya, jadi:
   1. Pasang reverse proxy (mis. nginx) di depan Next yang **menimpa** header, bukan menambahkan: `proxy_set_header X-Forwarded-For $remote_addr;`.
   2. Pastikan port Next dan Laravel tidak dapat diakses langsung dari luar.
   3. Isi `TRUSTED_PROXIES` dengan IP yang menyambung ke Laravel (Next di mesin yang sama: `127.0.0.1`).
-- Rekomendasi AI bersifat advisory dan wajib ditinjau developer; tidak pernah diterapkan atau dijalankan otomatis.
 
 ## Dokumentasi
 `PRD.md` · `ARCHITECTURE.md` · `DATABASE.md` · `API_CONTRACT.md` · `FLOWS.md` · `TESTING.md` · `DECISIONS.md` · `IMPLEMENTATION_ROADMAP.md` · `CLAUDE.md`

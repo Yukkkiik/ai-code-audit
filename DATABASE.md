@@ -221,7 +221,7 @@ Index: `UNIQUE(dependency_id, osv_id)`, `INDEX(audit_scan_id, severity_label)`.
 | root_cause | TEXT | ✓ | |
 | impact | TEXT | ✓ | |
 | recommendation | TEXT | ✓ | |
-| suggested_code | TEXT | ✓ | Untuk Diff Viewer. |
+| suggested_code | TEXT | ✓ | Dulu untuk Diff Viewer (dihapus, A-54). |
 | rationale | TEXT | ✓ | Mengapa perubahan disarankan. |
 | validation_errors | JSON | ✓ | Alasan penolakan output AI. |
 | latency_ms | INT UNSIGNED | ✓ | |

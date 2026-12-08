@@ -38,7 +38,7 @@ Stack trace, path server, dan pesan exception mentah **tidak pernah** dikirim ke
 | 419 | `CSRF_TOKEN_MISMATCH` | Request mutasi dari origin frontend tanpa `X-XSRF-TOKEN` yang valid. |
 | 429 | `RATE_LIMITED` / `AI_QUOTA_EXCEEDED` | Batas guest atau kuota AI habis. Header `Retry-After`. |
 | 500 | `INTERNAL_ERROR` | Kesalahan tak terduga. |
-| 502/504 | `UPSTREAM_ERROR` / `UPSTREAM_TIMEOUT` | Layanan eksternal (LLM) gagal, bila tidak ada fallback. |
+| 502/504 | `UPSTREAM_ERROR` / `UPSTREAM_TIMEOUT` | Layanan eksternal (LLM) gagal. |
 
 ### Autentikasi & akses audit
 - **User terdaftar**: cookie session (Sanctum SPA, D-06). Request mutasi wajib header `X-XSRF-TOKEN`. Ini berlaku untuk semua request mutasi dari origin frontend (`SANCTUM_STATEFUL_DOMAINS`), **termasuk guest** `POST /audits`: panggil `GET /sanctum/csrf-cookie` (204, di luar prefix `/api/v1`) lebih dulu. Request tanpa origin tersebut tidak dikenai CSRF.
@@ -100,7 +100,7 @@ Jika salah satu dependensi gagal → `503` dengan `status: "degraded"` dan check
 ```json
 { "data": { "id": 1, "name": "…", "email": "…", "avatar_url": "…", "ai_quota": { "limit": 10, "used": 3, "remaining": 7, "resets_on": "2026-12-01" } } }
 ```
-`ai_quota` (item 8.5): `used` = jatah terpakai hari ini (panggilan gagal/fallback tidak dihitung, D-03), `remaining = max(0, limit − used)`, `resets_on` = tanggal reset berikutnya (00:00 `Asia/Jakarta`). Membaca `/auth/me` tidak memakai jatah. Session kedaluwarsa setelah `SESSION_LIFETIME` menit (120) tanpa aktivitas. `/auth/me` dan `/auth/logout` hanya mengenali session untuk request dari origin frontend (`SANCTUM_STATEFUL_DOMAINS`, header `Origin`/`Referer`); membuka URL-nya langsung di address bar browser menghasilkan `401`.
+`ai_quota` (item 8.5): `used` = jatah terpakai hari ini (panggilan gagal tidak dihitung, D-03), `remaining = max(0, limit − used)`, `resets_on` = tanggal reset berikutnya (00:00 `Asia/Jakarta`). Membaca `/auth/me` tidak memakai jatah. Session kedaluwarsa setelah `SESSION_LIFETIME` menit (120) tanpa aktivitas. `/auth/me` dan `/auth/logout` hanya mengenali session untuk request dari origin frontend (`SANCTUM_STATEFUL_DOMAINS`, header `Origin`/`Referer`); membuka URL-nya langsung di address bar browser menghasilkan `401`.
 
 ### 2.3 Audit (FR-05, FR-09)
 | Method | Path | Auth | Keterangan |

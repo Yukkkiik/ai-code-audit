@@ -185,7 +185,7 @@ Semua uji aktif hanya terhadap layanan lokal; data uji di `audit_app_testing`. S
 | T7 | `GitUrlValidatorTest`: multicast, 6to4, NAT64 ditolak |
 | T8 | `CorsTest`: request dan preflight dari origin lain tanpa `Access-Control-Allow-Origin` |
 
-**Daftar periksa production:** HSTS di reverse proxy, `expose_php=Off`, `APP_DEBUG=false` (`.env.example` bernilai `true`), `SESSION_SECURE_COOKIE=true` (belum ada di `.env.example`), `REDIS_PASSWORD`, user MySQL terbatas, HTTPS.
+**Daftar periksa production:** lihat `README.md` bagian "Sebelum Dipublikasikan".
 
 **Belum diuji:** lingkungan production/HTTPS, beban, prompt injection pada LLM nyata, DNS rebinding, Windows.
 

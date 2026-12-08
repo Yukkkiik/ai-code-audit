@@ -11,7 +11,7 @@ AI Code Security Audit Platform adalah aplikasi web untuk memeriksa kualitas dan
 2. **SCA** — analisis kerentanan dependensi Node.js (npm) melalui OSV.dev.
 
 > **Cakupan bahasa:** hanya **JavaScript/TypeScript** dan paket **Node.js (npm)**. Bahasa lain tidak dianalisis.
-3. **AI Remediation & Reporting** — penjelasan edukatif, saran perbaikan, Diff Viewer, dan laporan PDF/JSON.
+3. **AI Remediation & Reporting** — penjelasan edukatif, saran perbaikan, dan laporan PDF/JSON.
 
 Pengguna tidak perlu memasang perkakas audit di perangkat masing-masing.
 
@@ -34,8 +34,8 @@ Pengguna tidak perlu memasang perkakas audit di perangkat masing-masing.
 | FR-05 | Repository Ingestion | Input ZIP atau URL Git publik, maksimal 50 MB. | Yuki | Tinggi |
 | FR-06 | SAST Scanning | Semgrep + ESLint untuk JS/TS, metrik + skor kesehatan. | Raihan | Tinggi |
 | FR-07 | SCA Scanning | Kerentanan dependensi Node.js (npm) via OSV.dev REST API. | Yuki | Tinggi |
-| FR-08 | AI Remediation | Penjelasan edukatif + rekomendasi perbaikan berdasarkan temuan. | Annisa | Sedang |
-| FR-09 | Audit Dashboard & Diff Viewer | Rapor keamanan/kualitas + perbandingan kode asli vs rekomendasi. | Bersama + Annisa | Tinggi |
+| FR-08 | AI Remediation | Penjelasan edukatif + satu rekomendasi gabungan SAST dan SCA per audit (A-51). | Annisa | Sedang |
+| FR-09 | Audit Dashboard | Rapor keamanan/kualitas. Diff Viewer per temuan pada rancangan awal diganti rekomendasi per audit (A-51). | Bersama + Annisa | Tinggi |
 | FR-10 | Report Export | Unduh laporan PDF dan JSON. | Annisa | Sedang |
 
 Fitur di luar daftar ini **tidak** dibangun tanpa persetujuan.
@@ -63,9 +63,9 @@ Fitur di luar daftar ini **tidak** dibangun tanpa persetujuan.
 - Metrik: Cyclomatic Complexity, Halstead, LOC, Maintainability Index (JS/TS).
 - Skor kesehatan 0–100 + kategori (tanpa memasukkan hasil SCA).
 - SCA: paket Node.js/npm saja (`package.json`, `package-lock.json` v2 & v3).
-- AI Remediation advisory + fallback static rule template.
+- AI Remediation advisory per audit; tanpa template fallback bila LLM gagal (A-51, A-54).
 - Guest Mode, Google OAuth, kuota AI harian.
-- Dashboard, riwayat audit, Diff Viewer, laporan PDF/JSON.
+- Dashboard, riwayat audit, laporan PDF/JSON.
 
 ### Tidak Termasuk
 - Repositori privat / Git berautentikasi.

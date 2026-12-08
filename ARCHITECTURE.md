@@ -57,12 +57,15 @@ ai-code-security-audit-platform/
 │   │   ├── Http/Resources/
 │   │   ├── Jobs/                 # ProcessAuditJob (orkestrator audit)
 │   │   ├── Models/
+│   │   ├── Policies/
 │   │   ├── Enums/                # AuditStatus, StageStatus, Severity, dst.
 │   │   └── Services/
+│   │       ├── Audit/            # Bersama: pembuatan, status, dan akses audit
+│   │       ├── Auth/             # Raihan: user dari Google
 │   │       ├── Ingestion/        # Yuki: ZIP, Git, workspace
 │   │       ├── Sast/             # Raihan: runner tool, normalizer, metrics, score
 │   │       ├── Sca/              # Yuki: manifest finder, parser, OSV client
-│   │       ├── Ai/               # Annisa: prompt builder, LLM client, validator, fallback
+│   │       ├── Ai/               # Annisa: prompt builder, LLM client, validator
 │   │       ├── Access/           # Annisa: guest limit, quota
 │   │       └── Reporting/        # Annisa: PDF/JSON
 │   ├── config/audit.php          # batas ukuran, timeout, kuota (dibaca dari .env)
@@ -74,8 +77,6 @@ ai-code-security-audit-platform/
 ├── .claude/skills/
 └── *.md (dokumentasi)
 ```
-
-Struktur internal di atas adalah usulan; file baru hanya dibuat ketika fiturnya disetujui.
 
 ## 4. Pembagian Modul
 
