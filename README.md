@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **rekomendasi AI per audit** (SAST dan SCA sekaligus) serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit, ekspor laporan); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Laporan PDF dan JSON diunduh pemilik audit lewat tombol Ekspor di halaman audit (`GET /audits/{id}/report.pdf`, `/report.json`). Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan rekomendasi AI per audit (endpoint sinkron). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit, ekspor laporan); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Laporan PDF dan JSON diunduh pemilik audit lewat tombol Ekspor di halaman audit (`GET /audits/{id}/report.pdf`, `/report.json`). Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -32,7 +32,6 @@ ai-code-security-audit-platform/
 | Login Google, profil, logout | `GET /api/v1/auth/google/redirect`, `/callback`, `GET /auth/me`, `POST /auth/logout` |
 | Rekomendasi AI per audit (khusus user login, pemilik audit; A-51) | `POST /api/v1/audits/{id}/ai-report`, `GET /audits/{id}/ai-report` |
 | Laporan JSON / PDF satu audit (khusus pemilik audit; tanpa AI/kuota) | `GET /api/v1/audits/{id}/report.json`, `/report.pdf` |
-| AI Remediation per temuan (digantikan A-51, dihapus setelah frontend berpindah) | `POST /api/v1/audits/{id}/remediations`, `GET /audits/{id}/remediations`, `/remediations/{remediationId}` |
 
 Kontrak lengkap: `API_CONTRACT.md`. Alur dan penanganan error: `FLOWS.md`.
 
@@ -122,7 +121,7 @@ Semua secret disimpan di `backend/.env` / `frontend/.env.local` dan **tidak** di
 | `AUDIT_RATE_GUEST_PER_DAY` / `AUDIT_RATE_USER_PER_DAY` | Batas pembuatan audit per hari (guest per IP / user per akun) | `2` / `10` |
 | `AUDIT_RATE_GUEST_PER_MINUTE` / `AUDIT_RATE_USER_PER_MINUTE` | Batas umum request API per menit (kecuali `/health`) | `120` / `300` |
 | `AUDIT_AI_QUOTA_PER_DAY` | Kuota AI per user per hari (D-03) | `10` |
-| `AUDIT_AI_PROMPT_MAX_SNIPPET_CHARS` / `_MESSAGE_CHARS` / `_SUMMARY_CHARS` / `_DETAILS_CHARS` | Batas karakter data yang dikirim ke LLM | `2000` / `1000` / `1000` / `4000` |
+| `AUDIT_AI_PROMPT_MAX_MESSAGE_CHARS` / `_SUMMARY_CHARS` | Batas karakter pesan temuan dan ringkasan advisori yang dikirim ke LLM | `1000` / `1000` |
 | `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL` | Driver LLM (`chat_completions`), kunci API (**hanya** `backend/.env`), model | `chat_completions` / kosong / kosong |
 | `AI_BASE_URL` | Alamat dasar API (wajib https), mis. `https://api.sandbase.ai/v1` | kosong |
 | `AI_JSON_MODE` | Minta JSON valid (`response_format`); `false` bila penyedia menolak | `true` |

@@ -163,7 +163,7 @@ Status implementasi: endpoint aktif. Audit dibuat berstatus `queued`, lalu `Proc
 - Daftar **tidak** memuat `details`, `severity_vectors`, `affected_ranges`, versi perbaikan, maupun `reference_urls`. Untuk baris dengan `detail_available: false`, `summary` dan `aliases` bernilai `null`.
 
 **`GET /audits/{id}/vulnerabilities/{vulnerabilityId}`** — semua field item daftar ditambah `details`, `severity_vectors`, `reference_urls` (hanya `http(s)`), dan `dependency` lengkap (`declared_spec`, `manifest_path`, `source_file_type`, `lock_path`, `version_status`, `unresolved_reason`, `osv_status`). Baris dicari dengan `audit_scan_id` audit pada URL; id milik audit lain, tidak ada, atau bukan angka → `404`.
-- **Tanpa versi perbaikan (A-47, item 9.7):** `affected_ranges`, `affected_versions`, `osv_fixed_versions`, `fix_match`, dan `combined_fix` tidak dikirim kepada siapa pun (guest maupun pemilik). Kolomnya tetap tersimpan dan dipakai sebagai data acuan AI remediation (§2.4.1). Versi perbaikan hanya muncul lewat `POST /audits/{id}/remediations` (khusus user login).
+- **Tanpa versi perbaikan (A-47, item 9.7):** `affected_ranges`, `affected_versions`, `osv_fixed_versions`, `fix_match`, dan `combined_fix` tidak dikirim kepada siapa pun (guest maupun pemilik). Kolomnya tetap tersimpan dan dipakai sebagai data acuan rekomendasi AI (§2.4.1). Versi perbaikan hanya muncul lewat `POST /audits/{id}/ai-report` (khusus user login).
 - `details` dikirim apa adanya dari OSV dan kadang masih menyebut versi perbaikan (data publik, tidak disensor).
 
 
@@ -211,62 +211,13 @@ Status implementasi: endpoint aktif. Audit dibuat berstatus `queued`, lalu `Proc
 Kegagalan saat job (mis. ZIP Slip terdeteksi, repo tidak ditemukan, melebihi 50 MB setelah ekstraksi) **tidak** dikembalikan sebagai HTTP error; tercatat di `audit.status = failed` + `error.code`:
 `ZIP_SLIP_DETECTED` (path traversal / path absolut / symlink), `ARCHIVE_TOO_LARGE` (ukuran, jumlah entri, rasio kompresi), `ARCHIVE_CORRUPT`, `ARCHIVE_ENCRYPTED`, `INVALID_REPOSITORY_URL` (URL tidak lolos validasi ulang saat job), `REPOSITORY_NOT_FOUND`, `REPOSITORY_TOO_LARGE`, `CLONE_TIMEOUT`, `INGESTION_FAILED`. Didefinisikan di `backend/app/Exceptions/IngestionException.php`. Kode level pemrosesan: `JOB_TIMEOUT`, `PROCESSING_FAILED` (`ProcessAuditJob::failed()`), dan `QUEUE_UNAVAILABLE` (job tidak dapat dikirim ke antrean).
 
-### 2.4 AI Remediation (FR-08, FR-04)
-| Method | Path | Auth | Keterangan |
-|---|---|---|---|
-| POST | `/audits/{id}/remediations` | User (pemilik) | Minta penjelasan & saran. Mengurangi kuota. Guest tidak boleh memakai AI (D-04) → `401 UNAUTHENTICATED`. ✅ |
-| GET | `/audits/{id}/remediations` | User (pemilik) | Daftar remediation pada audit, terbaru dulu, paginated (`page` ≥1, `per_page` 1–100, default 15; `meta` tanpa `links`). Item sama dengan respons `POST`. ✅ |
-| GET | `/audits/{id}/remediations/{remediationId}` | User (pemilik) | Detail (untuk Diff Viewer). `{remediationId}` = integer; milik audit lain / tidak ada → `404`. ✅ |
+### 2.4 Rekomendasi AI (FR-08, FR-04)
 
-Akses (A-49): ketiga endpoint di balik login dan hanya untuk audit **milik akun** user. Audit user lain atau audit guest (walaupun `X-Guest-Token` dikirim) → `404 NOT_FOUND`, diperiksa sebelum validasi body. Semua respons `Cache-Control: no-store, private`.
-
-Request:
-```json
-{ "finding_id": 123 }
-```
-atau
-```json
-{ "vulnerability_id": 45 }
-```
-(tepat salah satu; target harus milik audit yang sama). Body kosong, dua target sekaligus, ID bukan integer, atau target milik audit lain → `422 VALIDATION_FAILED` (+ `details`).
-
-Response `201` (mode sinkron, D-11 disetujui):
-```json
-{
-  "data": {
-    "id": 9,
-    "source": "llm",
-    "status": "completed",
-    "target": { "type": "finding", "id": 123 },
-    "original_code": "…",
-    "suggested_code": "…",
-    "root_cause": "…",
-    "impact": "…",
-    "recommendation": "…",
-    "rationale": "…",
-    "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
-    "provider": "configured-provider",
-    "model": "configured-model",
-    "created_at": "…"
-  }
-}
-```
-Jika LLM gagal dan template tersedia → `201` dengan `source: "static_template"`. Jika LLM gagal dan tidak ada template → `502 UPSTREAM_ERROR` / `504 UPSTREAM_TIMEOUT` (dicatat sebagai `failed_count`, kuota dikembalikan — D-03). Fallback `static_template` juga mengembalikan kuota (dicatat `fallback_count`); kuota hanya terpakai bila LLM berhasil.
-
-| Keadaan | `source` / `status` tersimpan | HTTP |
-|---|---|---|
-| Jawaban LLM lolos validasi | `llm` / `completed` | `201` |
-| LLM gagal (termasuk belum dikonfigurasi) atau jawaban ditolak validator, template ada | `static_template` / `completed` (`provider`, `model` = `null`; `suggested_code` = `null`) | `201` |
-| LLM timeout, tanpa template | `llm` / `failed` | `504 UPSTREAM_TIMEOUT` |
-| LLM gagal selain timeout, tanpa template | `llm` / `failed` | `502 UPSTREAM_ERROR` |
-| Jawaban ditolak validator, tanpa template | `llm` / `rejected_validation` | `502 UPSTREAM_ERROR` |
-| Kuota habis | – (tidak ada baris, LLM tidak dipanggil) | `429 AI_QUOTA_EXCEEDED` + `Retry-After` |
-
-Template hanya tidak ada untuk temuan SAST dengan rule di luar konfigurasi platform; kerentanan SCA selalu punya template (A-48). Pesan error tidak memuat teks dari penyedia. Setiap `POST` membuat baris baru dan memakai kuota, termasuk untuk target yang sama. Untuk kerentanan, versi perbaikan yang dikirim ke AI sebagai acuan adalah `combined_fix` yang dihitung dari database (A-47c).
+Endpoint per target `/remediations` (9.5) dihapus setelah frontend berpindah (A-54); hanya rekomendasi per audit yang tersedia.
 
 #### 2.4.0 Rekomendasi AI per audit (A-51, item 10.12)
 
-Menggantikan rekomendasi per target di atas (`/remediations`): satu rekomendasi gabungan SAST + SCA untuk satu audit, **1 kuota** (D-03). Endpoint per target tetap ada sementara sampai frontend berpindah (10.13), lalu dihapus.
+Satu rekomendasi gabungan SAST + SCA untuk satu audit, **1 kuota** (D-03).
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
@@ -312,7 +263,7 @@ Response `201`/`200`:
 
 #### 2.4.1 Data acuan versi perbaikan (internal, tidak dikirim di API)
 
-Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, lihat `DATABASE.md` §3.7), dan versi dependency yang tersimpan. Satu-satunya pemakai: `RemediationService` (prompt AI, A-43d), `RemediationOutputValidator` (A-46d), dan `StaticRemediationTemplates` (A-48d). Versi yang boleh disebut AI/template hanya `combined_fix.fixed_version` bila `status = fix_available`.
+Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, lihat `DATABASE.md` §3.7), dan versi dependency yang tersimpan. Pemakai: `ProjectReportSelector` (prompt AI); `ProjectOutputValidator` menolak versi di luar yang dikirim. Versi perbaikan yang boleh disebut AI hanya `combined_fix.fixed_version` bila `status = fix_available`.
 
 **`fix_match`** (item 7.8; `FixedVersionMatcher::match()`) — pencocokan **versi terpasang** dengan range afektasi satu advisori. Sejak 9.7 tidak dipanggil kode aplikasi; dipertahankan dan diuji unit (`FixedVersionMatcherTest`). Status dan `reason`-nya juga dipakai `combined_fix`:
 
@@ -389,7 +340,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 |---|---|---|---|
 | Guest (per IP) | `POST /audits` | 2 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
 | User | `POST /audits` | 10 per hari, reset 00:00 `Asia/Jakarta` (D-02) ✅ | Redis |
-| User | `POST /audits/{id}/ai-report` (1 kuota per audit, A-51) dan `POST /audits/{id}/remediations` (per target, sementara) | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal dan fallback template mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5) di endpoint (9.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
+| User | `POST /audits/{id}/ai-report` (1 kuota per audit, A-51) | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
 | Guest (per IP) | Semua endpoint `/api/v1` kecuali `/health` | 120 per menit (D-02, angka awal) ✅ | Redis |
 | User | Semua endpoint `/api/v1` kecuali `/health` | 300 per menit (D-02, angka awal) ✅ | Redis |
 

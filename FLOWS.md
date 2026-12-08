@@ -50,7 +50,7 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 8. **Finalisasi** — tentukan status akhir, isi `finished_at`.
 9. **Cleanup** — hapus workspace & ZIP (di `finally`, juga saat gagal).
 10. **Hasil** — frontend polling `GET /audits/{id}` hingga status final, lalu menampilkan dashboard.
-11. **AI** — pengguna meminta rekomendasi untuk satu audit → `POST /audits/{id}/ai-report` → bila sudah ada, kembalikan (tanpa kuota) → pilih sampai 50 temuan SAST + 50 advisori unik → cek kuota (1) → prompt → LLM → validasi → simpan (gagal: kuota kembali, boleh coba lagi). Rekomendasi per temuan (`POST /remediations`, Diff Viewer) digantikan A-51 setelah 10.13.
+11. **AI** — pengguna meminta rekomendasi untuk satu audit → `POST /audits/{id}/ai-report` → bila sudah ada, kembalikan (tanpa kuota) → pilih sampai 50 temuan SAST + 50 advisori unik → cek kuota (1) → prompt → LLM → validasi → simpan (gagal: kuota kembali, boleh coba lagi).
 12. **Laporan** — pemilik audit mengunduh JSON (`GET /audits/{id}/report.json`; guest `401`, bukan pemilik `404`, belum selesai/gagal `409`). Laporan hanya membaca data tersimpan: tanpa LLM, tanpa kuota, tahap gagal/dilewati ditulis eksplisit. PDF (`/report.pdf`) memakai aturan akses yang sama dan memuat ringkasan maksimal 100 baris per daftar; data lengkap ada di JSON. Di frontend (10.14): tombol Ekspor → pilih format → `fetch` ke blob → periksa tipe isi (dan JSON di-parse) → simpan `auditkode-{id}.{format}`. Error tampil di modal, bukan sebagai halaman JSON; `401` menawarkan login lagi; JSON yang tidak lengkap saat diterima tidak disimpan. Guest melihat ajakan login; audit tamu dan audit contoh menampilkan penjelasan tanpa memanggil API.
 
 ## 3. Alternative Flow & Edge Case
@@ -101,8 +101,8 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 |---|---|
 | Guest / audit bukan milik akun | `401` / `404`, LLM tidak dipanggil. |
 | Kuota habis | 429 `AI_QUOTA_EXCEEDED`, LLM tidak dipanggil. |
-| LLM timeout/error/belum dikonfigurasi | Fallback template jika ada (kuota kembali); jika tidak → 504 (timeout) / 502; status `failed` tersimpan. |
-| Output tidak sesuai skema / klaim tidak didukung | Fallback template jika ada (kode penolakan tetap disimpan); jika tidak → 502, status `rejected_validation`. |
+| LLM timeout/error/belum dikonfigurasi | 504 (timeout) / 502, kuota kembali; status `failed` tersimpan, boleh dicoba lagi. Tanpa template fallback. |
+| Output tidak sesuai skema / klaim tidak didukung | 502, kuota kembali; status `rejected_validation` beserta kode penolakan. |
 | Exception tak terduga | 500 tanpa detail; kuota dikembalikan di `finally`. |
 | Kode repo berisi teks "ignore previous instructions" | Diperlakukan sebagai data (dibungkus delimiter, tidak pernah menjadi system prompt). |
 

@@ -25,7 +25,7 @@
 | 5 | `code_metrics` | Metrik kualitas per file/fungsi | Raihan |
 | 6 | `dependencies` | Komponen npm hasil ekstraksi | Yuki |
 | 7 | `vulnerabilities` | Kecocokan advisori OSV ↔ dependency | Yuki |
-| 8 | `ai_refactorings` | Hasil AI remediation / fallback | Annisa |
+| 8 | `ai_refactorings` | Hasil AI per temuan (tidak lagi ditulis, A-54) | Annisa |
 | 9 | `ai_usage_logs` | Penghitung pemakaian AI harian user (kuota) | Annisa |
 | 10 | `audit_ai_reports` | Rekomendasi AI per audit, SAST + SCA gabungan (A-51) | Yuki |
 | — | `failed_jobs` | Bawaan Laravel, job yang gagal | Framework |
@@ -203,6 +203,8 @@ Index: `UNIQUE(dependency_id, osv_id)`, `INDEX(audit_scan_id, severity_label)`.
 
 ### 3.8 `ai_refactorings`
 
+> Sejak A-54 tidak ada kode yang menulis atau membaca tabel ini lewat API. Tabel, model, dan data lama dipertahankan.
+
 | Kolom | Tipe | Null | Keterangan |
 |---|---|---|---|
 | id | BIGINT UNSIGNED PK AI | – | |
@@ -250,7 +252,7 @@ Index: `UNIQUE(user_id, usage_date)`.
 2. `UPDATE ai_usage_logs SET request_count = request_count + 1 WHERE id = ? AND request_count < :limit`.
 3. Jika `affected rows = 0` → kuota habis (`429 AI_QUOTA_EXCEEDED`). Operasi ini atomik di InnoDB sehingga permintaan bersamaan tidak bisa melewati batas.
 4. Panggilan gagal/fallback: `request_count` dikurangi (tidak di bawah 0) dan `failed_count`/`fallback_count` dinaikkan, pada baris `usage_date` saat jatah diambil (bukan hari saat selesai). Satu reservasi hanya dapat diselesaikan sekali.
-Status per pemanggilan disimpan di `ai_refactorings.status`; reset harian terjadi otomatis karena baris baru per `usage_date`.
+Status per pemanggilan disimpan di `audit_ai_reports.status`; reset harian terjadi otomatis karena baris baru per `usage_date`.
 
 ### 3.9a `audit_ai_reports`
 

@@ -99,7 +99,7 @@ Berlaku untuk pekerjaan di `frontend/`.
 - Rekomendasi AI, riwayat, dan ekspor PDF/JSON hanya untuk user login. AI punya kuota harian; saran tidak diterapkan otomatis.
 - Skor kesehatan dihitung dari SAST saja. Hasil kosong bukan berarti aman. Paket tanpa versi pasti ditandai tidak diperiksa. `null` tidak pernah ditampilkan sebagai `0`.
 - Endpoint, field, dan status mengikuti API contract. Jangan mengarang tombol atau data. Laporkan bila ragu.
-- Belum ada integrasi backend: data contoh hanya di `frontend/src/lib/mock.ts`, berlabel "contoh" di UI.
+- Frontend terhubung ke backend lewat proxy same-origin. Data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh dan berlabel "contoh" di UI.
 
 ## graphify
 

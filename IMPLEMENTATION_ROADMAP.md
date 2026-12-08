@@ -122,7 +122,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 10.4 | Dashboard audit (ringkasan, skor; temuan teratas via `GET /findings`, ringkasan + cakupan SCA via `GET /vulnerabilities`) | – | ✅ |
 | 10.5 | Halaman hasil SAST (tanpa rekomendasi; ajakan "Login untuk rekomendasi perbaikan"; temuan + metrik via `GET /findings` dan `/metrics`) | A-47 | ✅ |
 | 10.6 | Halaman hasil SCA (tanpa versi perbaikan dan tanpa badge; ajakan yang sama; dependensi + advisori + detail via `GET /dependencies` dan `/vulnerabilities`) | A-47 | ✅ |
-| 10.7 | Rekomendasi AI per temuan + Diff Viewer (user login; `POST/GET /remediations`; audit guest tidak didukung sampai 10.11). **Selesai lalu digantikan** desain A-51 (10.12, 10.13): rekomendasi per temuan dan Diff Viewer dihapus dari frontend di 10.13; endpoint `/remediations` masih ada di backend sampai dibersihkan | D-23, A-49, A-51 | ✅ |
+| 10.7 | Rekomendasi AI per temuan + Diff Viewer (user login; `POST/GET /remediations`; audit guest tidak didukung sampai 10.11). **Selesai lalu digantikan** desain A-51 (10.12, 10.13): rekomendasi per temuan dan Diff Viewer dihapus dari frontend di 10.13; endpoint `/remediations` dihapus dari backend (A-54) | D-23, A-49, A-51 | ✅ |
 | 10.8 | Riwayat audit (`GET /audits` berpaginasi, khusus user login; audit tamu tidak masuk riwayat sampai 10.11) | A-49 | ✅ |
 | 10.9 | Ekspor JSON (backend; khusus user login; satu laporan project: SAST, SCA, satu rekomendasi gabungan, sesuai A-47e dan A-51; `GET /audits/{id}/report.json`, A-52) | A-47, A-51, A-52 | ✅ |
 | 10.10 | Ekspor PDF (backend; khusus user login; bagian SAST dan SCA terpisah di satu laporan, satu rekomendasi gabungan, sesuai A-47e dan A-51; `GET /audits/{id}/report.pdf`, dompdf, A-53) | D-18, A-47, A-51, A-53 | ✅ |
