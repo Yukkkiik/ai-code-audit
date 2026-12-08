@@ -35,6 +35,7 @@
     <tr><th>Laporan dibuat (UTC)</th><td>{{ $report['generated_at'] }}</td></tr>
 </table>
 <div class="notice">{{ $report['notice'] }}</div>
+<!--text-note-->
 
 <h2>Status tahap</h2>
 <table>
@@ -74,7 +75,7 @@
         <p class="label">Ditampilkan {{ count($findings['rows']) }} dari {{ $findings['total'] }} temuan. Daftar lengkap ada di report.json.</p>
     @endif
     <table>
-        <tr><th style="width: 9%">Keparahan</th><th style="width: 9%">Tool</th><th style="width: 22%">Rule / CWE</th><th style="width: 20%">Lokasi</th><th>Pesan dan cuplikan</th></tr>
+        <tr><th style="width: 11%">Keparahan</th><th style="width: 9%">Tool</th><th style="width: 20%">Rule / CWE</th><th style="width: 20%">Lokasi</th><th>Pesan dan cuplikan</th></tr>
         @foreach ($findings['rows'] as $finding)
             <tr>
                 <td>{{ $finding['severity'] }}</td>
@@ -161,7 +162,7 @@
         <p class="label">Ditampilkan {{ count($vulnerabilities['rows']) }} dari {{ $vulnerabilities['total'] }} baris kerentanan. Daftar lengkap ada di report.json.</p>
     @endif
     <table>
-        <tr><th style="width: 9%">Keparahan</th><th style="width: 24%">Advisori</th><th style="width: 24%">Paket</th><th>Ringkasan</th></tr>
+        <tr><th style="width: 11%">Keparahan</th><th style="width: 23%">Advisori</th><th style="width: 23%">Paket</th><th>Ringkasan</th></tr>
         @foreach ($vulnerabilities['rows'] as $vuln)
             <tr>
                 <td>{{ $vuln['severity'] }}</td>

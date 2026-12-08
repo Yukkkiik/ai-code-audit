@@ -13,6 +13,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -21,9 +22,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * yang SUDAH tersimpan (tidak pernah memanggil LLM atau memakai kuota). Versi perbaikan hanya dapat muncul di
  * dalam teks rekomendasi AI; kolom perbaikan SCA tidak diekspor.
  *
- * Bagian kecil disusun sebelum streaming agar kegagalannya tetap menjadi error JSON. Baris hasil dibaca per
- * potongan dan ditulis satu per satu supaya laporan repo besar tidak dimuat utuh ke memori; kegagalan di
- * tengah streaming menghasilkan berkas terpotong (header 200 sudah terkirim) dan tercatat di log.
+ * Baris hasil dibaca per potongan dan ditulis satu per satu ke `php://temp` (pindah ke disk bila besar), supaya
+ * laporan repo besar tidak dimuat utuh ke memori. Berkas baru dikirim setelah lengkap: kegagalan apa pun tetap
+ * menjadi error JSON biasa, tidak pernah 200 dengan laporan terpotong.
  */
 class AuditJsonReport
 {
@@ -45,68 +46,94 @@ class AuditJsonReport
         $scaRows = AuditReportSummary::hasResults($audit->sca_status);
 
         $report['sast'] += [
-            'findings' => $sastRows ? fn () => $this->list(
+            'findings' => $sastRows ? fn ($out) => $this->list(
+                $out,
                 $audit->findings()->orderByRaw(AuditFindingController::SEVERITY_ORDER)->orderBy('file_path')->orderBy('line_start')->orderBy('id'),
                 fn ($row) => (new FindingResource($row))->resolve($request),
             ) : null,
-            'metrics' => $sastRows ? fn () => $this->list(
+            'metrics' => $sastRows ? fn ($out) => $this->list(
+                $out,
                 $audit->codeMetrics()->orderBy('scope')->orderBy('file_path')->orderBy('line_start')->orderBy('id'),
                 fn ($row) => (new MetricResource($row))->resolve($request),
             ) : null,
         ];
         $report['sca'] += [
-            'dependencies' => $scaRows ? fn () => $this->list(
+            'dependencies' => $scaRows ? fn ($out) => $this->list(
+                $out,
                 $audit->dependencies()->withCount('vulnerabilities')->orderBy('name')->orderBy('id'),
                 fn ($row) => (new DependencyResource($row))->resolve($request),
             ) : null,
-            'vulnerabilities' => $scaRows ? fn () => $this->list(
+            'vulnerabilities' => $scaRows ? fn ($out) => $this->list(
+                $out,
                 $audit->vulnerabilities()->with('dependency')->orderByRaw(AuditVulnerabilityController::SEVERITY_ORDER)->orderBy('osv_id')->orderBy('id'),
                 fn ($row) => (new VulnerabilityDetailResource($row))->resolve($request),
             ) : null,
         ];
 
+        $out = fopen('php://temp', 'w+b');
+        $this->write($out, $report);
+        $size = ftell($out);
+
         return response()->streamDownload(
-            fn () => $this->write($report),
+            function () use ($out): void {
+                rewind($out);
+                fpassthru($out);
+                fclose($out);
+            },
             "auditkode-{$audit->public_id}.json",
-            ['Content-Type' => 'application/json'],
+            ['Content-Type' => 'application/json', 'Content-Length' => $size],
         );
     }
 
     /**
      * Menulis objek JSON; nilai Closure menulis isinya sendiri (daftar yang di-stream).
      *
+     * @param  resource  $out
      * @param  array<string, mixed>  $fields
      */
-    private function write(array $fields): void
+    private function write($out, array $fields): void
     {
-        echo '{';
+        $this->put($out, '{');
 
         foreach (array_keys($fields) as $i => $key) {
-            echo ($i === 0 ? '' : ',').json_encode((string) $key, self::FLAGS).':';
+            $this->put($out, ($i === 0 ? '' : ',').json_encode((string) $key, self::FLAGS).':');
 
             match (true) {
-                $fields[$key] instanceof Closure => ($fields[$key])(),
-                is_array($fields[$key]) && ! array_is_list($fields[$key]) => $this->write($fields[$key]),
-                default => print json_encode($fields[$key], self::FLAGS),
+                $fields[$key] instanceof Closure => ($fields[$key])($out),
+                is_array($fields[$key]) && ! array_is_list($fields[$key]) => $this->write($out, $fields[$key]),
+                default => $this->put($out, json_encode($fields[$key], self::FLAGS)),
             };
         }
 
-        echo '}';
+        $this->put($out, '}');
     }
 
     /**
+     * @param  resource  $out
      * @param  Closure(Model): array<string, mixed>  $map
      */
-    private function list(HasMany $query, Closure $map): void
+    private function list($out, HasMany $query, Closure $map): void
     {
-        echo '[';
+        $this->put($out, '[');
         $first = true;
 
         foreach ($query->lazy(self::CHUNK) as $row) {
-            echo ($first ? '' : ',').json_encode($map($row), self::FLAGS);
+            $this->put($out, ($first ? '' : ',').json_encode($map($row), self::FLAGS));
             $first = false;
         }
 
-        echo ']';
+        $this->put($out, ']');
+    }
+
+    /**
+     * Disk penuh tidak boleh menghasilkan laporan terpotong.
+     *
+     * @param  resource  $out
+     */
+    private function put($out, string $text): void
+    {
+        if (fwrite($out, $text) !== strlen($text)) {
+            throw new RuntimeException('Gagal menulis laporan sementara.');
+        }
     }
 }

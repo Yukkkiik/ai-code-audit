@@ -23,6 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use LogicException;
+use RuntimeException;
 use Tests\TestCase;
 
 class AuditJsonReportTest extends TestCase
@@ -217,6 +218,32 @@ class AuditJsonReportTest extends TestCase
             ->assertHeader('Content-Disposition', "attachment; filename=auditkode-{$audit->public_id}.json")
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_failure_while_reading_rows_is_a_500_without_a_partial_report(): void
+    {
+        $audit = $this->ownedAudit();
+        $this->finding($audit);
+        $this->vulnerability($audit);
+        DB::connection()->beforeExecuting(function (string $sql): void {
+            if (str_starts_with($sql, 'select * from `vulnerabilities`')) {
+                throw new RuntimeException('rahasia /var/www');
+            }
+        });
+
+        $response = $this->download($audit)->assertStatus(500)->assertHeaderMissing('Content-Disposition');
+
+        $this->assertSame(['error' => ['code' => 'INTERNAL_ERROR', 'message' => 'Terjadi kesalahan pada server.', 'details' => null]], $response->json());
+    }
+
+    public function test_content_length_matches_the_body(): void
+    {
+        $audit = $this->ownedAudit();
+        $this->finding($audit);
+
+        $response = $this->download($audit)->assertOk();
+
+        $this->assertSame((string) strlen($response->streamedContent()), $response->headers->get('Content-Length'));
     }
 
     public function test_hostile_text_stays_valid_json_and_internal_fields_are_hidden(): void

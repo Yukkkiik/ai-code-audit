@@ -29,6 +29,11 @@ class AuditPdfReport
 
     private const TOP_FUNCTIONS = 20;
 
+    // Di luar rentang ini font DejaVu tidak punya glyph (CJK, Thai, emoji) atau dompdf salah mengurutkannya (Arab, Ibrani).
+    private const UNRELIABLE_TEXT = '/[^\x{0000}-\x{024F}\x{2000}-\x{22FF}\p{Latin}\p{Greek}\p{Cyrillic}\p{Inherited}]/u';
+
+    private const TEXT_NOTE = '<div class="notice">Sebagian karakter di laporan ini mungkin tidak tampil atau urutannya salah (mis. CJK, Thai, Arab, Ibrani, emoji). Teks asli ada di report.json.</div>';
+
     public function __construct(private readonly AuditReportSummary $summary) {}
 
     /**
@@ -53,7 +58,7 @@ class AuditPdfReport
         $sastRows = AuditReportSummary::hasResults($audit->sast_status);
         $scaRows = AuditReportSummary::hasResults($audit->sca_status);
 
-        return view('reports.audit', [
+        $html = view('reports.audit', [
             ...$summary,
             'maxRows' => self::MAX_ROWS,
             'findings' => $sastRows ? $this->findings($request, $audit) : null,
@@ -61,6 +66,9 @@ class AuditPdfReport
             'dependencies' => $scaRows ? $this->dependencies($audit) : null,
             'vulnerabilities' => $scaRows ? $this->vulnerabilities($audit) : null,
         ])->render();
+
+        // Penanda tidak dapat dipalsukan data: `<` dari repo/OSV/AI selalu di-escape Blade.
+        return str_replace('<!--text-note-->', preg_match(self::UNRELIABLE_TEXT, $html) ? self::TEXT_NOTE : '', $html);
     }
 
     /**

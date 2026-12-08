@@ -183,6 +183,24 @@ class AuditPdfReportTest extends TestCase
         $this->assertTrue($options->getIsFontSubsettingEnabled());
     }
 
+    public function test_text_the_pdf_font_cannot_show_correctly_is_announced(): void
+    {
+        $note = 'Sebagian karakter di laporan ini mungkin tidak tampil';
+        $html = function (string $message): string {
+            $audit = $this->ownedAudit();
+            ScanFinding::factory()->create(['audit_scan_id' => $audit->id, 'message' => $message, 'code_snippet' => "a\n\tb"]);
+
+            return $this->html($audit);
+        };
+
+        foreach (['漢字', '한국어', 'สวัสดี', 'नमस्ते', '🚀', 'مرحبا', 'שלום'] as $text) {
+            $this->assertStringContainsString($note, $html($text), $text);
+        }
+        foreach (['Biasa saja — “kutip” …', 'café Žluťoučký', 'Привет мир', 'Γειά σου'] as $text) {
+            $this->assertStringNotContainsString($note, $html($text), $text);
+        }
+    }
+
     public function test_guest_gets_401_even_with_a_guest_token(): void
     {
         $audit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
