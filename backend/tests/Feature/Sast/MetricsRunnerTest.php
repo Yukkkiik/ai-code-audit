@@ -9,6 +9,7 @@ use App\Models\AuditScan;
 use App\Models\CodeMetric;
 use App\Services\Sast\FileMetrics;
 use App\Services\Sast\FunctionMetrics;
+use App\Services\Sast\MetricsAggregate;
 use App\Services\Sast\MetricsParser;
 use App\Services\Sast\MetricsRunner;
 use App\Services\Sast\MetricsStore;
@@ -87,6 +88,27 @@ class MetricsRunnerTest extends TestCase
                 && $command[array_search('--max-bytes', $command, true) + 1] === '1048576'
                 && $process->path === '/srv/ws/repo';
         });
+    }
+
+    public function test_only_the_most_complex_functions_are_kept_while_totals_stay_complete(): void
+    {
+        $function = fn (string $name, int $cc) => ['name' => $name, 'line' => 1, 'loc' => 3, 'sloc' => 3, 'cc' => $cc, 'n1' => 3, 'n2' => 2, 'N1' => 5, 'N2' => 4];
+        $output = fn (string $path, array $functions) => Process::result(json_encode(['files' => [
+            ['path' => $path, 'loc' => 7, 'sloc' => 6, 'cc' => 3, 'n1' => 10, 'n2' => 4, 'N1' => 15, 'N2' => 10, 'functions' => $functions],
+        ], 'errors' => []]));
+        Process::fake(['*' => Process::sequence()
+            ->push($output('a.js', [$function('a1', 1), $function('a2', 9)]))
+            ->push($output('b.js', [$function('b1', 5), $function('b2', 2)]))]);
+
+        $files = $this->runner(['max_files_per_chunk' => 1, 'max_function_rows' => 2])->run('/srv/ws/repo', ['a.js', 'b.js'])->files;
+
+        $this->assertSame(['a2'], array_column($files[0]->functions, 'name'));
+        $this->assertSame(['b1'], array_column($files[1]->functions, 'name'));
+
+        $aggregate = MetricsAggregate::from($files);
+        $this->assertSame(4, $aggregate->functionCount);
+        $this->assertSame(9, $aggregate->maxCyclomaticComplexity);
+        $this->assertEqualsWithDelta(17 / 4, $aggregate->averageCyclomaticComplexity, 0.0001);
     }
 
     public function test_tooling_not_installed_fails_with_actionable_message(): void

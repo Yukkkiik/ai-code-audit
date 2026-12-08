@@ -35,11 +35,9 @@ final readonly class MetricsAggregate
             $loc += $file->values->loc;
             $sloc += $file->values->sloc;
 
-            foreach ($file->functions as $function) {
-                $functionCount++;
-                $ccSum += $function->values->cyclomaticComplexity;
-                $ccMax = max($ccMax, $function->values->cyclomaticComplexity);
-            }
+            $functionCount += $file->functionCount;
+            $ccSum += $file->complexitySum;
+            $ccMax = max($ccMax, $file->complexityMax);
 
             $mi = $file->values->maintainabilityIndex();
 

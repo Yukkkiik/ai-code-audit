@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
+use RuntimeException;
 
 /**
  * Direktori kerja sementara per audit (BUKAN sandbox/isolasi penuh):
@@ -47,7 +48,7 @@ class AuditWorkspace
             throw new LogicException("Workspace audit {$audit->public_id} sudah ada.");
         }
 
-        $this->files->ensureDirectoryExists(dirname($path), 0700);
+        $this->ensureBaseDirectory(dirname($path));
 
         foreach ([$path, $this->sourcePath($audit), $this->homePath($audit)] as $directory) {
             mkdir($directory, 0700);
@@ -58,7 +59,7 @@ class AuditWorkspace
     {
         $target = $this->uploadPath($audit);
 
-        $this->files->ensureDirectoryExists(dirname($target), 0700);
+        $this->ensureBaseDirectory(dirname($target));
         $file->move(dirname($target), basename($target));
         chmod($target, 0600);
     }
@@ -87,6 +88,16 @@ class AuditWorkspace
         }
 
         return $clean;
+    }
+
+    /**
+     * Aman bila beberapa proses membuat folder induk bersamaan (periksa-lalu-mkdir biasa dapat bertabrakan).
+     */
+    private function ensureBaseDirectory(string $path): void
+    {
+        if (! is_dir($path) && ! @mkdir($path, 0700, true) && ! is_dir($path)) {
+            throw new RuntimeException('Folder kerja audit tidak dapat dibuat.');
+        }
     }
 
     private function directoryName(AuditScan $audit): string

@@ -24,7 +24,7 @@ class SastToolExecutor
 
     /**
      * @param  list<string>  $files  path relatif terhadap $root
-     * @param  array{timeout_seconds: int, max_output_bytes: int, max_args_bytes: int}  $limits
+     * @param  array{timeout_seconds: int, max_output_bytes: int, max_args_bytes: int, max_files_per_chunk?: int}  $limits
      * @param  Closure(list<string>): list<string>  $buildCommand  batch file → command lengkap (array argumen)
      * @param  Closure(string): ToolReport  $parse  output stdout → laporan; melempar SastToolException bila tidak valid
      * @param  array<string, string>  $toolEnv  variabel environment tambahan khusus tool
@@ -54,7 +54,7 @@ class SastToolExecutor
         $dropped = 0;
 
         try {
-            foreach ($this->chunks($files, $limits['max_args_bytes']) as $chunk) {
+            foreach ($this->chunks($files, $limits['max_args_bytes'], $limits['max_files_per_chunk'] ?? PHP_INT_MAX) as $chunk) {
                 $remaining = $deadline - microtime(true);
 
                 if ($remaining <= 0) {
@@ -161,7 +161,7 @@ class SastToolExecutor
      * @param  list<string>  $files
      * @return list<list<string>>
      */
-    private function chunks(array $files, int $maxArgsBytes): array
+    private function chunks(array $files, int $maxArgsBytes, int $maxFiles): array
     {
         $chunks = [];
         $current = [];
@@ -170,7 +170,7 @@ class SastToolExecutor
         foreach ($files as $file) {
             $size = strlen($file) + 1;
 
-            if ($current !== [] && $bytes + $size > $maxArgsBytes) {
+            if ($current !== [] && ($bytes + $size > $maxArgsBytes || count($current) >= $maxFiles)) {
                 $chunks[] = $current;
                 $current = [];
                 $bytes = 0;

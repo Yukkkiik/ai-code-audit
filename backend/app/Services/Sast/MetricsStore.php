@@ -37,18 +37,7 @@ class MetricsStore
             $rows[] = $this->row($audit, MetricScope::File, $file, null, $file->values, $stamp);
         }
 
-        $functions = [];
-
-        foreach ($files as $file) {
-            foreach ($file->functions as $function) {
-                $functions[] = [$file, $function];
-            }
-        }
-
-        usort($functions, fn (array $a, array $b) => [$b[1]->values->cyclomaticComplexity, $a[0]->path, $a[1]->lineStart, $a[1]->name]
-            <=> [$a[1]->values->cyclomaticComplexity, $b[0]->path, $b[1]->lineStart, $b[1]->name]);
-
-        foreach (array_slice($functions, 0, $this->maxFunctionRows) as [$file, $function]) {
+        foreach (self::topFunctions($files, $this->maxFunctionRows) as [, $file, $function]) {
             $rows[] = $this->row($audit, MetricScope::Function, $file, $function, $function->values, $stamp);
         }
 
@@ -61,6 +50,28 @@ class MetricsStore
 
             return count($rows);
         });
+    }
+
+    /**
+     * Fungsi berkompleksitas tertinggi di seluruh file; dipakai saat menyimpan dan saat memangkas memori.
+     *
+     * @param  list<FileMetrics>  $files
+     * @return list<array{int, FileMetrics, FunctionMetrics}> indeks file, file, fungsi
+     */
+    public static function topFunctions(array $files, int $limit): array
+    {
+        $functions = [];
+
+        foreach ($files as $index => $file) {
+            foreach ($file->functions as $function) {
+                $functions[] = [$index, $file, $function];
+            }
+        }
+
+        usort($functions, fn (array $a, array $b) => [$b[2]->values->cyclomaticComplexity, $a[1]->path, $a[2]->lineStart, $a[2]->name]
+            <=> [$a[2]->values->cyclomaticComplexity, $b[1]->path, $b[2]->lineStart, $b[2]->name]);
+
+        return array_slice($functions, 0, $limit);
     }
 
     /**

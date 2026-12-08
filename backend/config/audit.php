@@ -148,8 +148,11 @@ return [
             'script_path' => base_path('tooling/metrics.mjs'),
             'typescript_path' => base_path('tooling/node_modules/typescript/lib/typescript.js'),
             'timeout_seconds' => (int) env('AUDIT_METRICS_TIMEOUT', 120),
-            'max_output_bytes' => (int) env('AUDIT_METRICS_MAX_OUTPUT_BYTES', 20 * 1024 * 1024),
+            // Output satu batch di-decode utuh di memori PHP: batch kecil, dan output yang terlalu besar dilaporkan
+            // tidak diperiksa alih-alih menghabiskan memory_limit worker.
+            'max_output_bytes' => (int) env('AUDIT_METRICS_MAX_OUTPUT_BYTES', 6 * 1024 * 1024),
             'max_args_bytes' => (int) env('AUDIT_METRICS_MAX_ARGS_BYTES', 12000),
+            'max_files_per_chunk' => (int) env('AUDIT_METRICS_MAX_FILES_PER_CHUNK', 50),
             'max_file_bytes' => (int) env('AUDIT_SAST_MAX_FILE_BYTES', 1024 * 1024),
             'max_function_rows' => (int) env('AUDIT_METRICS_MAX_FUNCTION_ROWS', 10000),
         ],

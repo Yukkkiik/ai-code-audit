@@ -9,7 +9,7 @@ namespace App\Services\Sast;
 class MetricsRunner
 {
     /**
-     * @param  array{node_binary: string, script_path: string, typescript_path: string, timeout_seconds: int, max_output_bytes: int, max_args_bytes: int, max_file_bytes: int}  $config
+     * @param  array{node_binary: string, script_path: string, typescript_path: string, timeout_seconds: int, max_output_bytes: int, max_args_bytes: int, max_file_bytes: int, max_function_rows?: int}  $config
      */
     public function __construct(
         private array $config,
@@ -41,11 +41,40 @@ class MetricsRunner
             function (string $output) use (&$collected): ToolReport {
                 $report = $this->parser->parse($output);
                 array_push($collected, ...$report->files);
+                // Dipangkas tiap batch: menahan semua fungsi repo besar menghabiskan memory_limit worker.
+                $collected = $this->trim($collected);
 
                 return new ToolReport([], $report->errorCount, $report->droppedCount);
             },
         );
 
         return new MetricsResult($run, $collected);
+    }
+
+    /**
+     * Menyisakan hanya fungsi yang akan disimpan; jumlah dan total CC per file tetap utuh untuk skor.
+     *
+     * @param  list<FileMetrics>  $files
+     * @return list<FileMetrics>
+     */
+    private function trim(array $files): array
+    {
+        $limit = $this->config['max_function_rows'] ?? 10000;
+
+        if (array_sum(array_map(fn (FileMetrics $file) => count($file->functions), $files)) <= $limit) {
+            return $files;
+        }
+
+        $kept = [];
+
+        foreach (MetricsStore::topFunctions($files, $limit) as [$index, , $function]) {
+            $kept[$index][] = $function;
+        }
+
+        foreach ($files as $index => $file) {
+            $files[$index] = $file->keepOnly($kept[$index] ?? []);
+        }
+
+        return $files;
     }
 }
