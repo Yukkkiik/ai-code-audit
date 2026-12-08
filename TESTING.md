@@ -121,6 +121,29 @@ Layanan eksternal (OSV.dev, LLM, Google) di-fake pada test otomatis. Pengujian d
 - Ekspor PDF (10.10, A-53; `AuditPdfReportTest`, 14 test): `200` + `%PDF-` + header unduhan/`no-store`/`nosniff`; audit `partial` dengan bagian "Hasil SAST" dan "Hasil SCA" terpisah, temuan, advisori `paket@versi`, metrik fungsi teratas; tahap `failed` tertulis "gagal diperiksa" + `message`, skor "tidak dihitung" (bukan 0); hasil kosong tidak ditulis aman (tanpa kata "aman"/"bersih"); 101 temuan → "Ditampilkan 100 dari 101 temuan" + rujukan report.json; tanpa/dengan rekomendasi AI, tanpa pemakaian kuota dan LLM tidak dipanggil; tanpa `fixed_versions`, `details`, `reference_urls`; teks berbahaya ter-escape dan opsi renderer (remote, PHP, JavaScript mati, hanya `data://`, chroot folder template, font subsetting); 401/404/409; jumlah query sama untuk 1 dan 30 baris. Isi diperiksa pada HTML template (`AuditPdfReport::html()`) karena tidak ada parser PDF. Mutation: mengganti `{{ }}` pesan temuan menjadi `{!! !!}` membuat test escape gagal. `phpunit.xml` memakai `memory_limit=256M` karena suite penuh sudah ±125 MB sebelum test PDF.
 - **Pengukuran manual (mesin pengembang, data sintetis):** 100 baris per daftar → 24 halaman, 0,6 dtk, +66 MB; 200 → 46 halaman, 1,4 dtk, +116 MB; 500 → 114 halaman, 5,8 dtk, +356 MB (alasan batas 100). Audit nyata (512 dependensi, 134 baris advisori, 0 temuan) → 7 halaman, 73 KB, 0,31 dtk. **Belum diuji:** tampilan PDF secara visual oleh tim. **Teks non-Latin (uji manual 2026-12-08, PDF dilihat sebagai gambar):** Latin beraksen, Kiril, dan Yunani benar; CJK, Thai, Hindi, dan sebagian emoji menjadi kotak kosong tanpa peringatan; Arab dan Ibrani tampil dengan urutan huruf salah (Ibrani menjadi kotak di cuplikan kode). Karakter itu tetap tidak tampil benar; sejak REVISI 2026-12-08 PDF menulis catatan yang merujuk report.json (`AuditPdfReportTest`).
 
+### End-to-End (11.2, 2026-12-08)
+
+Manual terstruktur: Chrome pengguna (login Google sungguhan) dikendalikan Claude, `next dev` + `artisan serve` + `queue:work` + MySQL `audit_app`, Semgrep, ESLint, OSV.dev, dan LLM nyata (`AI_TIMEOUT_SECONDS=250`). Prasyarat otomatis: `php artisan test` 1205 lulus, 1 dilewati; `npm test` 58 lulus.
+
+| No | Skenario | Hasil | Bukti |
+|---|---|---|---|
+| E1 | Tamu, ZIP rentan | Lulus | 3 temuan SAST; 5 advisori; 1 paket "tidak diperiksa"; ajakan login; detail advisori tanpa field versi perbaikan; ekspor dan AI `401` |
+| E2 | Tamu, ZIP berisi `../` | Lulus | `failed`, `ZIP_SLIP_DETECTED`, tahap "Dilewati" |
+| E3 | Tamu, audit ketiga | Lulus | "Terlalu banyak permintaan. Coba lagi nanti." |
+| E4 | Login, `github.com/OWASP/NodeGoat` | Lulus | `completed` ±76 dtk; 9 temuan, skor 33; 1478 dari 1479 dependensi diperiksa; 491 baris kerentanan; masuk riwayat |
+| E5 | Rekomendasi AI | Lulus, dengan catatan | Kuota 10 → 9; setelah dimuat ulang tidak ada tombol minta; latensi LLM **229 dtk** dari batas 250 |
+| E6 | Ekspor PDF dan JSON | Lulus | JSON: 9 temuan, 1479 dependensi, 491 kerentanan, sama dengan layar; tanpa field versi perbaikan; PDF halaman 1 diperiksa visual |
+| E7 | `package.json` rusak | Lulus | `partial`; SCA "Gagal" beserta alasan; di JSON `dependencies`/`vulnerabilities` `null` |
+| E8 | Tanpa JS/TS dan `package.json` | Lulus | Kedua tahap "Dilewati"; skor "Tidak dihitung"; "Tidak diperiksa" |
+| E9 | Logout | Lulus | Riwayat minta login; `/auth/me`, `/audits`, ekspor, AI `401`; audit milik akun `404` |
+| E10 | Workspace dan unggahan dibersihkan | **Gagal di mesin ini** | `uploads/` kosong, tetapi folder kerja **kosong** (tanpa berkas) tertinggal di `workspaces/` |
+
+**Penyelidikan E10:** `AuditWorkspace::cleanup()` mengembalikan `true` (folder sudah hilang), lalu sebagian folder muncul lagi. Percobaan 12 kali: di dalam project (`~/Desktop`, dikelola File Provider macOS) 2 muncul lagi; di luar Desktop 0. Dugaan: sinkronisasi iCloud Desktop memunculkan kembali folder yang baru dihapus; mekanismenya belum dibuktikan. Tidak ada berkas kode yang tersisa pada folder yang diperiksa.
+
+**Perbaikan E10 (2026-12-08, konfigurasi lokal, tanpa perubahan kode):** `AUDIT_WORKSPACES_PATH` diarahkan ke folder temp pribadi macOS di luar Desktop. Enam `ProcessAuditJob` ZIP (DB `audit_app_testing`) selesai dengan temuan yang sama, 0 folder tersisa setelah 20 detik. Diuji ulang pengguna 2026-12-08: audit URL Git lewat worker Redis, kedua folder kosong setelahnya.
+
+**Belum diuji:** Safari/Firefox, ZIP mendekati 50 MB, dua audit bersamaan, kuota AI habis, kegagalan LLM lewat UI.
+
 ## 3. Perintah Pengujian (diisi saat setiap tahap selesai)
 
 ```bash

@@ -133,6 +133,7 @@ Variabel audit (ingestion, SAST, SCA/OSV):
 | Variabel | Kegunaan | Default |
 |---|---|---|
 | `AUDIT_MAX_REPOSITORY_BYTES` | Batas ukuran ZIP, hasil ekstraksi, dan hasil clone | `52428800` (50 MB) |
+| `AUDIT_WORKSPACES_PATH` | Folder kerja audit (path absolut). Isi bila project berada di folder tersinkron (mis. iCloud Desktop), lalu restart queue worker | `storage/app/private/workspaces` |
 | `AUDIT_GIT_ALLOWED_HOSTS` | Allowlist host Git | `github.com,gitlab.com,bitbucket.org` |
 | `AUDIT_GIT_CLONE_TIMEOUT` | Batas waktu `git clone` (detik) | `120` |
 | `AUDIT_ZIP_MAX_ENTRIES` / `AUDIT_ZIP_MAX_COMPRESSION_RATIO` | Pengaman zip bomb | `20000` / `100` |
