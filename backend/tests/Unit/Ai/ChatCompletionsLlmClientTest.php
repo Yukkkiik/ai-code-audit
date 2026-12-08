@@ -4,11 +4,11 @@ namespace Tests\Unit\Ai;
 
 use App\Enums\LlmFailureReason;
 use App\Services\Ai\ChatCompletionsLlmClient;
-use App\Services\Ai\FindingPromptInput;
 use App\Services\Ai\LlmClient;
 use App\Services\Ai\LlmException;
+use App\Services\Ai\Project\ProjectPromptBuilder;
+use App\Services\Ai\Project\ProjectReportInput;
 use App\Services\Ai\RemediationPrompt;
-use App\Services\Ai\RemediationPromptBuilder;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
@@ -209,10 +209,7 @@ class ChatCompletionsLlmClientTest extends TestCase
     public function test_the_prompt_from_the_builder_is_sent_unchanged(): void
     {
         Http::fake(['api.sandbase.ai/*' => Http::response($this->success())]);
-        $prompt = (new RemediationPromptBuilder)->build(new FindingPromptInput(
-            tool: 'semgrep', ruleId: 'r', severity: 'high', category: 'security', cwe: null,
-            filePath: 'a.js', lineStart: 1, lineEnd: 1, message: 'm', codeSnippet: 'eval(x)',
-        ));
+        $prompt = (new ProjectPromptBuilder)->build(new ProjectReportInput(sast: null, sca: null));
 
         $this->client()->complete($prompt);
 

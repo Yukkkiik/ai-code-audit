@@ -29,7 +29,7 @@ class AuditAccessGuard
     }
 
     /**
-     * Fitur khusus akun (AI remediation, D-04/A-47): audit harus milik user yang login; audit guest selalu ditolak,
+     * Fitur khusus akun (rekomendasi AI dan ekspor, D-04/A-47): audit harus milik user yang login; audit guest selalu ditolak,
      * walaupun token guest-nya dikirim.
      *
      * @throws NotFoundHttpException

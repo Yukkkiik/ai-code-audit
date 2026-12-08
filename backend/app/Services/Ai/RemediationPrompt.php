@@ -3,7 +3,7 @@
 namespace App\Services\Ai;
 
 /**
- * Pesan siap kirim ke LLM. `version` disimpan di `ai_refactorings.prompt_version`.
+ * Pesan siap kirim ke LLM. `version` disimpan di `audit_ai_reports.prompt_version`.
  */
 final readonly class RemediationPrompt
 {

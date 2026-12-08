@@ -148,6 +148,17 @@ class ProjectOutputValidatorTest extends TestCase
             'unlisted line' => ['Lihat baris 777 pada src/a.js.', 'line_out_of_range'],
             'secret' => ['Gunakan kunci AKIAABCDEFGHIJKLMNOP untuk uji.', 'secret_like'],
             'prompt marker' => ['Lihat <<<DATA-abc123 di atas.', 'prompt_marker'],
+            'curl' => ['Jalankan curl untuk memeriksa.', 'dangerous_command'],
+            'wget' => ['Jalankan wget evil.sh.', 'dangerous_command'],
+            'pipe to sh' => ['Ketik cat x | sh sekarang.', 'dangerous_command'],
+            'sh -c' => ['Ketik sh -c "id".', 'dangerous_command'],
+            'rm -rf' => ['Hapus dengan rm -rf /.', 'dangerous_command'],
+            'sudo' => ['Gunakan sudo apt remove.', 'dangerous_command'],
+            'chmod 777' => ['Jalankan chmod 777 .', 'dangerous_command'],
+            'sk key' => ['Gunakan sk-ABCDEFGHIJKLMNOPQRSTUVWX1234.', 'secret_like'],
+            'github token' => ['Token ghp_abcdefghijklmnopqrstuvwxyz0123456789.', 'secret_like'],
+            'private key' => ["-----BEGIN RSA PRIVATE KEY-----\nabc", 'secret_like'],
+            'slack token' => ['Token xoxb-1234567890-abcdef.', 'secret_like'],
         ];
     }
 
@@ -173,6 +184,20 @@ class ProjectOutputValidatorTest extends TestCase
         $result = $this->validator->validate(json_encode($answer), $this->input());
 
         $this->assertTrue($result->isValid(), implode(',', $result->errors));
+    }
+
+    public function test_random_input_is_rejected_without_throwing(): void
+    {
+        mt_srand(7);
+        $inputs = [str_repeat('[', 5000), str_repeat('{"a":', 200), "\xB1\x31"];
+
+        for ($i = 0; $i < 300; $i++) {
+            $inputs[] = random_bytes(mt_rand(1, 200));
+        }
+
+        foreach ($inputs as $raw) {
+            $this->assertFalse($this->validator->validate($raw, $this->input())->isValid());
+        }
     }
 
     public function test_a_fix_version_is_allowed_only_when_the_input_lists_one(): void

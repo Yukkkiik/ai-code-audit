@@ -2,7 +2,6 @@
 
 namespace App\Services\Ai\Project;
 
-use App\Services\Ai\RemediationOutputValidator as Patterns;
 use JsonException;
 
 /**
@@ -10,12 +9,36 @@ use JsonException;
  * database dan tidak pernah melempar exception.
  *
  * Struktur dan referensi (`refs`) diperiksa tegas. Aturan versi, nama berkas, nomor baris, URL, perintah, dan
- * secret adalah HEURISTIK yang sengaja ketat (pola sama dengan RemediationOutputValidator). Validator TIDAK dapat
+ * secret adalah HEURISTIK yang sengaja ketat. Validator TIDAK dapat
  * memastikan isi jawaban benar, sehingga hasilnya tetap advisory dan tidak pernah diterapkan otomatis.
  */
 class ProjectOutputValidator
 {
     private const JSON_DEPTH = 8;
+
+    public const VERSION = '/(?<![\w.])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?!\d)/';
+
+    private const FILE = '/[\w@.\/-]+\.(?:jsx|mjs|cjs|mts|cts|tsx|ts|json|js)\b/i';
+
+    private const URL = '/(?:https?|ftp):\/\/[^\s"\'<>)\]]+/i';
+
+    private const COMMANDS = [
+        '/\bcurl\s/i',
+        '/\bwget\s/i',
+        '/\|\s*(?:sudo\s+)?(?:ba)?sh\b/i',
+        '/\b(?:ba)?sh\s+-c\b/i',
+        '/\brm\s+-[a-zA-Z]*[rR]/',
+        '/\bsudo\s/i',
+        '/\bchmod\s+(?:-[A-Za-z]+\s+)?0?777\b/i',
+    ];
+
+    private const SECRETS = [
+        '/\bsk-[A-Za-z0-9_-]{20,}/',
+        '/\bAKIA[0-9A-Z]{16}\b/',
+        '/\bghp_[A-Za-z0-9]{30,}/',
+        '/-----BEGIN [A-Z ]*PRIVATE KEY-----/',
+        '/\bxox[baprs]-[A-Za-z0-9-]{10,}/',
+    ];
 
     private const KEYS = ['overview', 'sast', 'sca', 'next_steps'];
 
@@ -199,7 +222,7 @@ class ProjectOutputValidator
         $known = $input->knownText();
         $errors = [];
 
-        preg_match_all(Patterns::VERSION, $text, $found);
+        preg_match_all(self::VERSION, $text, $found);
 
         if (array_diff($found[1], $input->allowedVersions()) !== []) {
             $errors[] = 'unexpected_version';
@@ -213,15 +236,15 @@ class ProjectOutputValidator
             $errors[] = 'line_out_of_range';
         }
 
-        if ($this->hasUnknown(Patterns::URL, $text, $known)) {
+        if ($this->hasUnknown(self::URL, $text, $known)) {
             $errors[] = 'unknown_url';
         }
 
-        if ($this->hasUnknown(Patterns::COMMANDS, $text, $known)) {
+        if ($this->hasUnknown(self::COMMANDS, $text, $known)) {
             $errors[] = 'dangerous_command';
         }
 
-        if ($this->hasUnknown(Patterns::SECRETS, $text, $known)) {
+        if ($this->hasUnknown(self::SECRETS, $text, $known)) {
             $errors[] = 'secret_like';
         }
 
@@ -266,7 +289,7 @@ class ProjectOutputValidator
             array_push($allowed, $path, strtolower(basename($path)));
         }
 
-        preg_match_all(Patterns::FILE, $text, $m);
+        preg_match_all(self::FILE, $text, $m);
 
         foreach ($m[0] as $token) {
             $path = $this->normalizePath($token);

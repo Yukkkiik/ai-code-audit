@@ -2,8 +2,6 @@
 
 namespace App\Services\Ai\Project;
 
-use App\Services\Ai\RemediationOutputValidator;
-
 /**
  * Data satu audit untuk rekomendasi project (A-51): sebagian temuan SAST dan sebagian advisori unik SCA yang
  * dikirim ke LLM, ditambah jumlah seluruhnya agar cakupan dapat ditulis jujur. `null` = tahap tidak punya hasil.
@@ -130,7 +128,7 @@ final readonly class ProjectReportInput
             }
         }
 
-        preg_match_all(RemediationOutputValidator::VERSION, $this->knownText(), $found);
+        preg_match_all(ProjectOutputValidator::VERSION, $this->knownText(), $found);
 
         return array_values(array_unique([...$versions, ...$found[1]]));
     }

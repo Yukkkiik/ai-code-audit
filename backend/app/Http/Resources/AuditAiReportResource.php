@@ -15,6 +15,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class AuditAiReportResource extends JsonResource
 {
+    private const ADVISORY_NOTICE = 'Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.';
+
     /**
      * @return array<string, mixed>
      */
@@ -26,7 +28,7 @@ class AuditAiReportResource extends JsonResource
             'source' => $this->source->value,
             'content' => $this->content,
             'coverage' => $this->coverage,
-            'advisory_notice' => RemediationResource::ADVISORY_NOTICE,
+            'advisory_notice' => self::ADVISORY_NOTICE,
             'provider' => $this->provider,
             'model' => $this->model,
             'created_at' => $this->created_at?->utc()->toIso8601ZuluString(),
