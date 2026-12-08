@@ -134,6 +134,7 @@ Variabel audit (ingestion, SAST, SCA/OSV):
 |---|---|---|
 | `AUDIT_MAX_REPOSITORY_BYTES` | Batas ukuran ZIP, hasil ekstraksi, dan hasil clone | `52428800` (50 MB) |
 | `AUDIT_WORKSPACES_PATH` | Folder kerja audit (path absolut). Isi bila project berada di folder tersinkron (mis. iCloud Desktop), lalu restart queue worker | `storage/app/private/workspaces` |
+| `TRUSTED_PROXIES` | IP reverse proxy tepercaya (koma; wildcard diabaikan). Lihat "Di belakang reverse proxy" | kosong |
 | `AUDIT_GIT_ALLOWED_HOSTS` | Allowlist host Git | `github.com,gitlab.com,bitbucket.org` |
 | `AUDIT_GIT_CLONE_TIMEOUT` | Batas waktu `git clone` (detik) | `120` |
 | `AUDIT_ZIP_MAX_ENTRIES` / `AUDIT_ZIP_MAX_COMPRESSION_RATIO` | Pengaman zip bomb | `20000` / `100` |
@@ -166,7 +167,10 @@ Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_T
 - Kode dan skrip repositori target tidak pernah dijalankan; dependency tidak dipasang; config ESLint/Semgrep repo target tidak dimuat.
 - Hanya JavaScript/TypeScript (SAST) dan npm dengan `package.json` / `package-lock.json` v2–v3 (SCA).
 - Hasil kosong (SAST maupun SCA) **tidak** berarti bebas kerentanan.
-- Di belakang reverse proxy/load balancer, konfigurasikan trusted proxies; tanpa itu semua guest terlihat berasal dari IP proxy dan berbagi satu jatah.
+- **Di belakang reverse proxy (wajib saat dipublikasikan):** tanpa konfigurasi, semua tamu terlihat berasal dari IP proxy Next dan berbagi satu jatah. Proxy Next **tidak** menambahkan IP klien dan meneruskan `X-Forwarded-For` kiriman klien apa adanya, jadi:
+  1. Pasang reverse proxy (mis. nginx) di depan Next yang **menimpa** header, bukan menambahkan: `proxy_set_header X-Forwarded-For $remote_addr;`.
+  2. Pastikan port Next dan Laravel tidak dapat diakses langsung dari luar.
+  3. Isi `TRUSTED_PROXIES` dengan IP yang menyambung ke Laravel (Next di mesin yang sama: `127.0.0.1`).
 - Rekomendasi AI bersifat advisory dan wajib ditinjau developer; tidak pernah diterapkan atau dijalankan otomatis.
 
 ## Dokumentasi

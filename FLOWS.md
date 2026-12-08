@@ -66,6 +66,7 @@ Catatan: jika keduanya `skipped` (tidak ada file yang didukung sama sekali), aud
 | URL ke IP privat/loopback/metadata (`169.254.169.254`) | 422 `VALIDATION_FAILED` (`details.repository_url`), atau `failed` + `INVALID_REPOSITORY_URL` di job jika DNS berubah — URL divalidasi ulang tepat sebelum clone. |
 | Repo di-rename/dipindah (HTTP redirect) | `failed` + `REPOSITORY_NOT_FOUND`: redirect dinonaktifkan agar host tujuan tidak lolos dari allowlist. |
 | Repo privat / tidak ada | `failed` + `REPOSITORY_NOT_FOUND` (git dijalankan dengan `GIT_TERMINAL_PROMPT=0` agar tidak menunggu kredensial). |
+| Clone melebihi 50 MB | Ukuran folder (termasuk `.git`) diperiksa tiap 0,2 detik selama clone; lewat batas → git dihentikan, `failed` + `REPOSITORY_TOO_LARGE`. Diperiksa lagi setelah clone. |
 | Clone melebihi waktu | `failed` + `CLONE_TIMEOUT`. |
 | Repo kosong | Ingestion berhasil; SAST & SCA `skipped`. |
 

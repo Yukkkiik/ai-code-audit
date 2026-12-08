@@ -144,6 +144,41 @@ Manual terstruktur: Chrome pengguna (login Google sungguhan) dikendalikan Claude
 
 **Belum diuji:** Safari/Firefox, ZIP mendekati 50 MB, dua audit bersamaan, kuota AI habis, kegagalan LLM lewat UI.
 
+### Keamanan (11.3, 2026-12-08)
+
+Semua uji aktif hanya terhadap layanan lokal; data uji di `audit_app_testing`. Skrip uji tidak disimpan di repo. `php artisan test`: 1205 lulus, 1 dilewati.
+
+| Area | Hasil | Bukti |
+|---|---|---|
+| S1 ZIP | Lulus | Traversal (3 bentuk), path absolut, drive, symlink, zip bomb (rasio, ukuran, ukuran palsu), 20.001 entri, duplikat, bentrok file/folder, nama panjang, terenkripsi, palsu: ditolak. Symlink dengan OS palsu hanya menjadi file biasa |
+| S2 URL Git | Lulus (catatan T7) | 22 URL berbahaya ditolak |
+| S3 Kode target | Lulus (catatan T6) | ZIP berisi config ESLint, modul Python, skrip npm, repo git palsu dengan `fsmonitor`, `.semgrepignore`, `nosemgrep`, `eslint-disable`: tidak ada yang tereksekusi, semua `eval` tetap terlaporkan |
+| S4 Akses | Lulus | 55 percobaan lewat HTTP (anonim, token salah, token audit lain, user lain, ID lintas audit): hanya `401`/`404` |
+| S5 Sesi | Lulus (catatan T1) | CSRF `419`; cookie session `httponly`, `samesite=lax`; redirect login tidak mengikuti input |
+| S6 Injection/XSS | Lulus | Tanpa `dangerouslySetInnerHTML`; test prompt injection dan escape PDF/JSON di suite lulus |
+| S7 Kebocoran | Lulus | `APP_KEY`, kunci AI, secret Google tidak ada di riwayat Git maupun log; hanya pola palsu di test |
+| S8 Konfigurasi | Temuan | T4, T8 |
+| S9 Dependency | Temuan | T2, T5; `npm audit` frontend 0 |
+
+**Temuan** (T1–T3 diperbaiki 2026-12-08, A-55; T4–T8 belum):
+
+| No | Tingkat | Temuan | Saran |
+|---|---|---|---|
+| T1 | Tinggi (saat dipublikasikan) | Tidak ada konfigurasi trusted proxy. Di belakang proxy Next semua tamu berbagi satu IP, jadi satu pengunjung dapat menghabiskan jatah 2 audit/hari dan 120 request/menit milik semua tamu | Konfigurasi trusted proxy untuk alamat proxy saja, setelah T2 |
+| T2 | Sedang | `composer audit`: 19 advisori (`laravel/framework` 13.42.0: 1 tinggi, 12 sedang, 1 rendah, termasuk IP spoofing pada TrustProxies; 5 pada `symfony/*`). Advisori tinggi (validasi numerik) tidak terpicu lewat `page`/`per_page` | Perbarui `laravel/framework` ≥ 13.44.1 dan `symfony/*` ≥ 8.1.12 |
+| T3 | Sedang | Batas 50 MB repositori Git diperiksa **setelah** clone; repositori publik besar dapat mengisi disk selama batas 120 detik (dari pembacaan kode, belum dicoba) | Batasi ukuran selama clone |
+| T4 | Rendah | Tanpa CSP, `X-Frame-Options` (clickjacking), HSTS; `X-Powered-By` terkirim | Tambah header di Next dan web server |
+| T5 | Rendah | `backend/tooling`: `cross-spawn` 7.0.6 (dilaporkan kritis, hanya jalur Windows) dan `minimatch` | `npm audit fix` di `backend/tooling` |
+| T6 | Rendah | Semgrep menjalankan `git ls-remote --get-url` di dalam folder target, sehingga config repo git palsu dari ZIP dibaca; tidak ada eksekusi teramati | Batasi penemuan repo git pada environment proses tool |
+| T7 | Rendah | `GitUrlValidator::isPublicIp` menerima multicast, 6to4, dan NAT64; tidak terjangkau karena allowlist host | Tambah rentang yang diblokir |
+| T8 | Rendah | Respons membawa `Access-Control-Allow-Origin: *` (tanpa kredensial): situs lain dapat memanggil API anonim lewat browser pengunjung | Batasi atau matikan CORS |
+
+**Verifikasi perbaikan (2026-12-08):** `composer audit` bersih; `php artisan test` 1209 lulus, 1 dilewati. T1: `AuditRateLimitTest` (header diabaikan tanpa proxy tepercaya, jatah per klien bila tepercaya, wildcard ditolak); uji manual lewat `next start` membuktikan header klien diteruskan apa adanya; **belum diuji** dengan reverse proxy sungguhan. T3: `GitRepositoryClonerTest` dengan git tiruan yang terus membesar; clone nyata `OWASP/NodeGoat` tetap berhasil di batas 50 MB. Uji pengguna 2026-12-08 lewat aplikasi dengan `nodejs/node`: `failed` + `REPOSITORY_TOO_LARGE` dalam 12 detik, tanpa proses git maupun folder kerja tertinggal.
+
+**Daftar periksa production:** `APP_DEBUG=false` (`.env.example` bernilai `true`), `SESSION_SECURE_COOKIE=true` (belum ada di `.env.example`), `REDIS_PASSWORD`, user MySQL terbatas, HTTPS.
+
+**Belum diuji:** lingkungan production/HTTPS, beban, prompt injection pada LLM nyata, DNS rebinding, Windows.
+
 ## 3. Perintah Pengujian (diisi saat setiap tahap selesai)
 
 ```bash
