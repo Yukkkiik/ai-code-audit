@@ -1,6 +1,6 @@
 # API CONTRACT — Versi Awal
 
-> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; Frontend memanggil endpoint audit, hasil SAST/SCA, riwayat, auth, dan rekomendasi AI per audit lewat proxy same-origin; ekspor laporan belum dihubungkan di frontend. `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
+> Status dokumen: **Disetujui; diperbarui seiring implementasi.** Endpoint bertanda ✅ sudah berjalan; Frontend memanggil endpoint audit, hasil SAST/SCA, riwayat, auth, rekomendasi AI per audit, dan ekspor laporan lewat proxy same-origin. `frontend/docs/SCREEN_SPECS_FASE_01.md` merujuk dokumen ini.
 > Base URL: `{BACKEND_URL}/api/v1` · Format: JSON (`Content-Type: application/json`) kecuali upload (`multipart/form-data`) dan PDF.
 
 ## 1. Konvensi
@@ -372,10 +372,10 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 - **Tanpa data versi perbaikan (A-47c/e):** `affected_ranges`, `affected_versions`, `fixed_versions`, `fix_match`, dan `combined_fix` tidak diekspor. Versi perbaikan hanya dapat muncul di teks `ai_recommendation.content`. Teks `details` OSV tetap apa adanya.
 - `ai_recommendation`: bila rekomendasi per audit (§2.4.0) berstatus `completed`, isinya sama dengan respons `GET /audits/{id}/ai-report` (`status: "completed"`, `content`, `coverage`, `advisory_notice`, …); selain itu (belum diminta, sedang diproses, gagal) `{"status": "not_available", "note": "Belum ada rekomendasi AI untuk audit ini."}`. Endpoint ini **tidak pernah** memanggil LLM atau memakai kuota AI.
 - Semua teks dari repositori, OSV, dan AI adalah data tidak tepercaya; di-encode sebagai string JSON (UTF-8 tidak valid diganti U+FFFD) dan wajib di-escape bila ditampilkan.
-- Baris dibaca per 500 dan ditulis bertahap (streaming), sehingga ukuran laporan tidak dibatasi memori. **Keterbatasan:** bila terjadi kegagalan di tengah streaming, status `200` sudah terkirim dan berkas terpotong (JSON tidak valid); kegagalan sebelum streaming tetap menjadi error JSON biasa.
+- Baris dibaca per 500 dan ditulis ke berkas sementara server (`php://temp`), sehingga ukuran laporan tidak dibatasi memori. Respons baru dikirim setelah laporan lengkap, dengan `Content-Length`; kegagalan apa pun → `500 INTERNAL_ERROR`, tidak pernah `200` dengan berkas terpotong. Konsekuensi: byte pertama baru datang setelah seluruh laporan disusun.
 
 **`GET /audits/{id}/report.pdf`** → `200`, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename=auditkode-{id}.pdf`. Akses, `409`, dan header privat sama dengan `report.json`; error tetap JSON seragam. Isi (A-53), ringkasan yang terbaca manusia dengan SAST dan SCA sebagai bagian terpisah:
-- Identitas audit, status tiap tahap dengan `label` dan `message` yang sama dengan `report.json`, serta catatan bahwa hasil kosong bukan jaminan bebas kerentanan.
+- Identitas audit, status tiap tahap dengan `label` dan `message` yang sama dengan `report.json`, serta catatan bahwa hasil kosong bukan jaminan bebas kerentanan. Bila laporan memuat karakter di luar Latin/Yunani/Kiril dan tanda baca umum, catatan tambahan menyatakan sebagian karakter mungkin tidak tampil atau urutannya salah, dengan rujukan ke report.json.
 - **SAST:** skor kesehatan (`null` ditulis "tidak dihitung", bukan 0), status tiap tool, temuan (keparahan, tool, rule/CWE, lokasi, pesan, cuplikan), dan ringkasan metrik: jumlah file, rata-rata Maintainability Index dan Cyclomatic Complexity per file (`null` → "tidak tersedia"), serta 20 fungsi dengan kompleksitas tertinggi.
 - **SCA:** cakupan pemeriksaan (sama dengan `meta.scan.coverage`), dependensi yang punya advisori, dan baris advisori (ID, alias, keparahan, `paket@versi`, `summary`). `details` dan `reference_urls` tidak ikut; data versi perbaikan tidak pernah ada.
 - **Rekomendasi AI** tersimpan ditulis lengkap (ringkasan, prioritas SAST/SCA, langkah lanjutan, cakupan, `advisory_notice`, model); bila belum ada: "Belum ada rekomendasi AI untuk audit ini." Tidak memanggil LLM dan tidak memakai kuota.

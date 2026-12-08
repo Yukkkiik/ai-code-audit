@@ -88,8 +88,8 @@ Struktur internal di atas adalah usulan; file baru hanya dibuat ketika fiturnya 
 | Auth (Google OAuth, sesi) | `AuthController`, `Services/Auth` | Raihan |
 | Guest Mode, rate limit, kuota | `Services/Access`, middleware | Annisa |
 | AI Remediation | `Services/Ai` | Annisa |
-| Reporting | `Services/Reporting` (`AuditReportSummary`: identitas, status tahap, rekomendasi AI tersimpan, dipakai bersama; `AuditJsonReport`: JSON di-stream per 500 baris; `AuditPdfReport` + `resources/views/reports/audit.blade.php`: PDF dompdf, maks 100 baris per daftar), `AuditReportController` | Annisa |
-| Dashboard & rekomendasi AI | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; rekomendasi AI per audit terhubung ke `/audits/{id}/ai-report` sejak 10.13 (A-51); Diff Viewer per temuan dihapus) | Bersama + Annisa |
+| Reporting | `Services/Reporting` (`AuditReportSummary`: identitas, status tahap, rekomendasi AI tersimpan, dipakai bersama; `AuditJsonReport`: JSON disusun per 500 baris ke `php://temp`, dikirim setelah lengkap; `AuditPdfReport` + `resources/views/reports/audit.blade.php`: PDF dompdf, maks 100 baris per daftar), `AuditReportController` | Annisa |
+| Dashboard & rekomendasi AI | `frontend/` (Next.js App Router, Tailwind, GSAP untuk animasi; rekomendasi AI per audit terhubung ke `/audits/{id}/ai-report` sejak 10.13 (A-51); ekspor PDF/JSON lewat `lib/report.ts` dan `ExportButton` sejak 10.14; Diff Viewer per temuan dihapus) | Bersama + Annisa |
 
 ## 5. Komunikasi Antarkomponen
 

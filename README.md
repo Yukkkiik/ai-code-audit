@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **rekomendasi AI per audit** (SAST dan SCA sekaligus) serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Ekspor laporan JSON dan PDF tersedia di backend (`GET /audits/{id}/report.json`, `/report.pdf`). **Belum ada:** tombol ekspor di frontend. Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan AI Remediation (endpoint sinkron + fallback template). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit, ekspor laporan); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Laporan PDF dan JSON diunduh pemilik audit lewat tombol Ekspor di halaman audit (`GET /audits/{id}/report.pdf`, `/report.json`). Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |

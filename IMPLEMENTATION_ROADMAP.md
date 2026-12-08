@@ -113,7 +113,7 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 
 ## TAHAP 10 — Frontend, Dashboard & Reporting
 
-> Catatan (diperbarui 2026-12-07): UI semua halaman ada (spesifikasi di `frontend/docs/`). Item ✅ di bawah sudah memanggil API lewat proxy same-origin; data contoh `frontend/src/lib/mock.ts` hanya untuk audit contoh berlabel "contoh". Tombol ekspor di frontend masih nonaktif: menghubungkannya ke `report.json` adalah item terpisah (belum ada di roadmap, menunggu keputusan). D-17 belum diputuskan.
+> Catatan (diperbarui 2026-12-08): UI semua halaman ada (spesifikasi di `frontend/docs/`). Item ✅ di bawah sudah memanggil API lewat proxy same-origin; data contoh `frontend/src/lib/mock.ts` hanya untuk audit contoh berlabel "contoh". Tombol ekspor dihubungkan ke `report.pdf`/`report.json` di 10.14. D-17 belum diputuskan.
 | ID | Pekerjaan | Keputusan | Status |
 |---|---|---|---|
 | 10.1 | Inisialisasi Next.js langsung di `frontend/` | D-01, D-23 | ✅ |
@@ -125,10 +125,11 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 10.7 | Rekomendasi AI per temuan + Diff Viewer (user login; `POST/GET /remediations`; audit guest tidak didukung sampai 10.11). **Selesai lalu digantikan** desain A-51 (10.12, 10.13): rekomendasi per temuan dan Diff Viewer dihapus dari frontend di 10.13; endpoint `/remediations` masih ada di backend sampai dibersihkan | D-23, A-49, A-51 | ✅ |
 | 10.8 | Riwayat audit (`GET /audits` berpaginasi, khusus user login; audit tamu tidak masuk riwayat sampai 10.11) | A-49 | ✅ |
 | 10.9 | Ekspor JSON (backend; khusus user login; satu laporan project: SAST, SCA, satu rekomendasi gabungan, sesuai A-47e dan A-51; `GET /audits/{id}/report.json`, A-52) | A-47, A-51, A-52 | ✅ |
-| 10.10 | Ekspor PDF (backend; khusus user login; bagian SAST dan SCA terpisah di satu laporan, satu rekomendasi gabungan, sesuai A-47e dan A-51; `GET /audits/{id}/report.pdf`, dompdf, A-53) | D-18, A-47, A-51, A-53 | 👀 |
+| 10.10 | Ekspor PDF (backend; khusus user login; bagian SAST dan SCA terpisah di satu laporan, satu rekomendasi gabungan, sesuai A-47e dan A-51; `GET /audits/{id}/report.pdf`, dompdf, A-53) | D-18, A-47, A-51, A-53 | ✅ |
 | 10.11 | **Ditunda:** pindahkan audit guest ke akun setelah login (klaim dengan `guest_token`) | A-47 | ⬜ |
 | 10.12 | Backend: rekomendasi AI per audit (SAST + SCA gabungan, 1 kuota per audit, hasil tersimpan dipakai ulang; endpoint, prompt, validator, penyimpanan; mengganti `POST/GET /remediations` per target) | A-51, D-03, D-11 | ✅ |
 | 10.13 | Frontend: satu tombol rekomendasi project di Ringkasan + tampilan teks (tanpa Diff Viewer per temuan); hapus batch, tombol "Lihat rekomendasi" per baris, dan Diff Viewer (kode per target dihapus dari frontend) | A-51 | ✅ |
+| 10.14 | Frontend: hubungkan tombol ekspor ke `GET /audits/{id}/report.pdf` dan `/report.json` (fetch + blob, khusus pemilik yang login, audit `completed`/`partial`; tanpa perubahan backend) | A-47, A-52, A-53 | ✅ |
 
 ## TAHAP 11 — End-to-End Integration
 | ID | Pekerjaan | Status |
