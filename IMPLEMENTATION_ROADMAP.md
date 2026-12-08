@@ -138,5 +138,5 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 11.2 | Pengujian end-to-end | ✅ |
 | 11.3 | Security testing | ✅ |
 | 11.4 | Performance testing | ✅ |
-| 11.5 | Bug fixing | 🔨 |
+| 11.5 | Bug fixing | ✅ |
 | 11.6 | Dokumentasi final | ⬜ |

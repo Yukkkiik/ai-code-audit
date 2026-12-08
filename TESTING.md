@@ -160,7 +160,7 @@ Semua uji aktif hanya terhadap layanan lokal; data uji di `audit_app_testing`. S
 | S8 Konfigurasi | Temuan | T4, T8 |
 | S9 Dependency | Temuan | T2, T5; `npm audit` frontend 0 |
 
-**Temuan** (T1–T3 diperbaiki 2026-12-08, A-55; T4–T8 belum):
+**Temuan** (T1–T3 diperbaiki 2026-12-08, A-55; T4–T8 diperbaiki 2026-12-08, A-57):
 
 | No | Tingkat | Temuan | Saran |
 |---|---|---|---|
@@ -175,7 +175,17 @@ Semua uji aktif hanya terhadap layanan lokal; data uji di `audit_app_testing`. S
 
 **Verifikasi perbaikan (2026-12-08):** `composer audit` bersih; `php artisan test` 1209 lulus, 1 dilewati. T1: `AuditRateLimitTest` (header diabaikan tanpa proxy tepercaya, jatah per klien bila tepercaya, wildcard ditolak); uji manual lewat `next start` membuktikan header klien diteruskan apa adanya; **belum diuji** dengan reverse proxy sungguhan. T3: `GitRepositoryClonerTest` dengan git tiruan yang terus membesar; clone nyata `OWASP/NodeGoat` tetap berhasil di batas 50 MB. Uji pengguna 2026-12-08 lewat aplikasi dengan `nodejs/node`: `failed` + `REPOSITORY_TOO_LARGE` dalam 12 detik, tanpa proses git maupun folder kerja tertinggal.
 
-**Daftar periksa production:** `APP_DEBUG=false` (`.env.example` bernilai `true`), `SESSION_SECURE_COOKIE=true` (belum ada di `.env.example`), `REDIS_PASSWORD`, user MySQL terbatas, HTTPS.
+**Verifikasi T4–T8 (2026-12-08, A-57):** `php artisan test` 1216 lulus, 1 dilewati; frontend `build`, `lint`, 58 test lulus.
+
+| No | Bukti |
+|---|---|
+| T4 | `curl` ke halaman: CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` terkirim, tanpa `X-Powered-By` Next. Respons API yang lewat proxy **tidak** mendapat header ini dan masih membawa `x-powered-by: PHP` (diatur di server production) |
+| T5 | `cross-spawn` 7.1.2, `minimatch` 11.0.11; `npm audit` 0; ESLint nyata tetap menemukan 2 temuan |
+| T6 | Sebelum: `git ls-remote --get-url` mengembalikan URL dari config repo palsu. Sesudah: `No remote configured`; Semgrep nyata tetap `completed` dengan temuan yang sama |
+| T7 | `GitUrlValidatorTest`: multicast, 6to4, NAT64 ditolak |
+| T8 | `CorsTest`: request dan preflight dari origin lain tanpa `Access-Control-Allow-Origin` |
+
+**Daftar periksa production:** HSTS di reverse proxy, `expose_php=Off`, `APP_DEBUG=false` (`.env.example` bernilai `true`), `SESSION_SECURE_COOKIE=true` (belum ada di `.env.example`), `REDIS_PASSWORD`, user MySQL terbatas, HTTPS.
 
 **Belum diuji:** lingkungan production/HTTPS, beban, prompt injection pada LLM nyata, DNS rebinding, Windows.
 
