@@ -82,6 +82,18 @@ export async function apiFetch<T = unknown>(path: string, { method = "GET", body
   return parsed as ApiResult<T>;
 }
 
+// Berkas (bukan amplop {data}). Batas waktu mencakup pengunduhan isi; tipe yang tidak sesuai bukan berkas yang diminta.
+export async function apiDownload(path: string, type: string, timeoutMs: number): Promise<Blob> {
+  const res = await send(BASE + path, { method: "GET", headers: { Accept: `${type}, application/json` } }, timeoutMs);
+  if (!res.ok) throw await toError(res);
+  if (!res.headers.get("Content-Type")?.startsWith(type)) throw new ApiError(res.status, "BAD_RESPONSE", GENERIC_MESSAGE);
+  try {
+    return await res.blob();
+  } catch {
+    throw new ApiError(0, "NETWORK", GENERIC_MESSAGE);
+  }
+}
+
 // null = guest (401). Error lain dilempar agar UI tidak salah menganggap pengguna guest atau login.
 export async function getMe(): Promise<User | null> {
   try {

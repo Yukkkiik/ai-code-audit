@@ -20,7 +20,7 @@ export function AuditHeader({ audit }: { audit: Audit }) {
           <p className="mt-1 break-all font-mono text-xs text-muted">{audit.id}{audit.commit_sha && ` · ${audit.commit_sha.slice(0, 7)}`}</p>
         </div>
         {/* Di Ringkasan, tombol ekspor ada di kartu status agar mengikuti status terkini. */}
-        {path !== root && <ExportButton status={audit.status} />}
+        {path !== root && <ExportButton audit={audit} sample={sample} />}
       </div>
       <nav aria-label="Bagian audit" className="flex gap-2 overflow-x-auto p-1">
         {[["Ringkasan", root], ["Temuan SAST", `${root}/sast`], ["Dependensi", `${root}/sca`]].map(([label, href]) => (

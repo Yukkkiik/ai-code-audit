@@ -37,7 +37,7 @@ export function Summary() {
   return (
     <div className="space-y-4">
       <section className={card} aria-live="polite">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-semibold">Status pemindaian <StatusBadge status={audit.status} /></h2><ExportButton status={audit.status} /></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-semibold">Status pemindaian <StatusBadge status={audit.status} /></h2><ExportButton audit={audit} sample={sample} /></div>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {([["SAST", audit.sast], ["SCA", audit.sca]] as const).map(([name, stage]) => {
             const Icon = stageIcon[stage.status];
