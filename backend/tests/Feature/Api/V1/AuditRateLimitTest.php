@@ -44,6 +44,7 @@ class AuditRateLimitTest extends TestCase
         $this->submit()
             ->assertStatus(429)
             ->assertJsonPath('error.code', 'RATE_LIMITED')
+            ->assertJsonPath('error.message', 'Batas pembuatan audit hari ini sudah tercapai (2 audit per hari). Coba lagi setelah pukul 00:00 WIB.')
             ->assertHeader('X-RateLimit-Limit', '2')
             ->assertHeader('X-RateLimit-Remaining', '0');
 

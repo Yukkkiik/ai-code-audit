@@ -45,6 +45,10 @@ class ApiExceptionRenderer
             return $this->error(...self::HTTP_ERRORS[401], status: 401);
         }
 
+        if ($e instanceof AuditLimitExceededException) {
+            return $this->error('RATE_LIMITED', 'Batas pembuatan audit hari ini sudah tercapai ('.$e->getHeaders()['X-RateLimit-Limit'].' audit per hari). Coba lagi setelah pukul 00:00 WIB.', 429, headers: $e->getHeaders());
+        }
+
         if ($e instanceof AiQuotaExceededException) {
             return $this->error('AI_QUOTA_EXCEEDED', 'Kuota AI harian Anda sudah habis. Coba lagi setelah pukul 00:00 WIB.', 429, headers: $e->getHeaders());
         }

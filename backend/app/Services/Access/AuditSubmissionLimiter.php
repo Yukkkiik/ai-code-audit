@@ -2,9 +2,9 @@
 
 namespace App\Services\Access;
 
+use App\Exceptions\AuditLimitExceededException;
 use App\Models\User;
 use Illuminate\Cache\RateLimiter;
-use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 
 /**
@@ -18,7 +18,7 @@ class AuditSubmissionLimiter
     /**
      * Memakai satu jatah dan mengembalikan kunci untuk release().
      *
-     * @throws ThrottleRequestsException jika jatah hari ini habis (jatah tidak terpakai)
+     * @throws AuditLimitExceededException jika jatah hari ini habis (jatah tidak terpakai)
      */
     public function hit(Request $request, ?User $user): string
     {
@@ -34,7 +34,7 @@ class AuditSubmissionLimiter
         if ($attempts > $max) {
             $this->limiter->decrement($key);
 
-            throw new ThrottleRequestsException('Too Many Attempts.', null, [
+            throw new AuditLimitExceededException('Too Many Attempts.', null, [
                 'Retry-After' => $this->limiter->availableIn($key),
                 'X-RateLimit-Limit' => $max,
                 'X-RateLimit-Remaining' => 0,
