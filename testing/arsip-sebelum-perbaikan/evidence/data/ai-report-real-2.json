@@ -1,0 +1,99 @@
+{
+  "test": "INT-09",
+  "audit": "01m9eq9pq3af6pax68472ac72k",
+  "finished_at": "2026-12-10T00:57:51Z",
+  "http": 201,
+  "latency_s": 151.3,
+  "body": {
+    "data": {
+      "id": 19,
+      "status": "completed",
+      "source": "llm",
+      "content": {
+        "overview": "Berdasarkan seluruh hasil yang tersedia, audit menyoroti aliran input pengguna ke sink berbahaya serta satu advisory dependensi. Temuan high perlu ditangani lebih dulu, diikuti risiko medium pada rendering, filesystem, kriptografi, dan regex.",
+        "sast": {
+          "summary": "Ditemukan 9 temuan: 4 high dan 5 medium, seluruhnya tercantum dalam data. Temuan high berpusat pada eksekusi kode dinamis, command injection, dan verifikasi TLS yang dimatikan.",
+          "priorities": [
+            {
+              "title": "Eksekusi kode dari input pengguna",
+              "reason": "eval dan new Function memproses string dari request sebagai kode, sehingga penyerang dapat menjalankan kode sembarang.",
+              "action": "Hentikan penggunaan eval/new Function; gunakan parser atau pemetaan operasi yang terbatas dan validasi input.",
+              "refs": [
+                2037,
+                2038
+              ]
+            },
+            {
+              "title": "Input dinamis ke shell dan filesystem",
+              "reason": "Perintah shell dan nama file dibentuk dari input request, membuka command injection dan path traversal.",
+              "action": "Gunakan execFile atau spawn dengan argumen tetap; validasi dan normalisasi path file sebelum diakses.",
+              "refs": [
+                2039,
+                2042
+              ]
+            },
+            {
+              "title": "Verifikasi TLS dimatikan",
+              "reason": "rejectUnauthorized: false membuat koneksi HTTPS rentan terhadap man-in-the-middle.",
+              "action": "Aktifkan verifikasi sertifikat dan gunakan CA tepercaya; jangan mematikan pemeriksaan di produksi.",
+              "refs": [
+                2040
+              ]
+            },
+            {
+              "title": "XSS melalui render HTML dinamis",
+              "reason": "innerHTML dan document.write menulis data dari query atau hash tanpa encoding.",
+              "action": "Gunakan textContent atau encoding output, dan hindari document.write untuk data dinamis.",
+              "refs": [
+                2044,
+                2045
+              ]
+            },
+            {
+              "title": "Hash lemah dan regex rawan ReDoS",
+              "reason": "MD5 dipakai untuk password, dan pola regex email berpotensi memicu ReDoS.",
+              "action": "Ganti MD5 dengan algoritma hash yang kuat untuk keperluan keamanan dan sederhanakan regex.",
+              "refs": [
+                2041,
+                2043
+              ]
+            }
+          ]
+        },
+        "sca": {
+          "summary": "Satu advisory low untuk express 4.19.2 tercatat lengkap. Tersedia fix_version 4.20.0 untuk paket tersebut.",
+          "priorities": [
+            {
+              "title": "Express rentan XSS pada response.redirect()",
+              "reason": "Advisory GHSA-qw6h-vgh9-j6wx menandai express 4.19.2 berisiko XSS melalui response.redirect().",
+              "action": "Naikkan express ke 4.20.0 sesuai fix_version, lalu uji ulang perilaku redirect.",
+              "refs": [
+                "GHSA-qw6h-vgh9-j6wx"
+              ]
+            }
+          ]
+        },
+        "next_steps": [
+          "Tetapkan validasi input dan encoding output sebagai kontrol wajib pada endpoint yang menerima data pengguna.",
+          "Tinjau ulang penggunaan API berisiko seperti eval, Function, exec, innerHTML, dan document.write di seluruh basis kode.",
+          "Lakukan pemindaian ulang dan uji integrasi setelah perbaikan dependensi express."
+        ]
+      },
+      "coverage": {
+        "sast": {
+          "findings_total": 9,
+          "findings_included": 9
+        },
+        "sca": {
+          "advisories_total": 1,
+          "advisories_included": 1,
+          "vulnerability_rows_total": 1
+        }
+      },
+      "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+      "provider": "chat_completions",
+      "model": "deepseek/deepseek-v4.1-flash:free",
+      "created_at": "2026-12-10T00:57:52Z"
+    }
+  }
+}

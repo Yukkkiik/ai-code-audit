@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-37",
+    "skenario": "OSV tidak terjangkau",
+    "input": "P4 OSV https://127.0.0.1:9 (ditolak), FX-VULN-V3",
+    "diharapkan": "sca failed/partial dengan pesan jelas; sast completed; audit selesai tanpa menggantung",
+    "status": "PASS",
+    "aktual": "audit=partial sast=completed sca=failed pesan_sca='Pemeriksaan ke OSV gagal untuk semua dependensi (OSV tidak merespons dalam batas waktu.)'; selesai dalam 4.2s (selesai 2026-12-09 22:18:11 WIB); /health=200",
+    "detail": "",
+    "durasi_s": 4.26,
+    "node": "functional/test_p4_osv_down.py::test_fun_37"
+  }
+]

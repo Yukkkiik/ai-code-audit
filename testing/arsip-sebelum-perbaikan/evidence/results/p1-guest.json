@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-41",
+    "skenario": "Batas guest",
+    "input": "P1: 3 audit dari IP yang sama (key batas harian dibersihkan dulu)",
+    "diharapkan": "ke-1 dan ke-2 202; ke-3 429 RATE_LIMITED + Retry-After; tidak ada audit/job baru",
+    "status": "PASS",
+    "aktual": "key batas dibersihkan: 12; kode=[202, 202, 429]; ke-3: RATE_LIMITED Retry-After=6127 X-RateLimit-Limit=2; audit di DB +2",
+    "detail": "",
+    "durasi_s": 0.15,
+    "node": "functional/test_p1_guest.py::test_fun_41"
+  }
+]

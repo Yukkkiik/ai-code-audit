@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-11",
+    "skenario": "Git publik valid",
+    "input": "source_type=git, URL repositori publik kecil",
+    "diharapkan": "202 -> completed, commit_sha terisi",
+    "status": "PASS",
+    "aktual": "https://github.com/gothinkster/node-express-realworld-example-app (diuji 2026-12-10 08:03:36 WIB): HTTP 202; status=completed; commit_sha=30b68e1e881462b2f4164ea09ab4c4f5699c7b0b; sast=completed sca=completed [audit beserta kueri OSV.dev selesai 2026-12-10 08:03:36 WIB]",
+    "detail": "",
+    "durasi_s": 39.41,
+    "node": "functional/test_p2_ingestion.py::test_fun_11"
+  }
+]

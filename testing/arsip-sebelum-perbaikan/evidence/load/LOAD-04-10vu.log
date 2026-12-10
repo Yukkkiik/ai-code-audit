@@ -1,0 +1,31 @@
+[2026-12-10 08:23:30,488] host-uji/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-10 08:23:30,489] host-uji/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-10 08:23:30,490] host-uji/INFO/locust.runners: Ramping to 10 users at a rate of 10.00 per second
+[2026-12-10 08:23:30,490] host-uji/INFO/locust.runners: All users spawned: {"ReadUser": 10} (10 total users)
+[2026-12-10 08:25:30,401] host-uji/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-10 08:25:30,460] host-uji/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /audits/{id}                                                                 207     0(0.00%) |     12       6      29      9 |    1.73        0.00
+GET      GET /audits/{id}/dependencies                                                     47     0(0.00%) |     13       6      26     10 |    0.39        0.00
+GET      GET /audits/{id}/findings                                                         96     0(0.00%) |     13       7      28     10 |    0.80        0.00
+GET      GET /audits/{id}/metrics                                                          53     0(0.00%) |     14       7      28     10 |    0.44        0.00
+GET      GET /audits/{id}/vulnerabilities                                                  41     0(0.00%) |     12       7      25      9 |    0.34        0.00
+GET      GET /health                                                                      101     0(0.00%) |      8       4      19      6 |    0.84        0.00
+POST     POST /audits                                                                      54     0(0.00%) |     19       8      34     17 |    0.45        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       599     0(0.00%) |     13       4      34      9 |    5.01        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /audits/{id}                                                                        9     13     19     20     22     23     25     28     29     29     29    207
+GET      GET /audits/{id}/dependencies                                                          10     16     18     19     23     24     26     26     26     26     26     47
+GET      GET /audits/{id}/findings                                                              10     17     20     21     24     25     26     28     28     28     28     96
+GET      GET /audits/{id}/metrics                                                               10     16     22     23     24     28     28     28     28     28     28     53
+GET      GET /audits/{id}/vulnerabilities                                                        9     15     20     21     22     22     25     25     25     25     25     41
+GET      GET /health                                                                             6      9     14     14     15     16     18     19     19     19     19    101
+POST     POST /audits                                                                           17     26     27     27     30     34     34     34     34     34     34     54
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              9     14     19     20     23     26     29     30     34     34     34    599
+

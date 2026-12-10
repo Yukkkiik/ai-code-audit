@@ -1,0 +1,11 @@
+baseline {'jumlah': 5, 'status': {'completed': 5}, 'antre_sampai_selesai_dtk': {'rata2': 1.6, 'median': 2, 'p95': 2, 'maks': 2}, 'pemrosesan_dtk': {'rata2': 1.4, 'median': 1, 'p95': 2, 'maks': 2}}
+LOAD-01 req 298 gagal 0 p95 28 antrean_maks 0 kuras 0.0
+LOAD-02 req 587 gagal 0 p95 26 antrean_maks 0 kuras 0.0
+LOAD-03 req 1504 gagal 0 p95 25 antrean_maks 0 kuras 0.0
+LOAD-04-5vu req 299 gagal 0 p95 28 antrean_maks 1 kuras 0.0
+LOAD-04-10vu req 599 gagal 0 p95 26 antrean_maks 3 kuras 0.0
+LOAD-04-25vu req 1519 gagal 0 p95 11 antrean_maks 42 kuras 58.8
+LOAD-05-25vu req 1502 gagal 0 p95 24 antrean_maks 0 kuras 0.0
+LOAD-05-50vu req 2996 gagal 0 p95 23 antrean_maks 0 kuras 0.0
+LOAD-05-75vu req 4523 gagal 0 p95 21 antrean_maks 0 kuras 0.0
+LOAD-07 req 298 gagal 0 p95 23 antrean_maks 2 kuras 0.0

@@ -1,0 +1,16 @@
+server+worker hidup (profil P2)
+frontend hidup
+== p4-int
+.........                                                                [100%]
+9 passed in 337.34s (0:05:37)
+== p4-fun11
+.                                                                        [100%]
+1 passed in 39.45s
+server+worker hidup (profil P1)
+== p4-redis
+.                                                                        [100%]
+1 passed in 1.27s
+server+worker hidup (profil P4)
+== p4-osvdown
+.                                                                        [100%]
+1 passed in 19.55s

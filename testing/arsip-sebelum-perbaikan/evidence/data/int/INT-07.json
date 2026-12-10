@@ -1,0 +1,44 @@
+{
+  "audit": {
+    "id": "01m9eq9er2ynxej4sgnr8w4xsw",
+    "source_type": "zip",
+    "repository_name": "FX-VULN-V3",
+    "repository_url": null,
+    "commit_sha": null,
+    "status": "completed",
+    "sast": {
+      "status": "completed",
+      "error": "0 temuan (Semgrep 0, ESLint 0) pada 1 file. Skor kesehatan 94."
+    },
+    "sca": {
+      "status": "completed",
+      "error": "5 dependensi diperiksa ke OSV; 16 advisori ditemukan."
+    },
+    "health_score": 94,
+    "health_category": "good",
+    "summary": {
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "dependencies_total": 5,
+      "dependencies_unresolved": 0,
+      "vulnerabilities_total": 16
+    },
+    "error": null,
+    "queued_at": "2026-12-10T00:57:40Z",
+    "started_at": "2026-12-10T00:57:41Z",
+    "finished_at": "2026-12-10T00:57:48Z",
+    "created_at": "2026-12-10T00:57:40Z"
+  },
+  "mulai": "2026-12-10 07:57:40 WIB",
+  "detik_upload_sampai_final": 7.9,
+  "osv_status": {
+    "queried": "5"
+  },
+  "baris_vulnerabilities": 16,
+  "osv_id_unik": 16
+}

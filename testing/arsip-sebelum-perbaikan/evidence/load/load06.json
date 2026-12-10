@@ -1,0 +1,54 @@
+{
+ "mulai": "2026-12-10 08:39:54 WIB",
+ "putaran": [
+  {
+   "putaran": 1,
+   "worker": 1,
+   "rata2_dtk": 8.24,
+   "maks_dtk": 14.15,
+   "total_batch_dtk": 14.36,
+   "completed": 10
+  },
+  {
+   "putaran": 1,
+   "worker": 2,
+   "rata2_dtk": 5.03,
+   "maks_dtk": 8.17,
+   "total_batch_dtk": 8.41,
+   "completed": 10
+  },
+  {
+   "putaran": 2,
+   "worker": 1,
+   "rata2_dtk": 8.31,
+   "maks_dtk": 14.26,
+   "total_batch_dtk": 14.47,
+   "completed": 10
+  },
+  {
+   "putaran": 2,
+   "worker": 2,
+   "rata2_dtk": 4.82,
+   "maks_dtk": 8.01,
+   "total_batch_dtk": 8.24,
+   "completed": 10
+  },
+  {
+   "putaran": 3,
+   "worker": 1,
+   "rata2_dtk": 8.26,
+   "maks_dtk": 14.18,
+   "total_batch_dtk": 14.39,
+   "completed": 10
+  },
+  {
+   "putaran": 3,
+   "worker": 2,
+   "rata2_dtk": 4.81,
+   "maks_dtk": 7.94,
+   "total_batch_dtk": 8.18,
+   "completed": 10
+  }
+ ],
+ "selesai": "2026-12-10 08:41:27 WIB"
+}

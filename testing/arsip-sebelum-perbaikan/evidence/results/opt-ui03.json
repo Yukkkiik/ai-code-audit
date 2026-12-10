@@ -1,0 +1,13 @@
+[
+  {
+    "id": "UI-03",
+    "skenario": "Validasi sisi klien",
+    "input": "pilih berkas bukan .zip dan ZIP 52428801 byte di form",
+    "diharapkan": "pesan kesalahan tampil; tidak ada request audit",
+    "status": "PASS",
+    "aktual": "ZIP-EKSTENSI-SALAH.txt: pesan 'Berkas harus berekstensi .zip.' tampil; tombol disabled=true; request /api/v1/audits=0; evidence/ui/UI-03-ekstensi.png ; ZIP-50MB-PLUS-1.zip: pesan 'Ukuran berkas melebihi 50 MB.' tampil; tombol disabled=true; request /api/v1/audits=0; evidence/ui/UI-03-ukuran.png ; audit di DB 110->110",
+    "detail": "",
+    "durasi_s": 2.42,
+    "node": "functional/test_ui.py::test_ui_03"
+  }
+]

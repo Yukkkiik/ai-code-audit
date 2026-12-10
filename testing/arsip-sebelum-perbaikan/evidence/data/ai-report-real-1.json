@@ -1,0 +1,139 @@
+{
+  "audit": "01m9dnr8q1dwcq9xnmh3gen6na",
+  "finished_at": "2026-12-09T15:12:05Z",
+  "http": 201,
+  "latency_s": 142.7,
+  "body": {
+    "data": {
+      "id": 17,
+      "status": "completed",
+      "source": "llm",
+      "content": {
+        "overview": "Audit ini mencakup seluruh hasil yang tersedia: 9 temuan SAST (4 high, 5 medium) dan 16 advisory SCA (1 critical, 9 high, 5 medium, 1 low). Risiko terbesar ada pada eksekusi kode dari input pengguna, command injection, dan dependensi usang seperti minimist serta lodash. Daftar ini bukan jaminan bahwa bagian lain proyek bebas masalah.",
+        "sast": {
+          "summary": "Empat temuan high terpusat pada eksekusi kode/command dinamis dan TLS yang tidak diverifikasi; lima temuan medium mencakup XSS, path traversal, hash lemah, dan regex tidak aman.",
+          "priorities": [
+            {
+              "title": "Eksekusi kode dari input pengguna",
+              "reason": "eval() dan new Function() di src/inject.js memakai input request sebagai kode, sehingga penyerang dapat menjalankan kode sembarang.",
+              "action": "Hapus penggunaan eval/new Function dan ganti dengan pemetaan atau parser yang tidak mengeksekusi string masukan.",
+              "refs": [
+                1476,
+                1477
+              ]
+            },
+            {
+              "title": "Command injection pada child_process",
+              "reason": "exec() menyusun perintah shell dari parameter request sehingga penyerang dapat menyisipkan perintah tambahan.",
+              "action": "Gunakan execFile/spawn tanpa shell dan validasi nilai host terhadap daftar yang diizinkan.",
+              "refs": [
+                1478
+              ]
+            },
+            {
+              "title": "Verifikasi TLS dimatikan",
+              "reason": "rejectUnauthorized: false mematikan pemeriksaan sertifikat sehingga koneksi rentan man-in-the-middle.",
+              "action": "Aktifkan kembali verifikasi sertifikat dan gunakan CA yang tepercaya.",
+              "refs": [
+                1479
+              ]
+            },
+            {
+              "title": "XSS melalui innerHTML dan document.write",
+              "reason": "Nilai dari query dan location.hash ditulis langsung ke DOM sehingga skrip penyerang dapat dieksekusi di browser korban.",
+              "action": "Gunakan textContent atau escaping/encoding yang tepat sebelum menyisipkan data ke halaman.",
+              "refs": [
+                1483,
+                1484
+              ]
+            },
+            {
+              "title": "Path traversal pada pembacaan file",
+              "reason": "fs.readFile memakai nama file dari query tanpa pembatasan sehingga penyerang dapat mengarahkan ke path lain.",
+              "action": "Batasi pembacaan pada direktori tertentu dan tolak nama yang mengandung pemisah path atau pola naik direktori.",
+              "refs": [
+                1481
+              ]
+            }
+          ]
+        },
+        "sca": {
+          "summary": "Enam belas advisory tersebar pada lima paket, dengan satu critical pada minimist dan sembilan high pada lodash, minimatch, jsonwebtoken, dan node-fetch.",
+          "priorities": [
+            {
+              "title": "Prototype pollution pada minimist",
+              "reason": "Versi terpasang 1.2.0 memiliki advisory critical dan medium terkait prototype pollution. Tersedia fix_version 1.2.6 untuk paket ini.",
+              "action": "Perbarui minimist ke versi perbaikan yang tersedia dan periksa kembali pemakaian parsing argumen.",
+              "refs": [
+                "GHSA-xvch-5gv4-984h",
+                "GHSA-vh95-rmgr-6w4m"
+              ]
+            },
+            {
+              "title": "Kerentanan berlapis pada lodash",
+              "reason": "Versi terpasang 4.17.15 memiliki advisory high untuk command injection, prototype pollution, dan code injection, serta advisory medium. Tersedia fix_version 4.18.0 untuk paket ini.",
+              "action": "Perbarui lodash ke versi perbaikan yang tersedia dan hindari pemakaian template dengan kunci masukan tak tepercaya.",
+              "refs": [
+                "GHSA-35jh-r3h4-6jhm",
+                "GHSA-p6mc-m468-83gw",
+                "GHSA-r5fr-rjxr-66jc",
+                "GHSA-29mw-wpgm-hmr9",
+                "GHSA-xxjr-mmjv-4gpg"
+              ]
+            },
+            {
+              "title": "Validasi token lemah pada jsonwebtoken",
+              "reason": "Versi terpasang 8.5.1 memiliki advisory high dan medium terkait tipe kunci serta algoritma default pada verifikasi token. Tersedia fix_version 9.0.0 untuk paket ini.",
+              "action": "Perbarui jsonwebtoken ke versi perbaikan yang tersedia dan selalu tentukan algoritma yang diizinkan saat verifikasi.",
+              "refs": [
+                "GHSA-8cf7-32gw-wr33",
+                "GHSA-hjrf-2m68-5959",
+                "GHSA-qwph-4952-7xr6"
+              ]
+            },
+            {
+              "title": "ReDoS pada minimatch",
+              "reason": "Versi terpasang 3.0.4 memiliki empat advisory high berupa ReDoS pada pola glob tertentu. Tersedia fix_version 3.1.4 untuk paket ini.",
+              "action": "Perbarui minimatch ke versi perbaikan yang tersedia dan hindari pola glob yang sangat kompleks dari masukan pengguna.",
+              "refs": [
+                "GHSA-23c5-xmqv-rm74",
+                "GHSA-3ppc-4f35-3m26",
+                "GHSA-7r86-cg39-jmmj",
+                "GHSA-f8q6-p94x-37v3"
+              ]
+            },
+            {
+              "title": "Kebocoran header dan batas ukuran pada node-fetch",
+              "reason": "Versi terpasang 2.6.0 meneruskan header sensitif ke situs tak tepercaya saat redirect dan mengabaikan opsi size. Tersedia fix_version 2.6.7 untuk paket ini.",
+              "action": "Perbarui node-fetch ke versi perbaikan yang tersedia dan tinjau ulang pemakaian redirect pada permintaan keluar.",
+              "refs": [
+                "GHSA-r683-j2x4-v87g",
+                "GHSA-w7rc-rwvf-8q5r"
+              ]
+            }
+          ]
+        },
+        "next_steps": [
+          "Perbaiki temuan high pada src/inject.js dan src/net.js terlebih dahulu karena berdampak langsung pada eksekusi kode dan kerahasiaan koneksi.",
+          "Jadwalkan pembaruan dependensi minimist, lodash, jsonwebtoken, minimatch, dan node-fetch ke fix_version yang tersedia, lalu jalankan ulang pemindaian.",
+          "Tambahkan validasi masukan terpusat untuk parameter request yang dipakai pada file, shell, dan DOM."
+        ]
+      },
+      "coverage": {
+        "sast": {
+          "findings_total": 9,
+          "findings_included": 9
+        },
+        "sca": {
+          "advisories_total": 16,
+          "advisories_included": 16,
+          "vulnerability_rows_total": 16
+        }
+      },
+      "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+      "provider": "chat_completions",
+      "model": "deepseek/deepseek-v4.1-flash:free",
+      "created_at": "2026-12-09T15:12:05Z"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "health 200 dan ok": {
+    "ok": true,
+    "detail": "{\"data\":{\"status\":\"ok\",\"checks\":{\"database\":\"ok\",\"redis\":\"ok\"},\"time\":\"2026-12-09T15:00:45Z\"}}"
+  },
+  "POST /audits 202": {
+    "ok": true,
+    "detail": "202 dalam 0.08s"
+  },
+  "status awal queued": {
+    "ok": true,
+    "detail": "queued"
+  },
+  "worker memproses job sampai final": {
+    "ok": true,
+    "detail": "queued -> scanning -> completed ; sast=completed sca=completed"
+  },
+  "hasil SAST terbaca": {
+    "ok": true,
+    "detail": "9 temuan, tools=['eslint:completed', 'semgrep:completed']"
+  },
+  "make_session.php": {
+    "ok": true,
+    "detail": "ok"
+  },
+  "sesi user uji -> /auth/me 200": {
+    "ok": true,
+    "detail": "200 {\"data\":{\"id\":130,\"name\":\"Pengguna Uji\",\"email\":\"smoke@example.test\",\"avatar_url\":null,\"ai_quota\":{\"limit\":10,\"used\":0,\""
+  }
+}

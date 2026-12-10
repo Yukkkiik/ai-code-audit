@@ -1,0 +1,39 @@
+diff --git a/backend/app/Models/AuditScan.php b/backend/app/Models/AuditScan.php
+index e787411..b05e032 100644
+--- a/backend/app/Models/AuditScan.php
++++ b/backend/app/Models/AuditScan.php
+@@ -55,6 +55,14 @@ public function uniqueIds(): array
+         return ['public_id'];
+     }
+ 
++    /**
++     * ID audit di URL = ULID huruf kecil (API_CONTRACT §2.3); collation DB tidak peka huruf besar-kecil.
++     */
++    public function resolveRouteBinding($value, $field = null): ?Model
++    {
++        return $value === strtolower((string) $value) ? parent::resolveRouteBinding($value, $field) : null;
++    }
++
+     /**
+      * @return array<string, string>
+      */
+diff --git a/backend/tests/Feature/Api/V1/ShowAuditTest.php b/backend/tests/Feature/Api/V1/ShowAuditTest.php
+index 982d254..ecbac5d 100644
+--- a/backend/tests/Feature/Api/V1/ShowAuditTest.php
++++ b/backend/tests/Feature/Api/V1/ShowAuditTest.php
+@@ -54,6 +54,15 @@ public function test_response_never_exposes_internal_identifiers(): void
+             ->assertDontSee('"id":'.$audit->id.',', false);
+     }
+ 
++    public function test_uppercase_audit_id_gets_not_found(): void
++    {
++        [$audit, $token] = $this->guestAudit();
++
++        $this->getJson('/api/v1/audits/'.strtoupper($audit->public_id), ['X-Guest-Token' => $token])
++            ->assertNotFound()
++            ->assertJsonPath('error.code', 'NOT_FOUND');
++    }
++
+     public function test_guest_with_wrong_or_missing_token_gets_not_found(): void
+     {
+         [$audit] = $this->guestAudit();

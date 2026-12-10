@@ -1,0 +1,180 @@
+{
+  "FX-VULN-V2": {
+    "audit": "01m9est9jmpyathferd3c0y70x",
+    "audit_selesai": "2026-12-10T01:41:57Z",
+    "kueri_langsung": "2026-12-10 08:41:57 WIB",
+    "paket": [
+      {
+        "paket": "jsonwebtoken@8.5.1",
+        "sistem": [
+          "GHSA-8cf7-32gw-wr33",
+          "GHSA-hjrf-2m68-5959",
+          "GHSA-qwph-4952-7xr6"
+        ],
+        "osv_langsung": [
+          "GHSA-8cf7-32gw-wr33",
+          "GHSA-hjrf-2m68-5959",
+          "GHSA-qwph-4952-7xr6"
+        ],
+        "sama": 3,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "lodash@4.17.15",
+        "sistem": [
+          "GHSA-29mw-wpgm-hmr9",
+          "GHSA-35jh-r3h4-6jhm",
+          "GHSA-p6mc-m468-83gw",
+          "GHSA-r5fr-rjxr-66jc",
+          "GHSA-xxjr-mmjv-4gpg"
+        ],
+        "osv_langsung": [
+          "GHSA-29mw-wpgm-hmr9",
+          "GHSA-35jh-r3h4-6jhm",
+          "GHSA-p6mc-m468-83gw",
+          "GHSA-r5fr-rjxr-66jc",
+          "GHSA-xxjr-mmjv-4gpg"
+        ],
+        "sama": 5,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "minimatch@3.0.4",
+        "sistem": [
+          "GHSA-23c5-xmqv-rm74",
+          "GHSA-3ppc-4f35-3m26",
+          "GHSA-7r86-cg39-jmmj",
+          "GHSA-f8q6-p94x-37v3"
+        ],
+        "osv_langsung": [
+          "GHSA-23c5-xmqv-rm74",
+          "GHSA-3ppc-4f35-3m26",
+          "GHSA-7r86-cg39-jmmj",
+          "GHSA-f8q6-p94x-37v3"
+        ],
+        "sama": 4,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "minimist@1.2.0",
+        "sistem": [
+          "GHSA-vh95-rmgr-6w4m",
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "osv_langsung": [
+          "GHSA-vh95-rmgr-6w4m",
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "sama": 2,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "node-fetch@2.6.0",
+        "sistem": [
+          "GHSA-r683-j2x4-v87g",
+          "GHSA-w7rc-rwvf-8q5r"
+        ],
+        "osv_langsung": [
+          "GHSA-r683-j2x4-v87g",
+          "GHSA-w7rc-rwvf-8q5r"
+        ],
+        "sama": 2,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      }
+    ]
+  },
+  "FX-VULN-V3": {
+    "audit": "01m9estmm1d4gg642fkjgav7s6",
+    "audit_selesai": "2026-12-10T01:42:08Z",
+    "kueri_langsung": "2026-12-10 08:42:08 WIB",
+    "paket": [
+      {
+        "paket": "jsonwebtoken@8.5.1",
+        "sistem": [
+          "GHSA-8cf7-32gw-wr33",
+          "GHSA-hjrf-2m68-5959",
+          "GHSA-qwph-4952-7xr6"
+        ],
+        "osv_langsung": [
+          "GHSA-8cf7-32gw-wr33",
+          "GHSA-hjrf-2m68-5959",
+          "GHSA-qwph-4952-7xr6"
+        ],
+        "sama": 3,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "lodash@4.17.15",
+        "sistem": [
+          "GHSA-29mw-wpgm-hmr9",
+          "GHSA-35jh-r3h4-6jhm",
+          "GHSA-p6mc-m468-83gw",
+          "GHSA-r5fr-rjxr-66jc",
+          "GHSA-xxjr-mmjv-4gpg"
+        ],
+        "osv_langsung": [
+          "GHSA-29mw-wpgm-hmr9",
+          "GHSA-35jh-r3h4-6jhm",
+          "GHSA-p6mc-m468-83gw",
+          "GHSA-r5fr-rjxr-66jc",
+          "GHSA-xxjr-mmjv-4gpg"
+        ],
+        "sama": 5,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "minimatch@3.0.4",
+        "sistem": [
+          "GHSA-23c5-xmqv-rm74",
+          "GHSA-3ppc-4f35-3m26",
+          "GHSA-7r86-cg39-jmmj",
+          "GHSA-f8q6-p94x-37v3"
+        ],
+        "osv_langsung": [
+          "GHSA-23c5-xmqv-rm74",
+          "GHSA-3ppc-4f35-3m26",
+          "GHSA-7r86-cg39-jmmj",
+          "GHSA-f8q6-p94x-37v3"
+        ],
+        "sama": 4,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "minimist@1.2.0",
+        "sistem": [
+          "GHSA-vh95-rmgr-6w4m",
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "osv_langsung": [
+          "GHSA-vh95-rmgr-6w4m",
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "sama": 2,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      },
+      {
+        "paket": "node-fetch@2.6.0",
+        "sistem": [
+          "GHSA-r683-j2x4-v87g",
+          "GHSA-w7rc-rwvf-8q5r"
+        ],
+        "osv_langsung": [
+          "GHSA-r683-j2x4-v87g",
+          "GHSA-w7rc-rwvf-8q5r"
+        ],
+        "sama": 2,
+        "hanya_sistem": [],
+        "hanya_osv": []
+      }
+    ]
+  }
+}

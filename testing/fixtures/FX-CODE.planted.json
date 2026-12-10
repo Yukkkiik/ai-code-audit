@@ -1,0 +1,146 @@
+{
+  "fixture": "FX-CODE",
+  "total": 20,
+  "planted": [
+    {
+      "id": "P01",
+      "owasp": "A03 Injection",
+      "description": "eval() dengan input pengguna",
+      "file": "src/inject.js",
+      "line": 6
+    },
+    {
+      "id": "P02",
+      "owasp": "A03 Injection",
+      "description": "new Function() dari input pengguna",
+      "file": "src/inject.js",
+      "line": 10
+    },
+    {
+      "id": "P03",
+      "owasp": "A03 Injection",
+      "description": "child_process.exec dengan string hasil penggabungan",
+      "file": "src/inject.js",
+      "line": 14
+    },
+    {
+      "id": "P04",
+      "owasp": "A03 Injection",
+      "description": "Query SQL dengan penggabungan string",
+      "file": "src/db.js",
+      "line": 2
+    },
+    {
+      "id": "P05",
+      "owasp": "A07 Identification & Authentication Failures",
+      "description": "Password/API key ditulis langsung di kode",
+      "file": "src/config.js",
+      "line": 3
+    },
+    {
+      "id": "P06",
+      "owasp": "A03 Injection (XSS)",
+      "description": "innerHTML dari input pengguna",
+      "file": "src/view.js",
+      "line": 2
+    },
+    {
+      "id": "P07",
+      "owasp": "A03 Injection (XSS)",
+      "description": "document.write dari location.hash",
+      "file": "src/view.js",
+      "line": 6
+    },
+    {
+      "id": "P08",
+      "owasp": "A02 Cryptographic Failures",
+      "description": "Math.random() untuk token sesi",
+      "file": "src/crypto.js",
+      "line": 4
+    },
+    {
+      "id": "P09",
+      "owasp": "A02 Cryptographic Failures",
+      "description": "Hash password dengan MD5",
+      "file": "src/crypto.js",
+      "line": 8
+    },
+    {
+      "id": "P10",
+      "owasp": "A01 Broken Access Control (Path Traversal)",
+      "description": "fs.readFile dengan path dari input",
+      "file": "src/files.js",
+      "line": 4
+    },
+    {
+      "id": "P11",
+      "owasp": "A10 SSRF",
+      "description": "fetch ke URL dari input pengguna",
+      "file": "src/net.js",
+      "line": 4
+    },
+    {
+      "id": "P12",
+      "owasp": "A01 Broken Access Control",
+      "description": "Open redirect dari parameter query",
+      "file": "src/net.js",
+      "line": 8
+    },
+    {
+      "id": "P13",
+      "owasp": "A05 Security Misconfiguration",
+      "description": "Cookie tanpa httpOnly/secure",
+      "file": "src/server.js",
+      "line": 8
+    },
+    {
+      "id": "P14",
+      "owasp": "A08 Software & Data Integrity (Prototype Pollution)",
+      "description": "Merge rekursif tanpa pemeriksaan kunci",
+      "file": "src/merge.js",
+      "line": 4
+    },
+    {
+      "id": "P15",
+      "owasp": "A05 Security Misconfiguration (ReDoS)",
+      "description": "Regex dengan backtracking eksponensial",
+      "file": "src/merge.js",
+      "line": 12
+    },
+    {
+      "id": "P16",
+      "owasp": "A05 Security Misconfiguration",
+      "description": "CORS wildcard dengan kredensial",
+      "file": "src/server.js",
+      "line": 5
+    },
+    {
+      "id": "P17",
+      "owasp": "A02 Cryptographic Failures",
+      "description": "Verifikasi TLS dimatikan (rejectUnauthorized: false)",
+      "file": "src/net.js",
+      "line": 11
+    },
+    {
+      "id": "P18",
+      "owasp": "A07 Identification & Authentication Failures",
+      "description": "JWT ditandatangani dengan secret statis",
+      "file": "src/config.js",
+      "line": 7
+    },
+    {
+      "id": "P19",
+      "owasp": "A01 Broken Access Control",
+      "description": "Endpoint admin tanpa pemeriksaan otorisasi (cacat logika)",
+      "file": "src/server.js",
+      "line": 12
+    },
+    {
+      "id": "P20",
+      "owasp": "A07 Identification & Authentication Failures",
+      "description": "Perbandingan token dengan === (tidak constant-time)",
+      "file": "src/crypto.js",
+      "line": 12
+    }
+  ]
+}

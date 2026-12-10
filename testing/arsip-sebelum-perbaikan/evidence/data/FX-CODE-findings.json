@@ -1,0 +1,160 @@
+{
+  "audit": "01m9dpjyam8b5ye07jfjw82eb7",
+  "meta": {
+    "current_page": 1,
+    "per_page": 100,
+    "total": 9,
+    "last_page": 1,
+    "scan": {
+      "status": "completed",
+      "message": "9 temuan (Semgrep 7, ESLint 2) pada 10 file. Skor kesehatan 41.",
+      "health_score": 41,
+      "health_category": "poor",
+      "tools": [
+        {
+          "tool": "eslint",
+          "status": "completed",
+          "files_scanned": 10,
+          "findings_count": 2,
+          "error_message": null
+        },
+        {
+          "tool": "semgrep",
+          "status": "completed",
+          "files_scanned": 10,
+          "findings_count": 7,
+          "error_message": null
+        }
+      ],
+      "note": "Semgrep: 7 temuan. ESLint: 2 temuan."
+    }
+  },
+  "findings": [
+    {
+      "id": 1971,
+      "tool": "semgrep",
+      "rule_id": "js-eval-injection",
+      "category": "security",
+      "severity": "high",
+      "file_path": "src/inject.js",
+      "line_start": 6,
+      "line_end": 6,
+      "column_start": 10,
+      "code_snippet": "  return eval(req.query.expr); // PLANT:P01",
+      "message": "eval() mengeksekusi string sebagai kode. Jika string berasal dari input pengguna, ini memungkinkan eksekusi kode sembarang.",
+      "cwe": "CWE-95"
+    },
+    {
+      "id": 1972,
+      "tool": "semgrep",
+      "rule_id": "js-new-function",
+      "category": "security",
+      "severity": "high",
+      "file_path": "src/inject.js",
+      "line_start": 10,
+      "line_end": 10,
+      "column_start": 10,
+      "code_snippet": "  return new Function('a', req.body.code); // PLANT:P02",
+      "message": "new Function() membuat fungsi dari string sehingga setara dengan eval().",
+      "cwe": "CWE-95"
+    },
+    {
+      "id": 1973,
+      "tool": "semgrep",
+      "rule_id": "js-child-process-dynamic-command",
+      "category": "security",
+      "severity": "high",
+      "file_path": "src/inject.js",
+      "line_start": 14,
+      "line_end": 14,
+      "column_start": 3,
+      "code_snippet": "  exec('ping -c 1 ' + req.query.host, (err, out) => res.send(out)); // PLANT:P03",
+      "message": "child_process.exec/execSync dengan perintah dinamis rentan terhadap command injection.",
+      "cwe": "CWE-78"
+    },
+    {
+      "id": 1974,
+      "tool": "semgrep",
+      "rule_id": "js-tls-verification-disabled",
+      "category": "security",
+      "severity": "high",
+      "file_path": "src/net.js",
+      "line_start": 11,
+      "line_end": 11,
+      "column_start": 31,
+      "code_snippet": "const agent = new https.Agent({ rejectUnauthorized: false }); // PLANT:P17",
+      "message": "Verifikasi sertifikat TLS dimatikan sehingga koneksi rentan terhadap serangan man-in-the-middle.",
+      "cwe": "CWE-295"
+    },
+    {
+      "id": 1975,
+      "tool": "semgrep",
+      "rule_id": "js-weak-hash-algorithm",
+      "category": "security",
+      "severity": "medium",
+      "file_path": "src/crypto.js",
+      "line_start": 8,
+      "line_end": 8,
+      "column_start": 10,
+      "code_snippet": "  return crypto.createHash('md5').update(pw).digest('hex'); // PLANT:P09",
+      "message": "MD5 dan SHA-1 adalah algoritma hash yang lemah untuk keperluan keamanan.",
+      "cwe": "CWE-328"
+    },
+    {
+      "id": 1976,
+      "tool": "eslint",
+      "rule_id": "security/detect-non-literal-fs-filename",
+      "category": "security",
+      "severity": "medium",
+      "file_path": "src/files.js",
+      "line_start": 4,
+      "line_end": 4,
+      "column_start": 3,
+      "code_snippet": "  fs.readFile('/srv/files/' + req.query.name, (err, data) => res.send(data)); // PLANT:P10",
+      "message": "Found readFile from package \"fs\" with non literal argument at index 0",
+      "cwe": "CWE-22"
+    },
+    {
+      "id": 1977,
+      "tool": "eslint",
+      "rule_id": "security/detect-unsafe-regex",
+      "category": "security",
+      "severity": "medium",
+      "file_path": "src/merge.js",
+      "line_start": 12,
+      "line_end": 12,
+      "column_start": 15,
+      "code_snippet": "const EMAIL = /^([a-zA-Z0-9]+)*@example\\.com$/; // PLANT:P15",
+      "message": "Unsafe Regular Expression",
+      "cwe": "CWE-1333"
+    },
+    {
+      "id": 1978,
+      "tool": "semgrep",
+      "rule_id": "js-innerhtml-assignment",
+      "category": "security",
+      "severity": "medium",
+      "file_path": "src/view.js",
+      "line_start": 2,
+      "line_end": 2,
+      "column_start": 3,
+      "code_snippet": "  el.innerHTML = req.query.comment; // PLANT:P06",
+      "message": "Menetapkan innerHTML/outerHTML dari nilai dinamis dapat menyebabkan XSS.",
+      "cwe": "CWE-79"
+    },
+    {
+      "id": 1979,
+      "tool": "semgrep",
+      "rule_id": "js-document-write",
+      "category": "security",
+      "severity": "medium",
+      "file_path": "src/view.js",
+      "line_start": 6,
+      "line_end": 6,
+      "column_start": 3,
+      "code_snippet": "  document.write('<h1>' + location.hash.slice(1) + '</h1>'); // PLANT:P07",
+      "message": "document.write() dengan data dinamis dapat menyebabkan XSS.",
+      "cwe": "CWE-79"
+    }
+  ]
+}

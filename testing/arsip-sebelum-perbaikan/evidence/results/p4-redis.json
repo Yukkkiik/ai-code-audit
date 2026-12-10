@@ -1,0 +1,13 @@
+[
+  {
+    "id": "INT-03",
+    "skenario": "Rate limit dan kuota tersimpan",
+    "input": "P1: satu audit guest, lalu periksa Redis DB 6 dan ai_usage_logs",
+    "diharapkan": "key audit-submit dengan TTL ~ sisa hari, tanpa IP mentah; kuota AI di tabel ai_usage_logs",
+    "status": "PASS",
+    "aktual": "key DB6=['ai-code-security-audit-platform-database-ai-code-security-audit-platform-cache-audit-submit:guest:3d62949f36ee9baff12ba03e046ca17847274e07dd1a4931f3160b4f81a9f472:2026-12-10', 'ai-code-security-audit-platform-database-ai-code-security-audit-platform-cache-audit-submit:guest:3d62949f36ee9baff12ba03e046ca17847274e07dd1a4931f3160b4f81a9f472:2026-12-10:timer']; TTL=[57381, 57381] dtk, sisa hari WIB=57380 dtk; nilai hitungan=['1']; key memuat IP mentah=tidak ada; ai_usage_logs user INT-09 (tanggal,request,success,failed)='2026-12-10\\t1\\t1\\t0'",
+    "detail": "",
+    "durasi_s": 1.23,
+    "node": "integration/test_p4_int_redis.py::test_int_03"
+  }
+]

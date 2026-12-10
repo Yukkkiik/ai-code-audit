@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "id": "01m9eqmedmn5e4m8jxkpxwz022",
+    "source_type": "zip",
+    "repository_name": "FX-VULN-V3",
+    "repository_url": null,
+    "commit_sha": null,
+    "status": "partial",
+    "sast": {
+      "status": "completed",
+      "error": "0 temuan (Semgrep 0, ESLint 0) pada 1 file. Skor kesehatan 94."
+    },
+    "sca": {
+      "status": "failed",
+      "error": "Pemeriksaan ke OSV gagal untuk semua dependensi (OSV tidak merespons dalam batas waktu.)"
+    },
+    "health_score": 94,
+    "health_category": "good",
+    "summary": {
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "dependencies_total": null,
+      "dependencies_unresolved": null,
+      "vulnerabilities_total": null
+    },
+    "error": null,
+    "queued_at": "2026-12-10T01:03:40Z",
+    "started_at": "2026-12-10T01:03:41Z",
+    "finished_at": "2026-12-10T01:03:59Z",
+    "created_at": "2026-12-10T01:03:40Z"
+  },
+  "detik": 19.5,
+  "log": [
+    "[2026-12-10 01:03:48] local.WARNING: OsvClient: percobaan gagal, akan dicoba ulang. {\"reason\":\"timeout\",\"status\":null,\"attempt\":1,\"batch\":0,\"round\":1} ",
+    "[2026-12-10 01:03:53] local.WARNING: OsvClient: percobaan gagal, akan dicoba ulang. {\"reason\":\"timeout\",\"status\":null,\"attempt\":2,\"batch\":0,\"round\":1} ",
+    "[2026-12-10 01:03:59] local.WARNING: OsvClient: batch gagal. {\"reason\":\"timeout\",\"status\":null,\"attempt\":3,\"batch\":0,\"round\":1} "
+  ],
+  "dependencies_osv_status": "failed\t5",
+  "health": 200
+}

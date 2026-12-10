@@ -1,0 +1,97 @@
+{
+  "test": "ACC-03",
+  "audit": "01m9esvbdhyy1xdcavkj9fcy11",
+  "finished_at": "2026-12-10T01:42:31Z",
+  "http": 201,
+  "latency_s": 82.5,
+  "body": {
+    "data": {
+      "id": 24,
+      "status": "completed",
+      "source": "llm",
+      "content": {
+        "overview": "Berdasarkan 16 advisory SCA yang tercantum dan 0 temuan SAST yang dilaporkan, terdapat 1 critical, 9 high, 5 medium, dan 1 low pada dependensi. Paket yang perlu diprioritaskan adalah minimist, lodash, jsonwebtoken, minimatch, dan node-fetch. Daftar SAST yang kosong tidak berarti aplikasi aman.",
+        "sast": {
+          "summary": "Tidak ada temuan SAST yang tercantum pada data ini; daftar kosong tidak menjamin tidak adanya masalah.",
+          "priorities": []
+        },
+        "sca": {
+          "summary": "Terdapat 16 advisory dependensi yang tercantum, dengan satu critical dan sembilan high yang perlu segera ditangani.",
+          "priorities": [
+            {
+              "title": "minimist: prototype pollution",
+              "reason": "Versi 1.2.0 memiliki advisory critical dan medium terkait prototype pollution.",
+              "action": "Perbarui minimist ke versi 1.2.6 yang tercantum sebagai fix_version.",
+              "refs": [
+                "GHSA-xvch-5gv4-984h",
+                "GHSA-vh95-rmgr-6w4m"
+              ]
+            },
+            {
+              "title": "lodash: injeksi dan prototype pollution",
+              "reason": "Versi 4.17.15 terpengaruh beberapa advisory high termasuk command injection, code injection, dan prototype pollution.",
+              "action": "Perbarui lodash ke versi 4.18.0 yang tercantum sebagai fix_version.",
+              "refs": [
+                "GHSA-35jh-r3h4-6jhm",
+                "GHSA-p6mc-m468-83gw",
+                "GHSA-r5fr-rjxr-66jc",
+                "GHSA-29mw-wpgm-hmr9",
+                "GHSA-xxjr-mmjv-4gpg"
+              ]
+            },
+            {
+              "title": "jsonwebtoken: validasi token lemah",
+              "reason": "Versi 8.5.1 memiliki advisory high dan medium terkait tipe kunci serta bypass validasi signature.",
+              "action": "Perbarui jsonwebtoken ke versi 9.0.0 yang tercantum sebagai fix_version.",
+              "refs": [
+                "GHSA-8cf7-32gw-wr33",
+                "GHSA-hjrf-2m68-5959",
+                "GHSA-qwph-4952-7xr6"
+              ]
+            },
+            {
+              "title": "minimatch: ReDoS",
+              "reason": "Versi 3.0.4 memiliki beberapa advisory high terkait regular expression denial of service.",
+              "action": "Perbarui minimatch ke versi 3.1.4 yang tercantum sebagai fix_version.",
+              "refs": [
+                "GHSA-23c5-xmqv-rm74",
+                "GHSA-3ppc-4f35-3m26",
+                "GHSA-7r86-cg39-jmmj",
+                "GHSA-f8q6-p94x-37v3"
+              ]
+            },
+            {
+              "title": "node-fetch: kebocoran header dan redirect",
+              "reason": "Versi 2.6.0 memiliki advisory high tentang penerusan secure headers dan advisory low terkait opsi size setelah redirect.",
+              "action": "Perbarui node-fetch ke versi 2.6.7 yang tercantum sebagai fix_version.",
+              "refs": [
+                "GHSA-r683-j2x4-v87g",
+                "GHSA-w7rc-rwvf-8q5r"
+              ]
+            }
+          ]
+        },
+        "next_steps": [
+          "Prioritaskan pembaruan dependensi dengan advisory critical dan high: minimist, lodash, jsonwebtoken, minimatch, dan node-fetch.",
+          "Tinjau penggunaan fungsi lodash yang berisiko dan verifikasi alur validasi token setelah jsonwebtoken diperbarui.",
+          "Jalankan ulang pemindaian dependensi dan SAST setelah perbaikan untuk memverifikasi hasilnya."
+        ]
+      },
+      "coverage": {
+        "sast": {
+          "findings_total": 0,
+          "findings_included": 0
+        },
+        "sca": {
+          "advisories_total": 16,
+          "advisories_included": 16,
+          "vulnerability_rows_total": 16
+        }
+      },
+      "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+      "provider": "chat_completions",
+      "model": "deepseek/deepseek-v4.1-flash:free",
+      "created_at": "2026-12-10T01:42:32Z"
+    }
+  }
+}
