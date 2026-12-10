@@ -56,6 +56,14 @@ class AuditScan extends Model
     }
 
     /**
+     * ID audit di URL = ULID huruf kecil (API_CONTRACT §2.3); collation DB tidak peka huruf besar-kecil.
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return $value === strtolower((string) $value) ? parent::resolveRouteBinding($value, $field) : null;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
