@@ -1,0 +1,119 @@
+{
+ "S1": {
+  "audit": "01m9dnr8q1dwcq9xnmh3gen6na",
+  "refs": {
+   "sast": {
+    "1476": "js-eval-injection src/inject.js:6",
+    "1477": "js-new-function src/inject.js:10",
+    "1478": "js-child-process-dynamic-command src/inject.js:14",
+    "1479": "js-tls-verification-disabled src/net.js:11",
+    "1483": "js-innerhtml-assignment src/view.js:2",
+    "1484": "js-document-write src/view.js:6",
+    "1481": "security/detect-non-literal-fs-filename src/files.js:4"
+   },
+   "sca": {
+    "GHSA-xvch-5gv4-984h": "minimist@1.2.0",
+    "GHSA-vh95-rmgr-6w4m": "minimist@1.2.0",
+    "GHSA-35jh-r3h4-6jhm": "lodash@4.17.15",
+    "GHSA-p6mc-m468-83gw": "lodash@4.17.15",
+    "GHSA-r5fr-rjxr-66jc": "lodash@4.17.15",
+    "GHSA-29mw-wpgm-hmr9": "lodash@4.17.15",
+    "GHSA-xxjr-mmjv-4gpg": "lodash@4.17.15",
+    "GHSA-8cf7-32gw-wr33": "jsonwebtoken@8.5.1",
+    "GHSA-hjrf-2m68-5959": "jsonwebtoken@8.5.1",
+    "GHSA-qwph-4952-7xr6": "jsonwebtoken@8.5.1",
+    "GHSA-23c5-xmqv-rm74": "minimatch@3.0.4",
+    "GHSA-3ppc-4f35-3m26": "minimatch@3.0.4",
+    "GHSA-7r86-cg39-jmmj": "minimatch@3.0.4",
+    "GHSA-f8q6-p94x-37v3": "minimatch@3.0.4",
+    "GHSA-r683-j2x4-v87g": "node-fetch@2.6.0",
+    "GHSA-w7rc-rwvf-8q5r": "node-fetch@2.6.0"
+   }
+  },
+  "jumlah_paket_rentan": 5,
+  "tidak_ditemukan": 0
+ },
+ "S2": {
+  "audit": "01m9eq9pq3af6pax68472ac72k",
+  "refs": {
+   "sast": {
+    "2037": "js-eval-injection src/inject.js:6",
+    "2038": "js-new-function src/inject.js:10",
+    "2039": "js-child-process-dynamic-command src/inject.js:14",
+    "2042": "security/detect-non-literal-fs-filename src/files.js:4",
+    "2040": "js-tls-verification-disabled src/net.js:11",
+    "2044": "js-innerhtml-assignment src/view.js:2",
+    "2045": "js-document-write src/view.js:6",
+    "2041": "js-weak-hash-algorithm src/crypto.js:8",
+    "2043": "security/detect-unsafe-regex src/merge.js:12"
+   },
+   "sca": {
+    "GHSA-qw6h-vgh9-j6wx": "express@4.19.2"
+   }
+  },
+  "jumlah_paket_rentan": 1,
+  "tidak_ditemukan": 0
+ },
+ "S3": {
+  "audit": "01m9eqedsfz9z810ak3k1q8mp1",
+  "refs": {
+   "sast": {
+    "2046": "js-eval-injection src/inject.js:6",
+    "2047": "js-new-function src/inject.js:10",
+    "2048": "js-child-process-dynamic-command src/inject.js:14",
+    "2049": "js-tls-verification-disabled src/net.js:11",
+    "2053": "js-innerhtml-assignment src/view.js:2",
+    "2054": "js-document-write src/view.js:6",
+    "2050": "js-weak-hash-algorithm src/crypto.js:8",
+    "2051": "security/detect-non-literal-fs-filename src/files.js:4",
+    "2052": "security/detect-unsafe-regex src/merge.js:12"
+   },
+   "sca": {
+    "GHSA-xvch-5gv4-984h": "minimist@1.2.0",
+    "GHSA-vh95-rmgr-6w4m": "minimist@1.2.0",
+    "GHSA-8cf7-32gw-wr33": "jsonwebtoken@8.5.1",
+    "GHSA-hjrf-2m68-5959": "jsonwebtoken@8.5.1",
+    "GHSA-qwph-4952-7xr6": "jsonwebtoken@8.5.1",
+    "GHSA-35jh-r3h4-6jhm": "lodash@4.17.15",
+    "GHSA-p6mc-m468-83gw": "lodash@4.17.15",
+    "GHSA-r5fr-rjxr-66jc": "lodash@4.17.15",
+    "GHSA-29mw-wpgm-hmr9": "lodash@4.17.15",
+    "GHSA-xxjr-mmjv-4gpg": "lodash@4.17.15",
+    "GHSA-23c5-xmqv-rm74": "minimatch@3.0.4",
+    "GHSA-3ppc-4f35-3m26": "minimatch@3.0.4",
+    "GHSA-7r86-cg39-jmmj": "minimatch@3.0.4",
+    "GHSA-f8q6-p94x-37v3": "minimatch@3.0.4",
+    "GHSA-r683-j2x4-v87g": "node-fetch@2.6.0",
+    "GHSA-w7rc-rwvf-8q5r": "node-fetch@2.6.0"
+   }
+  },
+  "jumlah_paket_rentan": 5,
+  "tidak_ditemukan": 0
+ },
+ "S4": {
+  "audit": "01m9esvbdhyy1xdcavkj9fcy11",
+  "refs": {
+   "sast": {},
+   "sca": {
+    "GHSA-xvch-5gv4-984h": "minimist@1.2.0",
+    "GHSA-vh95-rmgr-6w4m": "minimist@1.2.0",
+    "GHSA-35jh-r3h4-6jhm": "lodash@4.17.15",
+    "GHSA-p6mc-m468-83gw": "lodash@4.17.15",
+    "GHSA-r5fr-rjxr-66jc": "lodash@4.17.15",
+    "GHSA-29mw-wpgm-hmr9": "lodash@4.17.15",
+    "GHSA-xxjr-mmjv-4gpg": "lodash@4.17.15",
+    "GHSA-8cf7-32gw-wr33": "jsonwebtoken@8.5.1",
+    "GHSA-hjrf-2m68-5959": "jsonwebtoken@8.5.1",
+    "GHSA-qwph-4952-7xr6": "jsonwebtoken@8.5.1",
+    "GHSA-23c5-xmqv-rm74": "minimatch@3.0.4",
+    "GHSA-3ppc-4f35-3m26": "minimatch@3.0.4",
+    "GHSA-7r86-cg39-jmmj": "minimatch@3.0.4",
+    "GHSA-f8q6-p94x-37v3": "minimatch@3.0.4",
+    "GHSA-r683-j2x4-v87g": "node-fetch@2.6.0",
+    "GHSA-w7rc-rwvf-8q5r": "node-fetch@2.6.0"
+   }
+  },
+  "jumlah_paket_rentan": 5,
+  "tidak_ditemukan": 0
+ }
+}

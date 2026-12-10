@@ -1,0 +1,1 @@
+# Proyek tanpa kode JavaScript

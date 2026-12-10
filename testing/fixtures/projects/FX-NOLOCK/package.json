@@ -1,0 +1,11 @@
+{
+  "name": "fx-nolock",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "lodash": "^4.17.0",
+    "minimist": "~1.2.0",
+    "left-pad": "*",
+    "exact-pkg": "1.0.0"
+  }
+}

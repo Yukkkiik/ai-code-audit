@@ -1,0 +1,142 @@
+{
+  "test": "INT-11",
+  "audit": "01m9eqedsfz9z810ak3k1q8mp1",
+  "finished_at": "2026-12-10T01:00:31Z",
+  "http": 201,
+  "latency_s": 94.2,
+  "body": {
+    "data": {
+      "id": 20,
+      "status": "completed",
+      "source": "llm",
+      "content": {
+        "overview": "Audit mencakup seluruh 9 temuan SAST dan 16 advisory dependensi yang tersedia, tanpa subset yang terpotong. Risiko terbesar ada pada eksekusi kode dinamis, command injection, serta paket usang seperti lodash, jsonwebtoken, dan minimist. Perbaikan sebaiknya dimulai dari validasi input dan pembaruan dependensi.",
+        "sast": {
+          "summary": "9 temuan: 4 high dan 5 medium, mencakup eksekusi kode dinamis, command injection, TLS nonaktif, dan XSS pada output DOM.",
+          "priorities": [
+            {
+              "title": "Eksekusi kode dinamis via eval dan new Function",
+              "reason": "String dari request dieksekusi sebagai kode di dua lokasi, sehingga memungkinkan eksekusi kode sembarang.",
+              "action": "Hentikan penggunaan eval/new Function dan ganti dengan pemetaan fungsi atau parser yang eksplisit.",
+              "refs": [
+                2046,
+                2047
+              ]
+            },
+            {
+              "title": "Command injection pada child_process.exec",
+              "reason": "Perintah shell dibentuk dari parameter request tanpa validasi, sehingga penyerang dapat menyisipkan perintah lain.",
+              "action": "Gunakan execFile/spawn dengan argumen terpisah dan validasi nilai host secara ketat.",
+              "refs": [
+                2048
+              ]
+            },
+            {
+              "title": "Verifikasi sertifikat TLS dimatikan",
+              "reason": "rejectUnauthorized: false membuat koneksi HTTPS rentan terhadap man-in-the-middle.",
+              "action": "Aktifkan kembali verifikasi sertifikat dan konfigurasikan CA yang tepercaya.",
+              "refs": [
+                2049
+              ]
+            },
+            {
+              "title": "XSS melalui innerHTML dan document.write",
+              "reason": "Nilai dari query dan location.hash ditulis langsung ke DOM tanpa escape.",
+              "action": "Gunakan textContent atau sanitasi/escape data sebelum dirender.",
+              "refs": [
+                2053,
+                2054
+              ]
+            },
+            {
+              "title": "Hash lemah, path traversal, dan regex tidak aman",
+              "reason": "MD5 dipakai untuk password, nama file dari query digabung ke path, dan pola regex rawan ReDoS.",
+              "action": "Pakai algoritma hash yang kuat untuk password, batasi/normalisasi nama file, dan tulis ulang regex.",
+              "refs": [
+                2050,
+                2051,
+                2052
+              ]
+            }
+          ]
+        },
+        "sca": {
+          "summary": "16 advisory pada 6 paket: 1 critical, 9 high, 5 medium, dan 1 low; setiap paket memiliki fix_version yang tercatat.",
+          "priorities": [
+            {
+              "title": "Prototype pollution pada minimist",
+              "reason": "Versi terpasang 1.2.0 rentan terhadap prototype pollution pada tingkat critical dan medium.",
+              "action": "Perbarui minimist ke 1.2.6 dan periksa pemakaian parsing argumen.",
+              "refs": [
+                "GHSA-xvch-5gv4-984h",
+                "GHSA-vh95-rmgr-6w4m"
+              ]
+            },
+            {
+              "title": "Bypass validasi token pada jsonwebtoken",
+              "reason": "Versi 8.5.1 rentan terhadap signature validation bypass, key retrieval tidak aman, dan tipe key tak terbatas.",
+              "action": "Perbarui jsonwebtoken ke 9.0.0 dan tetapkan algoritma secara eksplisit saat verifikasi.",
+              "refs": [
+                "GHSA-8cf7-32gw-wr33",
+                "GHSA-hjrf-2m68-5959",
+                "GHSA-qwph-4952-7xr6"
+              ]
+            },
+            {
+              "title": "Command injection dan prototype pollution pada lodash",
+              "reason": "Lodash 4.17.15 memiliki celah code injection via _.template, beberapa prototype pollution, dan ReDoS.",
+              "action": "Perbarui lodash ke 4.18.0 dan hindari pemakaian _.template dengan input tidak tepercaya.",
+              "refs": [
+                "GHSA-35jh-r3h4-6jhm",
+                "GHSA-p6mc-m468-83gw",
+                "GHSA-r5fr-rjxr-66jc",
+                "GHSA-29mw-wpgm-hmr9",
+                "GHSA-xxjr-mmjv-4gpg"
+              ]
+            },
+            {
+              "title": "ReDoS berulang pada minimatch",
+              "reason": "Empat advisory high pada versi 3.0.4 memungkinkan backtracking katastrofik lewat pola glob tertentu.",
+              "action": "Perbarui minimatch ke 3.1.4 dan batasi pola yang diproses dari input pengguna.",
+              "refs": [
+                "GHSA-23c5-xmqv-rm74",
+                "GHSA-3ppc-4f35-3m26",
+                "GHSA-7r86-cg39-jmmj",
+                "GHSA-f8q6-p94x-37v3"
+              ]
+            },
+            {
+              "title": "Kebocoran header dan batas ukuran pada node-fetch",
+              "reason": "Versi 2.6.0 meneruskan secure header ke situs tidak tepercaya dan mengabaikan opsi size setelah redirect.",
+              "action": "Perbarui node-fetch ke 2.6.7 dan tinjau ulang target redirect yang diizinkan.",
+              "refs": [
+                "GHSA-r683-j2x4-v87g",
+                "GHSA-w7rc-rwvf-8q5r"
+              ]
+            }
+          ]
+        },
+        "next_steps": [
+          "Hentikan eksekusi kode dinamis (eval/new Function) dan ganti pemanggilan exec dengan API berbasis argumen terpisah.",
+          "Perbarui paket bermasalah ke fix_version yang tercatat: minimist, jsonwebtoken, lodash, minimatch, dan node-fetch.",
+          "Aktifkan kembali verifikasi TLS serta escape semua data dinamis sebelum ditulis ke DOM."
+        ]
+      },
+      "coverage": {
+        "sast": {
+          "findings_total": 9,
+          "findings_included": 9
+        },
+        "sca": {
+          "advisories_total": 16,
+          "advisories_included": 16,
+          "vulnerability_rows_total": 16
+        }
+      },
+      "advisory_notice": "Saran ini bersifat advisory dan wajib ditinjau developer sebelum diterapkan.",
+      "provider": "chat_completions",
+      "model": "deepseek/deepseek-v4.1-flash:free",
+      "created_at": "2026-12-10T01:00:31Z"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "audit": {
+    "id": "01m9eqedsfz9z810ak3k1q8mp1",
+    "source_type": "zip",
+    "repository_name": "FX-COMBO",
+    "repository_url": null,
+    "commit_sha": null,
+    "status": "completed",
+    "sast": {
+      "status": "completed",
+      "error": "9 temuan (Semgrep 7, ESLint 2) pada 10 file. Skor kesehatan 41."
+    },
+    "sca": {
+      "status": "completed",
+      "error": "5 dependensi diperiksa ke OSV; 16 advisori ditemukan."
+    },
+    "health_score": 41,
+    "health_category": "poor",
+    "summary": {
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 4,
+        "medium": 5,
+        "low": 0,
+        "info": 0
+      },
+      "dependencies_total": 5,
+      "dependencies_unresolved": 0,
+      "vulnerabilities_total": 16
+    },
+    "error": null,
+    "queued_at": "2026-12-10T01:00:23Z",
+    "started_at": "2026-12-10T01:00:24Z",
+    "finished_at": "2026-12-10T01:00:31Z",
+    "created_at": "2026-12-10T01:00:23Z"
+  },
+  "ai_http": 201,
+  "ai_detik": 94.2,
+  "json_vs_api": {
+    "findings": [
+      9,
+      9
+    ],
+    "dependencies": [
+      5,
+      5
+    ],
+    "vulnerabilities": [
+      16,
+      16
+    ]
+  },
+  "ai_status_di_json": "completed",
+  "pdf_halaman": 4,
+  "pdf_byte": 57850
+}

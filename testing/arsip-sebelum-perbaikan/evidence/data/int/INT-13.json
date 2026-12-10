@@ -1,0 +1,43 @@
+{
+  "url": "https://github.com/gothinkster/node-express-realworld-example-app",
+  "diuji": "2026-12-10 08:02:54 WIB",
+  "head_remote": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b",
+  "audit": {
+    "id": "01m9eqhy4h5k5wn4fstd63d9x9",
+    "source_type": "git",
+    "repository_name": "gothinkster/node-express-realworld-example-app",
+    "repository_url": "https://github.com/gothinkster/node-express-realworld-example-app",
+    "commit_sha": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b",
+    "status": "completed",
+    "sast": {
+      "status": "completed",
+      "error": "0 temuan (Semgrep 0, ESLint 0) pada 38 file. Skor kesehatan 78."
+    },
+    "sca": {
+      "status": "completed",
+      "error": "773 dependensi diperiksa ke OSV; 96 advisori ditemukan."
+    },
+    "health_score": 78,
+    "health_category": "fair",
+    "summary": {
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "dependencies_total": 773,
+      "dependencies_unresolved": 0,
+      "vulnerabilities_total": 134
+    },
+    "error": null,
+    "queued_at": "2026-12-10T01:02:18Z",
+    "started_at": "2026-12-10T01:02:19Z",
+    "finished_at": "2026-12-10T01:02:53Z",
+    "created_at": "2026-12-10T01:02:18Z"
+  },
+  "detik": 35.2,
+  "proses_git_sisa": "",
+  "workspace_ada": false
+}

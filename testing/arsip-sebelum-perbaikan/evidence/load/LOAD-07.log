@@ -1,0 +1,23 @@
+[2026-12-10 08:34:31,744] host-uji/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-10 08:34:31,746] host-uji/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-10 08:34:31,746] host-uji/INFO/locust.runners: Ramping to 5 users at a rate of 5.00 per second
+[2026-12-10 08:34:31,747] host-uji/INFO/locust.runners: All users spawned: {"LimitUser": 5} (5 total users)
+[2026-12-10 08:36:31,659] host-uji/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-10 08:36:31,733] host-uji/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     POST /audits                                                                       3     0(0.00%) |     51      50      52     51 |    0.03        0.00
+POST     POST /audits [429 batas harian, diharapkan]                                      237     0(0.00%) |     16       5      25     17 |    1.98        0.00
+POST     POST /audits [429 batas per menit, diharapkan]                                    58     0(0.00%) |     14       8      24     15 |    0.48        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       298     0(0.00%) |     16       5      52     16 |    2.49        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     POST /audits                                                                           51     51     52     52     52     52     52     52     52     52     52      3
+POST     POST /audits [429 batas harian, diharapkan]                                            17     18     18     18     21     23     24     25     25     25     25    237
+POST     POST /audits [429 batas per menit, diharapkan]                                         15     16     16     16     19     21     21     24     24     24     24     58
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             16     18     18     18     21     23     25     51     52     52     52    298
+

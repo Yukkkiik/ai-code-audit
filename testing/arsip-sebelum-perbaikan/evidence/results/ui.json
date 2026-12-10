@@ -1,0 +1,46 @@
+[
+  {
+    "id": "UI-01",
+    "skenario": "Halaman utama",
+    "input": "buka http://localhost:3000/",
+    "diharapkan": "halaman tampil; input ZIP, input URL Git, tombol 'Mulai audit' ada; tidak ada error konsol SEVERE",
+    "status": "PASS",
+    "aktual": "title='AuditKode'; input URL placeholder='https://github.com/user/repo.git'; tombol 'Mulai audit' disabled=true; konsol SEVERE fungsional=0; diabaikan (bukan cacat fungsi): ['/favicon.ico', '/api/v1/auth/me'] (favicon.ico 404 = temuan kosmetik; /auth/me 401 = perilaku normal untuk tamu); evidence/ui/UI-01-halaman-utama.png",
+    "detail": "",
+    "durasi_s": 0.14,
+    "node": "functional/test_ui.py::test_ui_01"
+  },
+  {
+    "id": "UI-02",
+    "skenario": "Guest unggah ZIP -> progres -> hasil",
+    "input": "unggah FX-COMBO.zip lewat form",
+    "diharapkan": "pindah ke /audits/{id}; status berjalan sampai selesai; angka temuan di layar sama dengan API",
+    "status": "PASS",
+    "aktual": "audit 01m9dpedpmd9cfhwd9ga30yfcg; ringkasan di layar: '9 temuan (Semgrep 7, ESLint 2)'; total temuan API=9; halaman SAST memuat 'js-eval-injection'=True; screenshot: evidence/ui/UI-02-a-progres.png, evidence/ui/UI-02-b-ringkasan.png, evidence/ui/UI-02-c-sast.png, evidence/ui/UI-02-d-sca.png",
+    "detail": "",
+    "durasi_s": 36.12,
+    "node": "functional/test_ui.py::test_ui_02"
+  },
+  {
+    "id": "UI-05",
+    "skenario": "Guest melihat hasil",
+    "input": "halaman SAST dan SCA audit guest; audit FX-CLEAN (hasil kosong)",
+    "diharapkan": "tanpa rekomendasi/versi perbaikan; ada ajakan login; hasil kosong tidak ditulis 'aman'/'bersih'",
+    "status": "PASS",
+    "aktual": "audit 01m9dpgkc8esde5pe0adfw73zy: ajakan login di halaman SAST=True; teks versi perbaikan=tidak ada; klaim 'aman'/'bersih' (kalimat negasi 'bukan berarti aman' dikecualikan)=tidak ada; cuplikan hasil kosong: ['Semgrep: 0 temuan. ESLint: 0 temuan. Tidak ada temuan tersimpan; ini bukan jaminan bebas kerentanan.', 'Tidak ada temuan untuk ditampilkan']; screenshot evidence/ui/UI-05-guest-sast.png",
+    "detail": "",
+    "durasi_s": 47.69,
+    "node": "functional/test_ui.py::test_ui_05"
+  },
+  {
+    "id": "UI-08",
+    "skenario": "Ekspor PDF dan JSON",
+    "input": "user uji (cookie sesi) membuka audit miliknya -> Ekspor -> Unduh PDF dan Unduh JSON",
+    "diharapkan": "berkas auditkode-{id}.pdf/.json terunduh; JSON valid; PDF diawali %PDF-",
+    "status": "PASS",
+    "aktual": "audit 01m9dpgzmcpc7h7qrcznr0cq17: PDF 52660 byte, 3 halaman, awalan b'%PDF-'; JSON kunci=['ai_recommendation', 'audit', 'report', 'sast', 'sca'] temuan=9; screenshot evidence/ui/UI-08-*.png",
+    "detail": "",
+    "durasi_s": 40.44,
+    "node": "functional/test_ui.py::test_ui_08"
+  }
+]

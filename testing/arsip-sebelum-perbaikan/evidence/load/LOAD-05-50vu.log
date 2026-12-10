@@ -1,0 +1,29 @@
+[2026-12-10 08:30:30,018] host-uji/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-10 08:30:30,019] host-uji/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-10 08:30:30,019] host-uji/INFO/locust.runners: Ramping to 50 users at a rate of 50.00 per second
+[2026-12-10 08:30:30,021] host-uji/INFO/locust.runners: All users spawned: {"ReadUser": 50} (50 total users)
+[2026-12-10 08:32:29,929] host-uji/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-10 08:32:29,984] host-uji/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /audits/{id}                                                                1059     0(0.00%) |     15       6      61     14 |    8.83        0.00
+GET      GET /audits/{id}/dependencies                                                    265     0(0.00%) |     15       8      36     15 |    2.21        0.00
+GET      GET /audits/{id}/findings                                                        582     0(0.00%) |     16       7      61     15 |    4.85        0.00
+GET      GET /audits/{id}/metrics                                                         274     0(0.00%) |     16       8      57     15 |    2.29        0.00
+GET      GET /audits/{id}/vulnerabilities                                                 278     0(0.00%) |     15       7      37     14 |    2.32        0.00
+GET      GET /health                                                                      538     0(0.00%) |     10       4      56      9 |    4.49        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      2996     0(0.00%) |     14       4      61     14 |   24.99        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /audits/{id}                                                                       14     17     19     19     22     24     30     44     56     61     61   1059
+GET      GET /audits/{id}/dependencies                                                          15     17     19     20     22     24     27     33     36     36     36    265
+GET      GET /audits/{id}/findings                                                              15     18     19     20     22     24     27     30     61     61     61    582
+GET      GET /audits/{id}/metrics                                                               15     18     20     20     22     25     26     29     57     57     57    274
+GET      GET /audits/{id}/vulnerabilities                                                       14     17     18     19     21     23     24     28     37     37     37    278
+GET      GET /health                                                                             9     12     13     13     15     17     18     21     56     56     56    538
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             14     16     18     19     21     23     26     35     61     61     61   2996
+

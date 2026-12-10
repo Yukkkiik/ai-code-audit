@@ -1,0 +1,14 @@
+{
+  "test": "ACC-03",
+  "audit": "01m9esy3z1344jnzb7rxgv86rw",
+  "finished_at": "2026-12-10T01:43:56Z",
+  "http": 502,
+  "latency_s": 44.0,
+  "body": {
+    "error": {
+      "code": "UPSTREAM_ERROR",
+      "message": "Layanan AI gagal memberikan jawaban.",
+      "details": null
+    }
+  }
+}

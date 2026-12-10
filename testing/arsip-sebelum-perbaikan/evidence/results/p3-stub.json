@@ -1,0 +1,24 @@
+[
+  {
+    "id": "FUN-63",
+    "skenario": "Jawaban LLM rusak",
+    "input": "P3: stub LLM membalas bukan-JSON",
+    "diharapkan": "502 UPSTREAM_ERROR; kuota kembali; boleh coba lagi",
+    "status": "PASS",
+    "aktual": "APP_ENV=testing (CSRF dilewati). POST#1 502 UPSTREAM_ERROR; kuota used 0->0; baris AI status=rejected_validation; POST#2 (percobaan ulang) 502; used=0; panggilan ke stub: 2",
+    "detail": "",
+    "durasi_s": 2.37,
+    "node": "functional/test_p3_ai_stub.py::test_fun_63"
+  },
+  {
+    "id": "FUN-66",
+    "skenario": "Kuota AI habis",
+    "input": "P3: kuota hari ini diisi 10/10 lewat DB testing, lalu POST ai-report",
+    "diharapkan": "429 AI_QUOTA_EXCEEDED + Retry-After; stub LLM tidak dipanggil",
+    "status": "PASS",
+    "aktual": "HTTP 429 AI_QUOTA_EXCEEDED Retry-After=6135; panggilan stub 0; /auth/me: used=10 remaining=0",
+    "detail": "",
+    "durasi_s": 2.82,
+    "node": "functional/test_p3_ai_stub.py::test_fun_66"
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "INT-08",
+    "skenario": "OSV timeout",
+    "input": "P4 OSV https://10.255.255.1 (tidak menjawab), FX-VULN-V3",
+    "diharapkan": "selesai dalam budget AUDIT_OSV_MAX_TOTAL_SECONDS (180 dtk); sca failed, sast completed; tidak menggantung",
+    "status": "PASS",
+    "aktual": "audit=partial sast=completed sca=failed pesan='Pemeriksaan ke OSV gagal untuk semua dependensi (OSV tidak merespons dalam batas waktu.)'; 19.5 dtk (selesai 2026-12-10 08:03:59 WIB); osv_status dependensi='failed\\t5'; /health=200; log: [2026-12-10 01:03:48] local.WARNING: OsvClient: percobaan gagal, akan dicoba ulang. {\"reason\":\"timeout\",\"status\":null,\"attempt\":1,\"batch\":0,\"round\":1} ",
+    "detail": "",
+    "durasi_s": 19.52,
+    "node": "integration/test_p4_int_osv_down.py::test_int_08"
+  }
+]

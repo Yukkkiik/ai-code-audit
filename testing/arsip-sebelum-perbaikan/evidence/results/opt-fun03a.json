@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-03a",
+    "skenario": "Batas tepat 50 MB",
+    "input": "ZIP 52428800 byte dan 52428801 byte",
+    "diharapkan": "batas diterima (202), lebih 1 byte ditolak 413 tanpa audit baru",
+    "status": "PASS",
+    "aktual": "52428800 byte: HTTP 202, status=completed error=None; 52428801 byte: HTTP 413 PAYLOAD_TOO_LARGE; audit di DB 110->110",
+    "detail": "",
+    "durasi_s": 1.46,
+    "node": "functional/test_p2_ingestion.py::test_fun_03a"
+  }
+]

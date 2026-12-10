@@ -54,6 +54,15 @@ class ShowAuditTest extends TestCase
             ->assertDontSee('"id":'.$audit->id.',', false);
     }
 
+    public function test_uppercase_audit_id_gets_not_found(): void
+    {
+        [$audit, $token] = $this->guestAudit();
+
+        $this->getJson('/api/v1/audits/'.strtoupper($audit->public_id), ['X-Guest-Token' => $token])
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'NOT_FOUND');
+    }
+
     public function test_guest_with_wrong_or_missing_token_gets_not_found(): void
     {
         [$audit] = $this->guestAudit();

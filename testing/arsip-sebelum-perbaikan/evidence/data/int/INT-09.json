@@ -1,0 +1,17 @@
+{
+  "audit": "01m9eq9pq3af6pax68472ac72k",
+  "user_id": 152,
+  "http": 201,
+  "detik": 151.3,
+  "audit_ai_reports(status,provider,model,latency_ms)": [
+    "completed",
+    "chat_completions",
+    "deepseek/deepseek-v4.1-flash:free",
+    "151272"
+  ],
+  "ai_usage_logs(request,success,failed)": [
+    "1",
+    "1",
+    "0"
+  ]
+}

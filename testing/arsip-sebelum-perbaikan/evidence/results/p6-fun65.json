@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-65",
+    "skenario": "Referensi palsu",
+    "input": "P3: stub mengembalikan refs 999999999 yang tidak ada di prompt",
+    "diharapkan": "502 ditolak validator; status rejected_validation; kuota kembali",
+    "status": "PASS",
+    "aktual": "HTTP 502 UPSTREAM_ERROR; kuota used 0->0; baris AI status=rejected_validation validation_errors=[\"unknown_ref:sast\"]",
+    "detail": "",
+    "durasi_s": 2.88,
+    "node": "functional/test_p3_ai_stub.py::test_fun_65"
+  }
+]

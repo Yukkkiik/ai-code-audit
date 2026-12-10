@@ -31,3 +31,11 @@ frontend/*.tsbuildinfo
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Pengujian (testing/): lingkungan Python, ZIP besar buatan skrip, bukti mentah, PID
+testing/.venv/
+testing/fixtures/zips/
+testing/run/pids/
+testing/evidence/logs/
+**/__pycache__/
+.pytest_cache/

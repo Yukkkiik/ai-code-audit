@@ -1,0 +1,330 @@
+{
+  "audit": "01m9dpm6grx05pwzcc24tpnp9h",
+  "finished_at": "2026-12-09T15:27:20Z",
+  "meta": {
+    "current_page": 1,
+    "per_page": 100,
+    "total": 16,
+    "last_page": 1,
+    "scan": {
+      "status": "completed",
+      "message": "5 dependensi diperiksa ke OSV; 16 advisori ditemukan.",
+      "coverage": {
+        "dependencies_total": 5,
+        "checked": 5,
+        "check_failed": 0,
+        "not_checked": 0,
+        "unresolved": 0,
+        "advisories": 16,
+        "advisories_without_detail": 0
+      },
+      "note": null
+    }
+  },
+  "vulnerabilities": [
+    {
+      "id": 2137,
+      "osv_id": "GHSA-xvch-5gv4-984h",
+      "aliases": [
+        "CVE-2021-44906"
+      ],
+      "summary": "Prototype Pollution in minimist",
+      "severity": "critical",
+      "detail_available": true,
+      "dependency": {
+        "id": 1929,
+        "name": "minimist",
+        "version": "1.2.0",
+        "scope": "development",
+        "relation": "direct"
+      },
+      "published_at": "2022-03-18T00:01:09Z",
+      "modified_at": "2026-03-13T22:11:59Z"
+    },
+    {
+      "id": 2138,
+      "osv_id": "GHSA-23c5-xmqv-rm74",
+      "aliases": [
+        "CVE-2026-27904"
+      ],
+      "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1930,
+        "name": "minimatch",
+        "version": "3.0.4",
+        "scope": "production",
+        "relation": "transitive"
+      },
+      "published_at": "2026-02-26T22:07:15Z",
+      "modified_at": "2026-09-10T03:50:59Z"
+    },
+    {
+      "id": 2127,
+      "osv_id": "GHSA-35jh-r3h4-6jhm",
+      "aliases": [
+        "CVE-2021-23337"
+      ],
+      "summary": "Command Injection in lodash",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1926,
+        "name": "lodash",
+        "version": "4.17.15",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2021-05-06T16:05:51Z",
+      "modified_at": "2026-10-17T02:55:38Z"
+    },
+    {
+      "id": 2139,
+      "osv_id": "GHSA-3ppc-4f35-3m26",
+      "aliases": [
+        "CVE-2026-26996"
+      ],
+      "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1930,
+        "name": "minimatch",
+        "version": "3.0.4",
+        "scope": "production",
+        "relation": "transitive"
+      },
+      "published_at": "2026-02-18T22:38:11Z",
+      "modified_at": "2026-09-10T03:50:33Z"
+    },
+    {
+      "id": 2140,
+      "osv_id": "GHSA-7r86-cg39-jmmj",
+      "aliases": [
+        "CVE-2026-27903"
+      ],
+      "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1930,
+        "name": "minimatch",
+        "version": "3.0.4",
+        "scope": "production",
+        "relation": "transitive"
+      },
+      "published_at": "2026-02-26T22:10:18Z",
+      "modified_at": "2026-09-10T03:50:34Z"
+    },
+    {
+      "id": 2133,
+      "osv_id": "GHSA-8cf7-32gw-wr33",
+      "aliases": [
+        "CVE-2022-23539"
+      ],
+      "summary": "jsonwebtoken unrestricted key type could lead to legacy keys usage ",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1928,
+        "name": "jsonwebtoken",
+        "version": "8.5.1",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2022-12-22T03:32:22Z",
+      "modified_at": "2024-06-24T21:23:38Z"
+    },
+    {
+      "id": 2141,
+      "osv_id": "GHSA-f8q6-p94x-37v3",
+      "aliases": [
+        "CVE-2022-3517"
+      ],
+      "summary": "minimatch ReDoS vulnerability",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1930,
+        "name": "minimatch",
+        "version": "3.0.4",
+        "scope": "production",
+        "relation": "transitive"
+      },
+      "published_at": "2022-10-18T12:00:32Z",
+      "modified_at": "2026-09-10T03:49:46Z"
+    },
+    {
+      "id": 2128,
+      "osv_id": "GHSA-p6mc-m468-83gw",
+      "aliases": [
+        "CVE-2020-8203"
+      ],
+      "summary": "Prototype Pollution in lodash",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1926,
+        "name": "lodash",
+        "version": "4.17.15",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2020-07-15T19:15:48Z",
+      "modified_at": "2025-08-12T21:56:17Z"
+    },
+    {
+      "id": 2129,
+      "osv_id": "GHSA-r5fr-rjxr-66jc",
+      "aliases": [
+        "CVE-2026-4800"
+      ],
+      "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1926,
+        "name": "lodash",
+        "version": "4.17.15",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2026-04-01T23:51:12Z",
+      "modified_at": "2026-10-17T02:56:15Z"
+    },
+    {
+      "id": 2131,
+      "osv_id": "GHSA-r683-j2x4-v87g",
+      "aliases": [
+        "CVE-2022-0235"
+      ],
+      "summary": "node-fetch forwards secure headers to untrusted sites",
+      "severity": "high",
+      "detail_available": true,
+      "dependency": {
+        "id": 1927,
+        "name": "node-fetch",
+        "version": "2.6.0",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2022-01-21T23:55:52Z",
+      "modified_at": "2023-11-08T04:07:30Z"
+    },
+    {
+      "id": 2126,
+      "osv_id": "GHSA-29mw-wpgm-hmr9",
+      "aliases": [
+        "CVE-2020-28500"
+      ],
+      "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+      "severity": "medium",
+      "detail_available": true,
+      "dependency": {
+        "id": 1926,
+        "name": "lodash",
+        "version": "4.17.15",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2022-01-06T20:30:46Z",
+      "modified_at": "2025-09-29T21:12:31Z"
+    },
+    {
+      "id": 2134,
+      "osv_id": "GHSA-hjrf-2m68-5959",
+      "aliases": [
+        "CVE-2022-23541"
+      ],
+      "summary": "jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC",
+      "severity": "medium",
+      "detail_available": true,
+      "dependency": {
+        "id": 1928,
+        "name": "jsonwebtoken",
+        "version": "8.5.1",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2022-12-22T03:33:19Z",
+      "modified_at": "2024-06-24T21:24:06Z"
+    },
+    {
+      "id": 2135,
+      "osv_id": "GHSA-qwph-4952-7xr6",
+      "aliases": [
+        "CVE-2022-23540"
+      ],
+      "summary": "jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify()",
+      "severity": "medium",
+      "detail_available": true,
+      "dependency": {
+        "id": 1928,
+        "name": "jsonwebtoken",
+        "version": "8.5.1",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2022-12-22T03:32:59Z",
+      "modified_at": "2025-02-13T18:33:13Z"
+    },
+    {
+      "id": 2136,
+      "osv_id": "GHSA-vh95-rmgr-6w4m",
+      "aliases": [
+        "CVE-2020-7598"
+      ],
+      "summary": "Prototype Pollution in minimist",
+      "severity": "medium",
+      "detail_available": true,
+      "dependency": {
+        "id": 1929,
+        "name": "minimist",
+        "version": "1.2.0",
+        "scope": "development",
+        "relation": "direct"
+      },
+      "published_at": "2020-04-03T21:48:32Z",
+      "modified_at": "2026-03-13T22:11:31Z"
+    },
+    {
+      "id": 2130,
+      "osv_id": "GHSA-xxjr-mmjv-4gpg",
+      "aliases": [
+        "CVE-2025-13465"
+      ],
+      "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+      "severity": "medium",
+      "detail_available": true,
+      "dependency": {
+        "id": 1926,
+        "name": "lodash",
+        "version": "4.17.15",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2026-01-21T23:01:22Z",
+      "modified_at": "2026-11-04T03:15:10Z"
+    },
+    {
+      "id": 2132,
+      "osv_id": "GHSA-w7rc-rwvf-8q5r",
+      "aliases": [
+        "CVE-2020-15168"
+      ],
+      "summary": "The `size` option isn't honored after following a redirect in node-fetch",
+      "severity": "low",
+      "detail_available": true,
+      "dependency": {
+        "id": 1927,
+        "name": "node-fetch",
+        "version": "2.6.0",
+        "scope": "production",
+        "relation": "direct"
+      },
+      "published_at": "2020-09-10T17:46:21Z",
+      "modified_at": "2026-07-08T06:00:29Z"
+    }
+  ]
+}

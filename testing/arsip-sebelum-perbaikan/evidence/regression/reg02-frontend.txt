@@ -1,0 +1,71 @@
+
+> test
+> node --test "src/lib/*.test.ts"
+
+✔ requestAiReport: POST tanpa body dan tanpa token guest, hasil dibuka dari envelope (28.237208ms)
+✔ requestAiReport memakai batas waktu panjang, di atas timeout LLM backend (250 dtk di lokal) (0.259083ms)
+✔ ID audit tidak valid ditolak tanpa request (0.697791ms)
+✔ getAiReport: 404 berarti belum ada (null), 200 diurai, 401 dan 5xx dilempar (0.523125ms)
+✔ aiReportError memilih jenis dan pesan tanpa teks penyedia (0.585375ms)
+✔ describeAiCoverage: bagian tanpa hasil bukan 0, dan 0 temuan bukan aman (0.508042ms)
+✔ membuka envelope data dan meta, membawa kredensial tanpa cache (36.325042ms)
+✔ error envelope menjadi ApiError (0.716959ms)
+✔ respons HTML tidak bocor ke pesan (0.55ms)
+✔ jaringan gagal menjadi ApiError NETWORK (0.55775ms)
+✔ mutasi mengirim X-XSRF-TOKEN hasil decode cookie (0.495625ms)
+✔ tanpa cookie CSRF, ambil /sanctum/csrf-cookie dulu (0.187625ms)
+✔ 419 diulang sekali setelah cookie CSRF diperbarui (0.243125ms)
+✔ body JSON dan FormData (0.314083ms)
+✔ getMe: 401 menjadi null, 5xx dilempar (0.230875ms)
+✔ getMe dan logout memakai endpoint kontrak (0.203667ms)
+✔ timeoutMs per request: lambat tapi dalam batas berhasil, melewati batas menjadi NETWORK (73.978416ms)
+✔ isAuditId hanya menerima ULID (1.484334ms)
+✔ isFinal (0.296666ms)
+✔ createAudit git: JSON, token guest disimpan, tidak muncul di URL (32.28425ms)
+✔ createAudit zip: multipart, user login tanpa token (0.556416ms)
+✔ getAudit mengirim X-Guest-Token bila ada, dan menolak ID tidak valid tanpa request (0.674959ms)
+✔ submitError memilih pesan field, lalu pesan umum (0.109334ms)
+✔ getAuditHistory: GET /audits berhalaman tanpa token guest; halaman dipaksa bilangan bulat >= 1 (1.030042ms)
+✔ getAuditHistory: 401 dan 5xx dilempar sebagai ApiError (0.46625ms)
+✔ token disimpan per audit dan tidak tertukar (1.460625ms)
+✔ storage yang menolak akses tidak melempar (0.231917ms)
+✔ zip: ekstensi dan batas 50 MB (0.623ms)
+✔ URL Git mengikuti aturan kontrak (0.143708ms)
+✔ berhenti di status final (1.272958ms)
+✔ partial dan failed juga final (0.067042ms)
+✔ interval 2 detik naik bertahap, maksimal 5 detik (0.0615ms)
+✔ backoff saat gagal, tetapi dibatasi (0.041792ms)
+✔ gagal sementara pulih, gagal beruntun menyerah (0.191541ms)
+✔ 404 langsung notfound tanpa mengulang (0.052959ms)
+✔ melewati batas waktu menjadi timeout (0.061208ms)
+✔ abort menghentikan polling (1.254834ms)
+✔ getReport: GET ke endpoint kontrak dengan cookie, tanpa token guest, isi utuh (31.844875ms)
+✔ ID audit tidak valid ditolak tanpa request (0.706417ms)
+✔ JSON terpotong dengan status 200 ditolak, begitu pula tipe isi yang salah (0.313166ms)
+✔ error server menjadi ApiError, termasuk 500 berisi potongan laporan (0.548708ms)
+✔ koneksi putus saat isi diunduh menjadi NETWORK (0.428ms)
+✔ reportError: jenis dan pesan per keadaan, tanpa teks server (0.242959ms)
+✔ canExport hanya completed dan partial; nama berkas sama dengan server (0.370917ms)
+✔ getFindings: query hanya berisi parameter yang diisi, meta.scan terbaca (31.370375ms)
+✔ getFindings mengirim X-Guest-Token bila ada, dan menolak ID tidak valid (0.520459ms)
+✔ getVulnerabilitySummary: satu request per keparahan, jumlah dari meta.total, meta.scan terbawa (1.473834ms)
+✔ error 404 dilempar sebagai ApiError (0.635542ms)
+✔ describeCoverage jujur tentang yang tidak diperiksa dan tidak memakai kata aman/bersih (0.704541ms)
+✔ describeCoverage: semua diperiksa dan tanpa advisori tidak disebut aman (0.150625ms)
+✔ getFindings meneruskan semua filter dan halaman (0.312084ms)
+✔ getMetrics: scope, halaman, header guest; MI null tetap null (0.270416ms)
+✔ describeTool: angka null menjadi tidak selesai, bukan 0 (0.064ms)
+✔ getDependencies meneruskan semua filter dan halaman (0.19075ms)
+✔ getVulnerabilities: severity dan halaman, header guest (0.130875ms)
+✔ getVulnerabilityDetail: path benar, ID bukan integer positif ditolak tanpa request (0.201167ms)
+✔ describeDependencyCheck: null tidak pernah ditulis 0 (0.053375ms)
+✔ httpUrls hanya http(s); readableVectors hanya string yang utuh (0.122833ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.195042
+EXIT=0

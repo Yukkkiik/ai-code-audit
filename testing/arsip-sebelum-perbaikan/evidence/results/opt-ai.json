@@ -1,0 +1,24 @@
+[
+  {
+    "id": "FUN-64",
+    "skenario": "LLM timeout",
+    "input": "P3 AI_TIMEOUT_SECONDS=3, stub LLM menahan 10 dtk",
+    "diharapkan": "504 UPSTREAM_TIMEOUT; kuota kembali",
+    "status": "PASS",
+    "aktual": "HTTP 504 UPSTREAM_TIMEOUT dalam 3.1 dtk; kuota used 0->0; baris AI status=failed; panggilan stub 1",
+    "detail": "",
+    "durasi_s": 5.95,
+    "node": "functional/test_p3_ai_stub.py::test_fun_64"
+  },
+  {
+    "id": "FUN-65",
+    "skenario": "Referensi palsu",
+    "input": "P3: stub mengembalikan refs 999999999 yang tidak ada di prompt",
+    "diharapkan": "502 ditolak validator; status rejected_validation; kuota kembali",
+    "status": "PASS",
+    "aktual": "HTTP 502 UPSTREAM_ERROR; kuota used 0->0; baris AI status=rejected_validation validation_errors=[\"unknown_ref:sast\", \"missing_section:sca\"]",
+    "detail": "",
+    "durasi_s": 2.25,
+    "node": "functional/test_p3_ai_stub.py::test_fun_65"
+  }
+]

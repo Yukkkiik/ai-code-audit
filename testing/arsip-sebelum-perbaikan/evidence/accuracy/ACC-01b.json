@@ -1,0 +1,29 @@
+{
+  "waktu": "2026-12-10 08:41:49 WIB",
+  "audit": "01m9est6zkpjch6fnsesrrdc35",
+  "status": "completed",
+  "scan": {
+    "status": "completed",
+    "message": "0 temuan (Semgrep 0, ESLint 0) pada 3 file. Skor kesehatan 92.",
+    "health_score": 92,
+    "health_category": "good",
+    "tools": [
+      {
+        "tool": "eslint",
+        "status": "completed",
+        "files_scanned": 3,
+        "findings_count": 0,
+        "error_message": null
+      },
+      {
+        "tool": "semgrep",
+        "status": "completed",
+        "files_scanned": 3,
+        "findings_count": 0,
+        "error_message": null
+      }
+    ],
+    "note": "Semgrep: 0 temuan. ESLint: 0 temuan. Tidak ada temuan tersimpan; ini bukan jaminan bebas kerentanan."
+  },
+  "temuan": []
+}

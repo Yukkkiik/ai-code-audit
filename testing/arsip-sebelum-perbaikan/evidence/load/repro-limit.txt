@@ -1,0 +1,20 @@
+percobaan 1 (key baru, sisa 2) 2026-12-10 08:14:07 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=-1
+percobaan 2 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 202, 429, 429] diterima=3 audit_baru=3 hitungan_redis=0
+percobaan 3 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=2
+percobaan 4 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 202, 202, 429] diterima=4 audit_baru=4 hitungan_redis=2
+percobaan 5 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=2
+percobaan 6 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=2
+percobaan 7 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=2
+percobaan 8 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 202, 202, 429] diterima=4 audit_baru=4 hitungan_redis=2
+percobaan 9 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 429, 429, 429] diterima=2 audit_baru=2 hitungan_redis=2
+percobaan 10 (key baru, sisa 2) 2026-12-10 08:14:08 WIB: kode=[202, 202, 202, 202, 429] diterima=4 audit_baru=4 hitungan_redis=2
+percobaan 11 (key sudah ada, sisa 1) 2026-12-10 08:15:09 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 12 (key sudah ada, sisa 1) 2026-12-10 08:15:09 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 13 (key sudah ada, sisa 1) 2026-12-10 08:15:09 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 14 (key sudah ada, sisa 1) 2026-12-10 08:15:09 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 15 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 16 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 17 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 18 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 19 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2
+percobaan 20 (key sudah ada, sisa 1) 2026-12-10 08:15:10 WIB: kode=[202, 429, 429, 429, 429] diterima=1 audit_baru=1 hitungan_redis=2

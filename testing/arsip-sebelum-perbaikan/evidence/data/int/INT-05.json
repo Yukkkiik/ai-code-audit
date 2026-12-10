@@ -1,0 +1,57 @@
+{
+  "audit": {
+    "id": "01m9eq9b2ty5hdeq0kzskcd6fp",
+    "source_type": "zip",
+    "repository_name": "FX-CODE",
+    "repository_url": null,
+    "commit_sha": null,
+    "status": "completed",
+    "sast": {
+      "status": "completed",
+      "error": "9 temuan (Semgrep 7, ESLint 2) pada 10 file. Skor kesehatan 41."
+    },
+    "sca": {
+      "status": "completed",
+      "error": "2 dependensi diperiksa ke OSV; 1 advisori ditemukan."
+    },
+    "health_score": 41,
+    "health_category": "poor",
+    "summary": {
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 4,
+        "medium": 5,
+        "low": 0,
+        "info": 0
+      },
+      "dependencies_total": 2,
+      "dependencies_unresolved": 0,
+      "vulnerabilities_total": 1
+    },
+    "error": null,
+    "queued_at": "2026-12-10T00:57:37Z",
+    "started_at": "2026-12-10T00:57:37Z",
+    "finished_at": "2026-12-10T00:57:40Z",
+    "created_at": "2026-12-10T00:57:37Z"
+  },
+  "scan_tool_runs(tool,status,files,findings,duration_ms)": [
+    [
+      "eslint",
+      "completed",
+      "10",
+      "2",
+      "213"
+    ],
+    [
+      "semgrep",
+      "completed",
+      "10",
+      "7",
+      "932"
+    ]
+  ],
+  "scan_findings_per_tool": {
+    "eslint": "2",
+    "semgrep": "7"
+  }
+}

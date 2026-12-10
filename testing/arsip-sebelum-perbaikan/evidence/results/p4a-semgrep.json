@@ -1,0 +1,13 @@
+[
+  {
+    "id": "FUN-25",
+    "skenario": "Timeout Semgrep",
+    "input": "P4 AUDIT_SEMGREP_TIMEOUT=1, FX-BANYAK (±600 berkas JS)",
+    "diharapkan": "sast partial/failed dengan pesan; sca tetap completed; audit selesai; server sehat",
+    "status": "PASS",
+    "aktual": "audit=partial sast=partial ('360 temuan (Semgrep 0, ESLint 360) pada 600 file. Skor kesehatan 28. Semgrep gagal: waktu habis.') sca=completed; tools=[('eslint', 'completed'), ('semgrep', 'failed')]; /health=200",
+    "detail": "",
+    "durasi_s": 5.79,
+    "node": "functional/test_p4_semgrep.py::test_fun_25"
+  }
+]

@@ -6,6 +6,7 @@ use App\Exceptions\AuditLimitExceededException;
 use App\Models\User;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Batas pembuatan audit per hari kalender (D-02): guest per IP, user per akun.
@@ -28,12 +29,20 @@ class AuditSubmissionLimiter
         $subject = $user === null ? 'guest:'.self::guestFingerprint($request) : 'user:'.$user->id;
         $key = 'audit-submit:'.$subject.':'.$now->format('Y-m-d');
 
-        // Increment atomik: dua request bersamaan tidak dapat melewati batas.
-        $attempts = $this->limiter->hit($key, max(1, (int) ceil($now->diffInSeconds($now->copy()->addDay()->startOfDay()))));
+        $decay = max(1, (int) ceil($now->diffInSeconds($now->copy()->addDay()->startOfDay())));
+
+        // RateLimiter::hit() tidak atomik untuk key baru (dapat menimpa hitungan request lain), jadi diserialkan dengan lock.
+        $attempts = Cache::store(config('cache.limiter'))->lock($key.':lock', 5)->block(5, function () use ($key, $decay, $max) {
+            $attempts = $this->limiter->hit($key, $decay);
+
+            if ($attempts > $max) {
+                $this->limiter->decrement($key);
+            }
+
+            return $attempts;
+        });
 
         if ($attempts > $max) {
-            $this->limiter->decrement($key);
-
             throw new AuditLimitExceededException('Too Many Attempts.', null, [
                 'Retry-After' => $this->limiter->availableIn($key),
                 'X-RateLimit-Limit' => $max,

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "INT-01",
+    "skenario": "Laravel <-> MySQL",
+    "input": "12 tabel; audit FX-COMBO lewat API lalu dibaca di DB; hapus baris audit uji",
+    "diharapkan": "data tersimpan sama dengan API; cascade menghapus baris anak",
+    "status": "PASS",
+    "aktual": "12 tabel (sesuai DATABASE.md=True); audit 01m9eq8tf88cx5wf6wthpa8610 completed; DB={'scan_tool_runs': 2, 'scan_findings': 9, 'code_metrics': 29, 'dependencies': 5, 'vulnerabilities': 16}; API temuan/dependensi/kerentanan=9/5/16; sesudah delete audit_scans baris anak=0, GET=404 [audit beserta kueri OSV.dev selesai 2026-12-10 07:57:28 WIB]",
+    "detail": "",
+    "durasi_s": 9.33,
+    "node": "integration/test_p4_int.py::test_int_01"
+  },
+  {
+    "id": "INT-02",
+    "skenario": "Laravel <-> Redis (antrean)",
+    "input": "worker dimatikan, POST /audits, cek antrean Redis DB 5, worker dinyalakan",
+    "diharapkan": "job tertahan di Redis, status queued; diproses setelah worker menyala",
+    "status": "PASS",
+    "aktual": "worker mati: antrean 0->1 (key ['ai-code-security-audit-platform-database-queues:default:notify', 'ai-code-security-audit-platform-database-queues:default']), status=queued setelah 3 dtk; worker menyala: status=completed, antrean=0, selesai 2026-12-10 07:57:36 WIB",
+    "detail": "",
+    "durasi_s": 7.75,
+    "node": "integration/test_p4_int.py::test_int_02"
+  },
+  {
+    "id": "INT-05",
+    "skenario": "Laravel <-> Semgrep/ESLint (Process)",
+    "input": "scan FX-CODE",
+    "diharapkan": "scan_tool_runs semgrep dan eslint completed dengan files_scanned; scan_findings terisi dari keduanya",
+    "status": "PASS",
+    "aktual": "audit 01m9eq9b2ty5hdeq0kzskcd6fp; scan_tool_runs=[['eslint', 'completed', '10', '2', '213'], ['semgrep', 'completed', '10', '7', '932']]; scan_findings per tool={'eslint': '2', 'semgrep': '7'}",
+    "detail": "",
+    "durasi_s": 3.75,
+    "node": "integration/test_p4_int.py::test_int_05"
+  },
+  {
+    "id": "INT-07",
+    "skenario": "Laravel <-> OSV.dev nyata",
+    "input": "scan FX-VULN-V3",
+    "diharapkan": "advisori tersimpan; osv_status=queried; jumlah query dan waktu dicatat",
+    "status": "PASS",
+    "aktual": "dependensi per osv_status={'queried': '5'}; 16 baris kerentanan, 16 osv_id unik; query diturunkan dari data (tidak dihitung di jaringan): 1 querybatch berisi 5 paket + 16 GET detail; unggah->final 7.9 dtk [audit beserta kueri OSV.dev selesai 2026-12-10 07:57:48 WIB]",
+    "detail": "",
+    "durasi_s": 7.98,
+    "node": "integration/test_p4_int.py::test_int_07"
+  },
+  {
+    "id": "INT-09",
+    "skenario": "Laravel <-> LLM nyata",
+    "input": "user uji, audit FX-CODE, POST /ai-report",
+    "diharapkan": "201 completed; latensi (latency_ms) dicatat; kuota +1",
+    "status": "PASS",
+    "aktual": "LLM nyata #2: HTTP 201 dalam 151.3 dtk (2026-12-10 08:00:23 WIB); baris audit_ai_reports=['completed', 'chat_completions', 'deepseek/deepseek-v4.1-flash:free', '151272']; ai_usage_logs(request,success,failed)=['1', '1', '0']",
+    "detail": "",
+    "durasi_s": 154.71,
+    "node": "integration/test_p4_int.py::test_int_09"
+  },
+  {
+    "id": "INT-11",
+    "skenario": "Alur gabungan tanpa UI",
+    "input": "upload FX-COMBO -> polling -> SAST+SCA -> AI -> ekspor JSON/PDF",
+    "diharapkan": "setiap langkah sukses; angka ekspor sama dengan API",
+    "status": "PASS",
+    "aktual": "audit 01m9eqedsfz9z810ak3k1q8mp1 completed sast=completed sca=completed; LLM nyata #3 HTTP 201 94.2 dtk; report.json 200 (ekspor/API {'findings': (9, 9), 'dependencies': (5, 5), 'vulnerabilities': (16, 16)}, ai=completed); report.pdf 200 4 halaman [audit beserta kueri OSV.dev selesai 2026-12-10 08:00:31 WIB]",
+    "detail": "",
+    "durasi_s": 102.7,
+    "node": "integration/test_p4_int.py::test_int_11"
+  },
+  {
+    "id": "INT-12",
+    "skenario": "Pembersihan nyata",
+    "input": "audit sukses (FX-COMBO) dan gagal (ZIP-SLIP, ZIP-KORUP) dengan worker nyata",
+    "diharapkan": "workspaces dan uploads tidak berisi sisa audit itu",
+    "status": "PASS",
+    "aktual": "audit=['completed', 'failed', 'failed']; sisa milik audit itu=tidak ada; isi folder workspaces=0, uploads=0 entri",
+    "detail": "",
+    "durasi_s": 11.88,
+    "node": "integration/test_p4_int.py::test_int_12"
+  },
+  {
+    "id": "INT-13",
+    "skenario": "Git clone nyata",
+    "input": "repo publik kecil pihak lain (baca-saja)",
+    "diharapkan": "berhasil dengan commit_sha sama dengan HEAD remote; tidak ada proses git tersisa (kasus repo > 50 MB tidak dijalankan)",
+    "status": "PASS",
+    "aktual": "https://github.com/gothinkster/node-express-realworld-example-app (diuji 2026-12-10 08:02:54 WIB): status=completed sast=completed sca=completed; commit_sha=30b68e1e881462b2f4164ea09ab4c4f5699c7b0b = HEAD remote: True; 35.2 dtk; proses git sisa=tidak ada; workspace tersisa=False [audit beserta kueri OSV.dev selesai 2026-12-10 08:02:53 WIB]",
+    "detail": "",
+    "durasi_s": 35.99,
+    "node": "integration/test_p4_int.py::test_int_13"
+  },
+  {
+    "id": "INT-14",
+    "skenario": "Frontend <-> Backend (proxy Next)",
+    "input": "health, csrf-cookie, POST audit dan GET status lewat localhost:3000",
+    "diharapkan": "respons sama dengan akses langsung; cookie first-party",
+    "status": "PASS",
+    "aktual": "health proxy=langsung: True ({'status': 'ok', 'checks': {'database': 'ok', 'redis': 'ok'}}); csrf-cookie=204, cookie={'XSRF-TOKEN': 'localhost.local', 'ai-code-security-audit-platform-session': 'localhost.local'}; POST lewat proxy=202; GET proxy = GET langsung: True (status=completed)",
+    "detail": "",
+    "durasi_s": 3.18,
+    "node": "integration/test_p4_int.py::test_int_14"
+  }
+]

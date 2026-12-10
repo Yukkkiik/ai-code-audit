@@ -1,0 +1,7 @@
+PASS health 200 dan ok {"data":{"status":"ok","checks":{"database":"ok","redis":"ok"},"time":"2026-12-09T15:00:45Z"}}
+PASS POST /audits 202 202 dalam 0.08s
+PASS status awal queued queued
+PASS worker memproses job sampai final queued -> scanning -> completed ; sast=completed sca=completed
+PASS hasil SAST terbaca 9 temuan, tools=['eslint:completed', 'semgrep:completed']
+PASS make_session.php ok
+PASS sesi user uji -> /auth/me 200 200 {"data":{"id":130,"name":"Pengguna Uji","email":"smoke@example.test","avatar_url":null,"ai_quota":{"limit":10,"used":0,"
