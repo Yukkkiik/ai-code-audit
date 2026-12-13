@@ -69,6 +69,40 @@ class SemgrepRunnerTest extends TestCase
         });
     }
 
+    /**
+     * Windows memakai `Path` (bukan `PATH`); tanpa Path, semgrep.exe tidak menemukan pysemgrep dan keluar dengan 127.
+     * `$_ENV` dipakai, bukan putenv(): di Windows `Path` dan `PATH` adalah variabel yang sama.
+     */
+    public function test_base_variables_are_kept_case_insensitively_and_lookalikes_are_cleared(): void
+    {
+        Process::fake(['*' => Process::result($this->fixture())]);
+        $backup = $_ENV;
+        $_ENV = array_merge($_ENV, [
+            'Path' => '/path/windows', 'PATH' => '/path/unix', 'windir' => 'C:\\Windows', 'WINDIR' => 'C:\\Windows',
+            'SystemRoot' => 'C:\\Windows', 'TEMP' => '/tmp/a', 'Temp' => '/tmp/b', 'PATHOLOGY_SECRET' => 'rahasia',
+        ]);
+
+        try {
+            $this->runner()->run('/tmp/ws', ['src/app.js']);
+        } finally {
+            $_ENV = $backup;
+        }
+
+        $environment = null;
+        Process::assertRan(function (PendingProcess $process) use (&$environment) {
+            $environment = $process->environment;
+
+            return true;
+        });
+
+        // Kunci yang tidak ada di array diwarisi proses anak; `false` berarti dihapus.
+        foreach (['Path', 'PATH', 'windir', 'WINDIR', 'SystemRoot', 'TEMP', 'Temp'] as $key) {
+            $this->assertNotSame(false, $environment[$key] ?? null, "{$key} tidak boleh dihapus.");
+        }
+
+        $this->assertFalse($environment['PATHOLOGY_SECRET'] ?? null, 'Cocok persis, bukan prefiks.');
+    }
+
     public function test_zero_findings_is_completed_and_complete(): void
     {
         Process::fake(['*' => Process::result('{"results": [], "errors": []}')]);
