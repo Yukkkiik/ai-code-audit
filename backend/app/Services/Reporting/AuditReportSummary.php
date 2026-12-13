@@ -23,6 +23,16 @@ class AuditReportSummary
 
     public const AI_NOT_AVAILABLE = 'Belum ada rekomendasi AI untuk audit ini.';
 
+    public const AI_GUEST_NOTE = 'Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login.';
+
+    /**
+     * Varian ditentukan oleh pemilik audit, bukan oleh siapa yang meminta (A-62).
+     */
+    public static function isGuestVariant(AuditScan $audit): bool
+    {
+        return $audit->user_id === null;
+    }
+
     public function __construct(private readonly SastScanSummary $sast, private readonly ScaScanSummary $sca) {}
 
     /**
@@ -37,7 +47,8 @@ class AuditReportSummary
         }
 
         $audit->loadCount(AuditScan::summaryCounts());
-        $aiReport = $audit->aiReport;
+        // Audit tamu: rekomendasi AI tidak pernah dibaca (D-04).
+        $aiReport = self::isGuestVariant($audit) ? null : $audit->aiReport;
 
         return [
             'report' => ['format' => 'auditkode-audit-report', 'version' => 1, 'generated_at' => now()->utc()->toIso8601ZuluString(), 'notice' => self::NOTICE],
@@ -46,7 +57,7 @@ class AuditReportSummary
             'sca' => $this->stage($audit->sca_status, $this->sca->build($audit, vulnerabilityList: true)),
             'ai_recommendation' => $aiReport?->status === AiStatus::Completed
                 ? (new AuditAiReportResource($aiReport))->resolve($request)
-                : ['status' => 'not_available', 'note' => self::AI_NOT_AVAILABLE],
+                : ['status' => 'not_available', 'note' => self::isGuestVariant($audit) ? self::AI_GUEST_NOTE : self::AI_NOT_AVAILABLE],
         ];
     }
 

@@ -12,20 +12,21 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Ekspor laporan audit: khusus user login pemilik audit (A-47e). Audit guest dan milik user lain selalu 404.
+ * Ekspor laporan audit (A-62): akses sama dengan endpoint hasil (pemilik, atau pemegang guest token untuk audit tamu);
+ * selain itu 404. Audit tamu mendapat varian tanpa rekomendasi AI.
  */
 class AuditReportController extends Controller
 {
     public function json(Request $request, AuditScan $audit, AuditAccessGuard $guard, AuditJsonReport $report): StreamedResponse
     {
-        $guard->authorizeOwner($request->user(), $audit);
+        $guard->authorize($request, $audit);
 
         return $report->download($request, $audit);
     }
 
     public function pdf(Request $request, AuditScan $audit, AuditAccessGuard $guard, AuditPdfReport $report): Response
     {
-        $guard->authorizeOwner($request->user(), $audit);
+        $guard->authorize($request, $audit);
 
         return $report->download($request, $audit);
     }

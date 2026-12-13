@@ -141,6 +141,11 @@ class AppServiceProvider extends ServiceProvider
                 ? Limit::perMinute(config('audit.rate_limits.user_requests_per_minute'))->by('user:'.$user->id)
                 : Limit::perMinute(config('audit.rate_limits.guest_requests_per_minute'))->by('guest:'.AuditSubmissionLimiter::guestFingerprint($request));
         });
+
+        // Ekspor oleh tamu (A-62): PDF dan JSON berbagi satu batas per IP; user login tidak dibatasi tambahan.
+        RateLimiter::for('report-export', fn (Request $request) => $request->user() !== null
+            ? Limit::none()
+            : Limit::perMinute(config('audit.rate_limits.guest_reports_per_minute'))->by('guest-report:'.AuditSubmissionLimiter::guestFingerprint($request)));
     }
 
     /**

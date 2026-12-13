@@ -44,6 +44,8 @@ class AuditJsonReport
 
         $sastRows = AuditReportSummary::hasResults($audit->sast_status);
         $scaRows = AuditReportSummary::hasResults($audit->sca_status);
+        // Varian tamu: teks advisori panjang dan tautannya dapat memuat versi perbaikan (A-47c, A-62).
+        $hidden = AuditReportSummary::isGuestVariant($audit) ? ['details', 'reference_urls'] : [];
 
         $report['sast'] += [
             'findings' => $sastRows ? fn ($out) => $this->list(
@@ -66,7 +68,7 @@ class AuditJsonReport
             'vulnerabilities' => $scaRows ? fn ($out) => $this->list(
                 $out,
                 $audit->vulnerabilities()->with('dependency')->orderByRaw(AuditVulnerabilityController::SEVERITY_ORDER)->orderBy('osv_id')->orderBy('id'),
-                fn ($row) => (new VulnerabilityDetailResource($row))->resolve($request),
+                fn ($row) => array_diff_key((new VulnerabilityDetailResource($row))->resolve($request), array_flip($hidden)),
             ) : null,
         ];
 

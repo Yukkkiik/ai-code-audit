@@ -79,6 +79,15 @@ class AuditAiReportTest extends TestCase
         $this->assertSame([], $this->prompts);
     }
 
+    public function test_guest_with_a_valid_guest_token_still_gets_401_and_llm_is_not_called(): void
+    {
+        $guestAudit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+
+        $this->postJson($this->url($guestAudit), [], ['X-Guest-Token' => 'guest-token'])->assertUnauthorized()->assertJsonPath('error.code', 'UNAUTHENTICATED');
+        $this->getJson($this->url($guestAudit), ['X-Guest-Token' => 'guest-token'])->assertUnauthorized();
+        $this->assertSame([], $this->prompts);
+    }
+
     public function test_audit_of_another_user_and_guest_audits_are_404(): void
     {
         $other = $this->ownedAudit(User::factory()->create());

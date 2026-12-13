@@ -5,7 +5,7 @@ import { btn, SampleLabel } from "@/components/ui";
 import { Modal } from "@/components/ui/Modal";
 import { useSession } from "@/components/ui/Session";
 import { getGuestToken } from "@/lib/guest";
-import { canExport, getReport, reportError, reportFilename, type ReportError, type ReportFormat } from "@/lib/report";
+import { exportAvailability, getReport, reportError, reportFilename, type ReportError, type ReportFormat } from "@/lib/report";
 import type { Audit } from "@/lib/types";
 
 const formats = [
@@ -29,13 +29,13 @@ export function ExportButton({ audit, sample }: { audit: Audit; sample: boolean 
   const [busy, setBusy] = useState<ReportFormat | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<ReportError | null>(null);
-  const ready = canExport(audit.status);
+  const availability = exportAvailability(audit.status, sample);
+  const ready = availability === "ready";
+  // Token guest di browser ini = audit dibuat sebagai tamu: server mengirim varian tanpa rekomendasi AI (A-62).
+  const guestAudit = getGuestToken(audit.id) !== null;
 
-  if (loggedIn && sample)
+  if (availability === "sample")
     return <p className="flex max-w-sm flex-wrap items-center gap-2 text-sm text-muted"><SampleLabel /> Ekspor hanya tersedia untuk audit nyata.</p>;
-  // Token guest di browser ini = audit dibuat sebagai tamu; backend menolak ekspornya untuk user login (A-47e).
-  if (loggedIn && getGuestToken(audit.id) !== null)
-    return <p className="max-w-sm text-sm text-muted">Audit ini dibuat sebagai tamu. Ekspor hanya tersedia untuk audit yang dibuat saat login.</p>;
 
   const show = () => {
     setSaved(null);
@@ -55,8 +55,8 @@ export function ExportButton({ audit, sample }: { audit: Audit; sample: boolean 
     } catch (e) {
       const failure = reportError(e);
       setError(failure);
-      // Samakan navbar dan halaman dengan sesi di server yang sudah berakhir.
-      if (failure.kind === "auth") void refresh();
+      // Samakan navbar dan halaman dengan sesi di server yang sudah berakhir (tamu tidak punya sesi).
+      if (failure.kind === "auth" && loggedIn) void refresh();
     } finally {
       setBusy(null);
     }
@@ -68,13 +68,18 @@ export function ExportButton({ audit, sample }: { audit: Audit; sample: boolean 
         className={btn.secondary}
         disabled={!ready || status === "loading"}
         title={ready ? undefined : "Laporan hanya tersedia untuk audit yang selesai atau selesai sebagian"}
-        onClick={loggedIn ? show : openLogin}
+        onClick={show}
       >
-        <Download size={16} strokeWidth={1.75} /> {loggedIn || status === "loading" ? "Ekspor" : "Login untuk ekspor"}
+        <Download size={16} strokeWidth={1.75} /> Ekspor
       </button>
       {open && (
         <Modal title="Ekspor laporan" onClose={() => setOpen(false)}>
-          <p className="text-sm text-muted">Laporan memuat hasil SAST, SCA, dan rekomendasi AI yang sudah tersimpan, tanpa memakai kuota AI. Tahap yang gagal atau dilewati ditulis eksplisit; hasil kosong bukan jaminan bebas kerentanan.</p>
+          <p className="text-sm text-muted">
+            {guestAudit
+              ? "Laporan memuat hasil SAST dan SCA. Rekomendasi AI tersedia untuk audit yang dibuat saat login."
+              : "Laporan memuat hasil SAST, SCA, dan rekomendasi AI yang sudah tersimpan, tanpa memakai kuota AI."}{" "}
+            Tahap yang gagal atau dilewati ditulis eksplisit; hasil kosong bukan jaminan bebas kerentanan.
+          </p>
           {error && <p role="alert" className="mt-4 rounded-2xl bg-pink-soft p-3 text-sm text-pink-ink">{error.message}</p>}
           {error?.kind === "auth" ? (
             <button className={`${btn.primary} mt-4 w-full`} onClick={() => { setOpen(false); openLogin(); }}>Login lagi</button>
