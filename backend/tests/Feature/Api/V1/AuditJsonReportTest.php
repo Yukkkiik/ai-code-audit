@@ -179,23 +179,84 @@ class AuditJsonReportTest extends TestCase
         $this->assertStringNotContainsString('2.0.0', json_encode($json['sca']));
     }
 
-    public function test_guest_gets_401_even_with_a_guest_token(): void
+    public function test_guest_with_a_valid_token_downloads_the_guest_variant_without_ai_or_fix_data(): void
     {
-        $audit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+        $audit = $this->guestAudit();
+        $this->vulnerability($audit);
+        // Pertahanan berlapis: rekomendasi yang (seharusnya tidak pernah) tersimpan untuk audit tamu tidak diekspor.
+        AuditAiReport::factory()->create(['audit_scan_id' => $audit->id, 'content' => [
+            'overview' => 'Teks rekomendasi rahasia.', 'sast' => null, 'sca' => null, 'next_steps' => ['Perbarui ke 2.0.0.'],
+        ]]);
 
-        $this->getJson($this->url($audit))->assertUnauthorized()->assertJsonPath('error.code', 'UNAUTHENTICATED');
-        $this->getJson($this->url($audit), ['X-Guest-Token' => 'guest-token'])->assertUnauthorized();
+        $response = $this->get($this->url($audit), ['X-Guest-Token' => 'guest-token'])
+            ->assertOk()->assertHeader('Content-Type', 'application/json')->assertHeader('Cache-Control', 'no-store, private');
+        $json = $this->report($response);
+
+        $this->assertSame(['status' => 'not_available', 'note' => 'Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login.'], $json['ai_recommendation']);
+        $vulnerability = $json['sca']['vulnerabilities'][0];
+        foreach (['details', 'reference_urls', 'affected_ranges', 'affected_versions', 'fixed_versions', 'osv_fixed_versions', 'fix_match', 'combined_fix'] as $key) {
+            $this->assertArrayNotHasKey($key, $vulnerability);
+        }
+        $body = $response->streamedContent();
+        foreach (['Teks rekomendasi rahasia.', '2.0.0', 'Detail advisori lengkap.', 'example.test'] as $leak) {
+            $this->assertStringNotContainsString($leak, $body);
+        }
+        $this->assertSame('GHSA-test-0000-0001', $vulnerability['osv_id']);
     }
 
-    public function test_audit_of_another_user_guest_audit_and_invalid_id_are_404(): void
+    public function test_guest_without_token_with_a_wrong_token_or_for_a_user_audit_is_404_not_401(): void
     {
-        $other = AuditScan::factory()->ownedBy(User::factory()->create())->create($this->finished());
-        $guestAudit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+        $audit = $this->guestAudit();
+        $owned = AuditScan::factory()->ownedBy(User::factory()->create())->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+
+        $this->getJson($this->url($audit))->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
+        $this->getJson($this->url($audit), ['X-Guest-Token' => 'salah'])->assertNotFound();
+        $this->getJson($this->url($owned), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
+    }
+
+    public function test_guest_audit_that_is_not_completed_or_partial_is_409(): void
+    {
+        foreach ([AuditStatus::Queued, AuditStatus::Scanning, AuditStatus::Failed] as $status) {
+            $this->getJson($this->url($this->guestAudit(['status' => $status])), ['X-Guest-Token' => 'guest-token'])
+                ->assertStatus(409)->assertJsonPath('error.code', 'AUDIT_NOT_READY');
+        }
+    }
+
+    public function test_logged_in_user_with_a_guest_token_gets_the_guest_variant_of_a_guest_audit(): void
+    {
+        $audit = $this->guestAudit();
+
+        $json = $this->report($this->actingAs($this->user)->get($this->url($audit), ['X-Guest-Token' => 'guest-token'])->assertOk());
+
+        $this->assertSame('Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login.', $json['ai_recommendation']['note']);
+    }
+
+    public function test_guest_exports_are_limited_per_minute_but_logged_in_owners_are_not(): void
+    {
+        $audit = $this->guestAudit();
+        for ($i = 0; $i < 5; $i++) {
+            $this->get($this->url($audit), ['X-Guest-Token' => 'guest-token'])->assertOk();
+        }
+        // JSON dan PDF berbagi satu batas.
+        $this->get("/api/v1/audits/{$audit->public_id}/report.pdf", ['X-Guest-Token' => 'guest-token'])
+            ->assertStatus(429)->assertJsonPath('error.code', 'RATE_LIMITED')
+            // Sama dengan limiter lain: throttle berjalan sebelum NoStoreResponse (priority list), jadi 429 membawa `no-cache, private`.
+            ->assertHeader('X-RateLimit-Limit', '5')->assertHeader('Retry-After');
+
+        $owned = $this->ownedAudit();
+        for ($i = 0; $i < 7; $i++) {
+            $this->download($owned)->assertOk();
+        }
+    }
+
+    public function test_audit_of_another_user_and_invalid_id_are_404_even_with_a_guest_token(): void
+    {
+        $other = AuditScan::factory()->ownedBy(User::factory()->create())->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
 
         $this->actingAs($this->user)->getJson($this->url($other))
             ->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND')
             ->assertHeader('Cache-Control', 'no-store, private');
-        $this->actingAs($this->user)->getJson($this->url($guestAudit), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
+        $this->actingAs($this->user)->getJson($this->url($other), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
         $this->actingAs($this->user)->getJson('/api/v1/audits/not-a-ulid/report.json')->assertNotFound();
     }
 
@@ -318,6 +379,14 @@ class AuditJsonReportTest extends TestCase
     private function ownedAudit(array $overrides = []): AuditScan
     {
         return AuditScan::factory()->ownedBy($this->user)->create($overrides + $this->finished());
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function guestAudit(array $overrides = []): AuditScan
+    {
+        return AuditScan::factory()->create($overrides + ['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
     }
 
     private function finding(AuditScan $audit): ScanFinding

@@ -201,21 +201,49 @@ class AuditPdfReportTest extends TestCase
         }
     }
 
-    public function test_guest_gets_401_even_with_a_guest_token(): void
+    public function test_guest_with_a_valid_token_downloads_a_pdf_without_ai_recommendation_text(): void
     {
         $audit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+        $this->vulnerability($audit);
+        // Pertahanan berlapis: rekomendasi yang (seharusnya tidak pernah) tersimpan untuk audit tamu tidak dicetak.
+        AuditAiReport::factory()->create(['audit_scan_id' => $audit->id, 'content' => [
+            'overview' => 'Teks rekomendasi rahasia.', 'sast' => null, 'sca' => null, 'next_steps' => ['Perbarui ke 2.0.0.'],
+        ]]);
 
-        $this->getJson($this->url($audit))->assertUnauthorized()->assertJsonPath('error.code', 'UNAUTHENTICATED');
-        $this->getJson($this->url($audit), ['X-Guest-Token' => 'guest-token'])->assertUnauthorized();
+        $this->get($this->url($audit), ['X-Guest-Token' => 'guest-token'])
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('Cache-Control', 'no-store, private');
+
+        $html = $this->html($audit);
+        $this->assertStringContainsString('Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login.', $html);
+        foreach (['Teks rekomendasi rahasia.', '2.0.0', 'Detail advisori lengkap.', 'https://example.test/advisory', 'Saran ini bersifat advisory'] as $leak) {
+            $this->assertStringNotContainsString($leak, $html);
+        }
     }
 
-    public function test_audit_of_another_user_guest_audit_and_invalid_id_are_404(): void
+    public function test_guest_without_token_or_with_a_wrong_token_is_404_and_unfinished_guest_audit_is_409(): void
     {
-        $other = AuditScan::factory()->ownedBy(User::factory()->create())->create($this->finished());
+        $audit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+        $queued = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + ['status' => AuditStatus::Scanning] + $this->finished());
+
+        $this->getJson($this->url($audit))->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
+        $this->getJson($this->url($audit), ['X-Guest-Token' => 'salah'])->assertNotFound();
+        $this->getJson($this->url($queued), ['X-Guest-Token' => 'guest-token'])->assertStatus(409)->assertJsonPath('error.code', 'AUDIT_NOT_READY');
+    }
+
+    public function test_logged_in_user_with_a_guest_token_gets_a_guest_audit_pdf(): void
+    {
         $guestAudit = AuditScan::factory()->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
 
+        $this->actingAs($this->user)->get($this->url($guestAudit), ['X-Guest-Token' => 'guest-token'])->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_audit_of_another_user_and_invalid_id_are_404_even_with_a_guest_token(): void
+    {
+        $other = AuditScan::factory()->ownedBy(User::factory()->create())->create(['guest_token_hash' => AuditScan::hashGuestToken('guest-token')] + $this->finished());
+
         $this->actingAs($this->user)->getJson($this->url($other))->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
-        $this->actingAs($this->user)->getJson($this->url($guestAudit), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
+        $this->actingAs($this->user)->getJson($this->url($other), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
+        $this->getJson($this->url($other), ['X-Guest-Token' => 'guest-token'])->assertNotFound();
         $this->actingAs($this->user)->getJson('/api/v1/audits/not-a-ulid/report.pdf')->assertNotFound();
     }
 

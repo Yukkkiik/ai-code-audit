@@ -4,7 +4,9 @@ namespace Tests\Feature\Ingestion;
 
 use App\Exceptions\IngestionException;
 use App\Services\Ingestion\GitRepositoryCloner;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Support\FakeGitBinary;
 use Tests\TestCase;
@@ -118,6 +120,43 @@ class GitRepositoryClonerTest extends TestCase
         $this->assertIngestionFails('REPOSITORY_TOO_LARGE', fn () => $this->cloner()->clone('https://github.com/org/besar', $this->destination, $this->home));
 
         $this->assertLessThan(5, microtime(true) - $started);
+    }
+
+    /**
+     * Windows: tanpa SystemRoot, git gagal dengan "getaddrinfo() thread failed to start"; kuncinya bisa `SystemRoot`
+     * atau `SYSTEMROOT`, dan `Path` atau `PATH`. `$_ENV` dipakai, bukan putenv(): di Windows nama env tidak peka huruf.
+     */
+    public function test_path_and_system_root_are_kept_case_insensitively_and_lookalikes_are_cleared(): void
+    {
+        Process::fake(['*' => Process::result(str_repeat('a', 40))]);
+        $backup = $_ENV;
+        $_ENV = array_merge($_ENV, [
+            'Path' => '/path/windows', 'PATH' => '/path/unix', 'SystemRoot' => 'C:\\Windows', 'SYSTEMROOT' => 'C:\\Windows',
+            'SYSTEMROOT_SECRET' => 'rahasia', 'DB_PASSWORD' => 'rahasia-database',
+        ]);
+
+        try {
+            $this->cloner()->clone('https://github.com/org/repo', $this->destination, $this->home);
+        } finally {
+            $_ENV = $backup;
+        }
+
+        $environment = null;
+        Process::assertRan(function (PendingProcess $process) use (&$environment) {
+            $environment ??= in_array('clone', (array) $process->command, true) ? $process->environment : null;
+
+            return true;
+        });
+
+        $this->assertIsArray($environment, 'git clone tidak dijalankan.');
+
+        // Kunci yang tidak ada di array diwarisi proses anak; `false` berarti dihapus.
+        foreach (['Path', 'PATH', 'SystemRoot', 'SYSTEMROOT'] as $key) {
+            $this->assertNotSame(false, $environment[$key] ?? null, "{$key} tidak boleh dihapus.");
+        }
+
+        $this->assertFalse($environment['SYSTEMROOT_SECRET'] ?? null, 'Cocok persis, bukan prefiks.');
+        $this->assertFalse($environment['DB_PASSWORD'] ?? null);
     }
 
     private function cloner(): GitRepositoryCloner

@@ -196,11 +196,10 @@ class SastToolExecutor
     private function environment(string $home, array $toolEnv): array
     {
         $inherited = array_keys(array_filter(array_merge(getenv(), $_ENV), 'is_string'));
-        $cleared = array_fill_keys($inherited, false);
-        // Windows: tanpa SystemRoot/TEMP, proses (mis. Node) gagal start. Variabel ini bukan secret.
-        foreach (['PATH', 'PATHEXT', 'SystemRoot', 'SYSTEMROOT', 'windir', 'TEMP', 'TMP'] as $keep) {
-            unset($cleared[$keep]);
-        }
+        // Windows: tanpa SystemRoot/TEMP, proses (mis. Node) gagal start. Variabel ini bukan secret. Nama dicocokkan
+        // persis tanpa peka huruf besar-kecil: di Windows kuncinya `Path`, dan tanpa Path semgrep.exe tidak menemukan pysemgrep.
+        $keep = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP'];
+        $cleared = array_fill_keys(array_filter($inherited, fn (string $key) => ! in_array(strtoupper($key), $keep, true)), false);
 
         // GIT_DIR sengaja menunjuk folder yang tidak ada: git yang dipanggil tool tidak membaca `.git` repositori target.
         return array_merge($cleared, ['NO_COLOR' => '1'], $toolEnv, ['HOME' => $home, 'USERPROFILE' => $home, 'GIT_DIR' => $home.'/no-git']);

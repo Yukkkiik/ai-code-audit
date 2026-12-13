@@ -297,12 +297,14 @@ Dihitung backend dari `affected_ranges`, `affected_versions` (tiga keadaan, liha
 ### 2.5 Reporting (FR-10)
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | `/audits/{id}/report.json` | User (pemilik) | Laporan JSON satu audit (item 10.9, A-52). ✅ |
-| GET | `/audits/{id}/report.pdf` | User (pemilik) | Laporan PDF ringkas untuk dibaca manusia (item 10.10, A-53). ✅ |
+| GET | `/audits/{id}/report.json` | Pemilik atau pemegang guest token | Laporan JSON satu audit (item 10.9, A-52; akses tamu A-62). ✅ |
+| GET | `/audits/{id}/report.pdf` | Pemilik atau pemegang guest token | Laporan PDF ringkas untuk dibaca manusia (item 10.10, A-53; akses tamu A-62). ✅ |
 
 Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDIT_NOT_READY`. Tahap yang gagal/dilewati ditulis eksplisit di laporan (bukan dikosongkan).
 
-**Akses (A-47e).** Di balik login: guest → `401 UNAUTHENTICATED` (walaupun `X-Guest-Token` dikirim). Audit user lain, audit guest, atau ID tidak valid → `404 NOT_FOUND`. Pemeriksaan pemilik sebelum pemeriksaan status (`409`). Semua respons, termasuk error, membawa `Cache-Control: private, no-store` dan `X-Content-Type-Options: nosniff`.
+**Akses (A-62, merevisi A-47e).** Sama dengan endpoint hasil: audit milik user hanya untuk pemiliknya yang login (`X-Guest-Token` tidak berpengaruh); audit guest hanya untuk pemegang `X-Guest-Token` yang cocok (login atau tidak). Tanpa token, token salah, audit user lain, atau ID tidak valid → `404 NOT_FOUND` (tidak ada `401`). Pemeriksaan akses sebelum pemeriksaan status (`409`). Semua respons, termasuk error, membawa `Cache-Control: private, no-store` dan `X-Content-Type-Options: nosniff`, kecuali `429` dari rate limit yang membawa `Cache-Control: no-cache, private` (sama dengan batas umum, §3).
+
+**Varian tamu (A-62).** Ditentukan oleh pemilik audit, bukan oleh siapa yang meminta: audit guest (dibuat tanpa login) selalu diekspor sebagai varian tamu, juga bila diminta user login yang membawa token-nya. Varian tamu: `ai_recommendation` = `{"status": "not_available", "note": "Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login."}` (rekomendasi tersimpan tidak pernah dibaca), dan advisori JSON tanpa `details` dan `reference_urls`. Skema tetap `version: 1`. Ekspor tamu dibatasi **5 per menit per IP** untuk PDF dan JSON bersama (§3); terlampaui → `429 RATE_LIMITED`.
 
 **`GET /audits/{id}/report.json`** → `200`, `Content-Type: application/json`, `Content-Disposition: attachment; filename=auditkode-{id}.json`. Body adalah dokumen JSON (bukan amplop `{data}`):
 ```json
@@ -320,7 +322,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 ```
 - `sast` / `sca` (tanpa daftar baris) = `meta.scan` endpoint hasil (§2.3.1, §2.3.2) ditambah `label`: `completed` → `diperiksa`, `partial` → `diperiksa sebagian`, `failed` → `gagal diperiksa`, `skipped` → `dilewati`, `pending`/`running` pada audit yang sudah berakhir → `tidak selesai diperiksa`.
 - Daftar baris (`findings`, `metrics` file + fungsi, `dependencies`, `vulnerabilities`) hanya ditulis untuk tahap `completed`/`partial`; tahap lain bernilai **`null`**, bukan `[]` (baris yang mungkin tersimpan pada tahap `failed` tidak diekspor). Daftar kosong pada tahap yang diperiksa tetap bukan klaim aman (lihat `note`). Urutan sama dengan endpoint hasil; `metrics` urut `scope`, `file_path`, `line_start`.
-- **Tanpa data versi perbaikan (A-47c/e):** `affected_ranges`, `affected_versions`, `fixed_versions`, `fix_match`, dan `combined_fix` tidak diekspor. Versi perbaikan hanya dapat muncul di teks `ai_recommendation.content`. Teks `details` OSV tetap apa adanya.
+- **Tanpa data versi perbaikan (A-47c/e):** `affected_ranges`, `affected_versions`, `fixed_versions`, `fix_match`, dan `combined_fix` tidak diekspor. Versi perbaikan hanya dapat muncul di teks `ai_recommendation.content`. Teks `details` OSV tetap apa adanya untuk audit milik user; varian tamu tanpa `details` dan `reference_urls`.
 - `ai_recommendation`: bila rekomendasi per audit (§2.4.0) berstatus `completed`, isinya sama dengan respons `GET /audits/{id}/ai-report` (`status: "completed"`, `content`, `coverage`, `advisory_notice`, …); selain itu (belum diminta, sedang diproses, gagal) `{"status": "not_available", "note": "Belum ada rekomendasi AI untuk audit ini."}`. Endpoint ini **tidak pernah** memanggil LLM atau memakai kuota AI.
 - Semua teks dari repositori, OSV, dan AI adalah data tidak tepercaya; di-encode sebagai string JSON (UTF-8 tidak valid diganti U+FFFD) dan wajib di-escape bila ditampilkan.
 - Baris dibaca per 500 dan ditulis ke berkas sementara server (`php://temp`), sehingga ukuran laporan tidak dibatasi memori. Respons baru dikirim setelah laporan lengkap, dengan `Content-Length`; kegagalan apa pun → `500 INTERNAL_ERROR`, tidak pernah `200` dengan berkas terpotong. Konsekuensi: byte pertama baru datang setelah seluruh laporan disusun.
@@ -329,7 +331,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 - Identitas audit, status tiap tahap dengan `label` dan `message` yang sama dengan `report.json`, serta catatan bahwa hasil kosong bukan jaminan bebas kerentanan. Bila laporan memuat karakter di luar Latin/Yunani/Kiril dan tanda baca umum, catatan tambahan menyatakan sebagian karakter mungkin tidak tampil atau urutannya salah, dengan rujukan ke report.json.
 - **SAST:** skor kesehatan (`null` ditulis "tidak dihitung", bukan 0), status tiap tool, temuan (keparahan, tool, rule/CWE, lokasi, pesan, cuplikan), dan ringkasan metrik: jumlah file, rata-rata Maintainability Index dan Cyclomatic Complexity per file (`null` → "tidak tersedia"), serta 20 fungsi dengan kompleksitas tertinggi.
 - **SCA:** cakupan pemeriksaan (sama dengan `meta.scan.coverage`), dependensi yang punya advisori, dan baris advisori (ID, alias, keparahan, `paket@versi`, `summary`). `details` dan `reference_urls` tidak ikut; data versi perbaikan tidak pernah ada.
-- **Rekomendasi AI** tersimpan ditulis lengkap (ringkasan, prioritas SAST/SCA, langkah lanjutan, cakupan, `advisory_notice`, model); bila belum ada: "Belum ada rekomendasi AI untuk audit ini." Tidak memanggil LLM dan tidak memakai kuota.
+- **Rekomendasi AI** tersimpan ditulis lengkap (ringkasan, prioritas SAST/SCA, langkah lanjutan, cakupan, `advisory_notice`, model); bila belum ada: "Belum ada rekomendasi AI untuk audit ini." Varian tamu: "Rekomendasi AI hanya tersedia untuk audit yang dibuat saat login." Tidak memanggil LLM dan tidak memakai kuota.
 - **Batas:** setiap daftar (temuan, dependensi dengan advisori, baris advisori) maksimal **100 baris** menurut keparahan; bila lebih, PDF menulis "Ditampilkan 100 dari N … Daftar lengkap ada di report.json". Batas ini mengikuti memori render dompdf (±0,6 MB per baris) agar muat di `memory_limit` PHP 128M.
 - Tahap tanpa hasil menulis "Tidak ada daftar … karena tahap … {label}", bukan tabel kosong.
 - Teks dari repositori, OSV, dan AI di-escape; renderer tidak mengambil sumber jarak jauh, tidak menjalankan PHP/JavaScript, hanya mengizinkan `data://`, dan akses berkas lokal dibatasi ke folder template. PDF dibuat utuh sebelum dikirim; kegagalan render → `500 INTERNAL_ERROR`.
@@ -343,6 +345,7 @@ Hanya untuk audit dengan status `completed` atau `partial`; selain itu `409 AUDI
 | User | `POST /audits/{id}/ai-report` (1 kuota per audit, A-51) | 10 per hari, reset 00:00 `Asia/Jakarta`; panggilan gagal mengembalikan kuota (D-03). Ditegakkan `AiQuota` (8.5); habis → `429 AI_QUOTA_EXCEEDED` + `Retry-After` ✅ | MySQL (`ai_usage_logs`) |
 | Guest (per IP) | Semua endpoint `/api/v1` kecuali `/health` | 120 per menit (D-02, angka awal) ✅ | Redis |
 | User | Semua endpoint `/api/v1` kecuali `/health` | 300 per menit (D-02, angka awal) ✅ | Redis |
+| Guest (per IP, tanpa sesi login) | `GET /audits/{id}/report.json` + `/report.pdf` (digabung) | 5 per menit (A-62, `AUDIT_RATE_GUEST_REPORTS_PER_MINUTE`), di atas batas umum; user login tanpa batas tambahan ✅ | Redis |
 
 Header respons rate limit: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After` (saat 429). Batas audit harian hanya mengirim header ini pada `429`; respons sukses `POST /audits` membawa header `X-RateLimit-*` milik batas umum per menit.
 

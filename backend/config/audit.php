@@ -188,6 +188,8 @@ return [
         'user_ai_requests_per_day' => (int) env('AUDIT_AI_QUOTA_PER_DAY', 10),
         'guest_requests_per_minute' => (int) env('AUDIT_RATE_GUEST_PER_MINUTE', 120),
         'user_requests_per_minute' => (int) env('AUDIT_RATE_USER_PER_MINUTE', 300),
+        // A-62: ekspor PDF + JSON oleh tamu (render PDF ±66 MB memori); user login tanpa batas tambahan.
+        'guest_reports_per_minute' => (int) env('AUDIT_RATE_GUEST_REPORTS_PER_MINUTE', 5),
     ],
 
     /*

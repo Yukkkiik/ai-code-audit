@@ -42,13 +42,15 @@ Route::prefix('v1')->group(function () {
             Route::get('/audits/{audit:public_id}/vulnerabilities/{vulnerability}', [AuditVulnerabilityController::class, 'show']);
         });
 
-        // Rekomendasi AI dan laporan hanya untuk user login (D-04); jawaban bersifat privat dan tidak boleh di-cache.
+        // Rekomendasi AI hanya untuk user login (D-04); jawaban bersifat privat dan tidak boleh di-cache.
         Route::middleware(['auth', NoStoreResponse::class])->group(function () {
             // Rekomendasi per audit (A-51): satu rekomendasi SAST + SCA gabungan, satu kuota.
             Route::post('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'store']);
             Route::get('/audits/{audit:public_id}/ai-report', [AuditAiReportController::class, 'show']);
+        });
 
-            // Laporan hanya untuk pemilik audit (A-47e); tidak memanggil AI dan tidak memakai kuota.
+        // Laporan untuk pemilik audit atau pemegang guest token (A-62); tidak memanggil AI dan tidak memakai kuota.
+        Route::middleware(['throttle:report-export', NoStoreResponse::class])->group(function () {
             Route::get('/audits/{audit:public_id}/report.json', [AuditReportController::class, 'json']);
             Route::get('/audits/{audit:public_id}/report.pdf', [AuditReportController::class, 'pdf']);
         });

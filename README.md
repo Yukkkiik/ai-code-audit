@@ -2,7 +2,7 @@
 
 Platform web untuk audit kualitas dan keamanan kode repositori: **SAST** untuk JavaScript/TypeScript (Semgrep, ESLint), **SCA** untuk paket Node.js/npm (via OSV.dev), dan **rekomendasi AI per audit** (SAST dan SCA sekaligus) serta laporan PDF/JSON.
 
-> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan rekomendasi AI per audit (endpoint sinkron). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit, ekspor laporan); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Laporan PDF dan JSON diunduh pemilik audit lewat tombol Ekspor di halaman audit (`GET /audits/{id}/report.pdf`, `/report.json`). Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
+> **Status proyek:** backend (Laravel 13) sudah mencakup audit management, ingestion, background job, SAST, SCA, login Google + session, rate limit, kuota AI, dan rekomendasi AI per audit (endpoint sinkron). Frontend (Next.js, `frontend/`) terhubung ke backend lewat proxy same-origin (audit, hasil SAST/SCA, riwayat, login, rekomendasi AI per audit, ekspor laporan); data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh. Laporan PDF dan JSON diunduh pemilik audit atau tamu pemegang guest token (tanpa rekomendasi AI) lewat tombol Ekspor di halaman audit (`GET /audits/{id}/report.pdf`, `/report.json`). Urutan dan status per item ada di `IMPLEMENTATION_ROADMAP.md`.
 
 ## Tim
 | Anggota | Tanggung jawab |
@@ -110,6 +110,14 @@ Setiap `POST /api/v1/audits` mengirim satu `ProcessAuditJob`. Job yang di-dispat
 
 Job **tidak** di-retry otomatis (`tries = 1`) agar repositori tidak dipindai ganda; audit yang gagal ditandai `failed` beserta kode errornya.
 
+### Windows (diuji terbatas)
+Diuji di Windows 11 (PHP 8.4, Semgrep 1.189.0 native, worker dijalankan dari PowerShell): audit dari upload ZIP selesai dengan Semgrep, ESLint, dan metrik `completed` (A-60). Hal lain belum diuji di Windows.
+- Semgrep dipasang lewat `pip install semgrep`. Folder `Scripts` Python (berisi `semgrep.exe` dan `pysemgrep`) harus ada di `Path`; cek dengan `semgrep --version` di terminal baru.
+- Environment worker dibekukan saat worker start. Setelah memasang Semgrep atau mengubah `Path`, hentikan worker lalu jalankan lagi dari terminal baru.
+- Bila Semgrep benar-benar tidak terpasang, Windows memberi kode keluar 1, bukan 127, sehingga pesan "binary tidak ditemukan" tidak muncul.
+- Jangan menyalin `backend/.env` dari mesin macOS/Linux. Hapus baris `AUDIT_WORKSPACES_PATH` dan `AUDIT_UPLOADS_PATH` (jangan hanya dikosongkan) agar memakai folder bawaan `storage/app/private`, lalu jalankan ulang worker; worker membaca `.env` hanya saat start.
+- Audit dari URL Git: clone berhasil di Windows sejak A-61, tetapi berkas `.git` hasil clone bersifat read-only sehingga workspace audit **tidak terhapus** dan isi repositori tertinggal di `storage/app/private/workspaces` (belum diperbaiki). Untuk sekarang, utamakan upload ZIP atau hapus folder itu secara manual.
+
 ### Frontend
 Di terminal terpisah:
 ```bash
@@ -205,7 +213,7 @@ Test yang memanggil OSV.dev nyata dikecualikan dari run default: `RUN_LIVE_OSV_T
 - Huruf Mandarin, Jepang, dan Korea tidak tampil benar di PDF (laporan memberi catatan). Gunakan ekspor JSON.
 - Audit tamu belum dapat dipindahkan ke akun setelah login (ditunda).
 - Data audit tidak pernah dihapus otomatis, dan belum ada tombol hapus.
-- Belum diuji di server production, di balik HTTPS atau reverse proxy sungguhan, maupun di Windows.
+- Belum diuji di server production maupun di balik HTTPS atau reverse proxy sungguhan. Di Windows hanya diuji terbatas (lihat bagian Windows).
 
 ## Sebelum Dipublikasikan
 - `APP_DEBUG=false`, HTTPS, `SESSION_SECURE_COOKIE=true`, `REDIS_PASSWORD`, user MySQL dengan hak terbatas.
