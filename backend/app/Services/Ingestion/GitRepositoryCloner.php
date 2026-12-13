@@ -137,15 +137,17 @@ class GitRepositoryCloner
 
     /**
      * Seluruh variabel environment proses PHP (termasuk secret dari .env) dihapus;
-     * hanya PATH dan variabel git yang aman yang diteruskan.
+     * hanya PATH, SystemRoot, dan variabel git yang aman yang diteruskan.
      *
      * @return array<string, string|false>
      */
     private function environment(string $homeDirectory): array
     {
         $inherited = array_keys(array_filter(array_merge(getenv(), $_ENV), 'is_string'));
-        $cleared = array_fill_keys($inherited, false);
-        unset($cleared['PATH']);
+        // Nama dicocokkan persis tanpa peka huruf besar-kecil (Windows: `Path`, `SystemRoot`). Tanpa SystemRoot, git di
+        // Windows gagal dengan "getaddrinfo() thread failed to start". Kedua variabel ini bukan secret.
+        $keep = ['PATH', 'SYSTEMROOT'];
+        $cleared = array_fill_keys(array_filter($inherited, fn (string $key) => ! in_array(strtoupper($key), $keep, true)), false);
 
         return array_merge($cleared, [
             'HOME' => $homeDirectory,
