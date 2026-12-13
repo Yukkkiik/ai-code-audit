@@ -96,7 +96,7 @@ Berlaku untuk pekerjaan di `frontend/`.
 - Tidak ada webhook CI/CD dan tidak ada klaim "tanpa batas".
 - Input: ZIP maksimal 50 MB atau URL Git publik.
 - Guest tidak melihat rekomendasi perbaikan atau versi perbaikan (termasuk `details` dan `reference_urls` advisori); tampilkan ajakan login.
-- Rekomendasi AI, riwayat, dan ekspor PDF/JSON hanya untuk user login. AI punya kuota harian; saran tidak diterapkan otomatis.
+- Rekomendasi AI, riwayat, dan Ekspor PDF/JSON boleh untuk pemilik audit (user login) dan pemegang guest token; varian tamu tanpa rekomendasi AI, tanpa details dan reference_urls. Rekomendasi AI tetap hanya untuk user login (D-04).
 - Skor kesehatan dihitung dari SAST saja. Hasil kosong bukan berarti aman. Paket tanpa versi pasti ditandai tidak diperiksa. `null` tidak pernah ditampilkan sebagai `0`.
 - Endpoint, field, dan status mengikuti API contract. Jangan mengarang tombol atau data. Laporkan bila ragu.
 - Frontend terhubung ke backend lewat proxy same-origin. Data contoh (`frontend/src/lib/mock.ts`) hanya untuk audit contoh dan berlabel "contoh" di UI.

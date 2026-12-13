@@ -129,7 +129,10 @@ Legenda status: ⬜ belum · 📝 plan diajukan · 🔨 dikerjakan · 👀 menun
 | 10.11 | **Ditunda:** pindahkan audit guest ke akun setelah login (klaim dengan `guest_token`) | A-47 | ⬜ |
 | 10.12 | Backend: rekomendasi AI per audit (SAST + SCA gabungan, 1 kuota per audit, hasil tersimpan dipakai ulang; endpoint, prompt, validator, penyimpanan; mengganti `POST/GET /remediations` per target) | A-51, D-03, D-11 | ✅ |
 | 10.13 | Frontend: satu tombol rekomendasi project di Ringkasan + tampilan teks (tanpa Diff Viewer per temuan); hapus batch, tombol "Lihat rekomendasi" per baris, dan Diff Viewer (kode per target dihapus dari frontend) | A-51 | ✅ |
-| 10.14 | Frontend: hubungkan tombol ekspor ke `GET /audits/{id}/report.pdf` dan `/report.json` (fetch + blob, khusus pemilik yang login, audit `completed`/`partial`; tanpa perubahan backend) | A-47, A-52, A-53 | ✅ |
+| 10.14 | Frontend: hubungkan tombol ekspor ke `GET /audits/{id}/report.pdf` dan `/report.json` (fetch + blob, audit `completed`/`partial`; tanpa perubahan backend). Awalnya khusus pemilik yang login; sejak 10.16 juga pemegang guest token | A-47, A-52, A-53, A-62 | ✅ |
+| 10.15 | Semgrep di Windows: nama variabel env yang dipertahankan tidak peka huruf besar-kecil | A-60 | 👀 |
+| 10.16 | Ekspor JSON/PDF untuk tamu pemegang guest token tanpa rekomendasi AI, tanpa `details`/`reference_urls`; limiter `report-export` khusus tamu | A-62 | 👀 |
+| 10.17 | Clone git di Windows: env git mempertahankan `Path` dan `SystemRoot` tanpa peka huruf besar-kecil | A-61 | 👀 |
 
 ## TAHAP 11 — End-to-End Integration
 | ID | Pekerjaan | Status |
